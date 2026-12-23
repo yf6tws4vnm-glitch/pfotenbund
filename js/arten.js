@@ -6,13 +6,6 @@ const mix = (f, c, w) => { f[0] = lerp(f[0], c.r, w); f[1] = lerp(f[1], c.g, w);
 const dunkel = h => { const c = F(h); return c.r * .3 + c.g * .6 + c.b * .1 < .09; };
 const mische = PB.mische = (a, b, t) => '#' + F(a).lerp(F(b), t).getHexString();
 
-PB.ELEMENTE = {
-  Licht: { f: '#ffd76a', i: '✦' }, Schatten: { f: '#9a6cf0', i: '☾' }, Feuer: { f: '#ff7a45', i: '▲' },
-  Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' }, Wind: { f: '#7fe3cf', i: '≈' }
-};
-const STARK = { Feuer: ['Natur'], Natur: ['Wasser'], Wasser: ['Feuer'], Wind: ['Natur'], Licht: ['Schatten'], Schatten: ['Licht'] };
-PB.wirkung = (a, z) => !a ? 1 : STARK[a]?.includes(z) ? 1.5 : STARK[z]?.includes(a) && z !== 'Schatten' && z !== 'Licht' ? .7 : 1;
-
 /* ---------- Eigene Tiere: ein Baukasten für Katze, Hund, Hase ---------- */
 function tier(p) {
   const R = new Rezept({ gang: 'vier', h: .024, dicke: .0095 }), { grund: G, abz: A, nase: N = '#c98a86', auge: O = '#5aa9ee' } = p;
@@ -85,6 +78,9 @@ function tier(p) {
   if (asp === 'Wasser') R.C2('kopf', '#4fc0ff', .24, .92, .16, .06, .47, 1.03, .02, .012, .02, .4).C2('kopf', '#8fe0ff', .24, .86, .14, .05, .45, .88, .0, .01, .02, .4).C('brust', '#4fc0ff', 0, .62, -.02, .06, 0, .84, -.14, .012, .03).C('rumpf', '#4fc0ff', 0, .58, -.22, .06, 0, .78, -.34, .012, .03).E('kopf', '#bff0ff', 0, 1.06, .4, .04, .055, .025, .005);
   if (asp === 'Wind') R.K('flL', 'brust', .14, .6, .0).C2('flL', '#dffcf4', .12, .58, .0, .05, .5, .92, -.12, .05, .03, .4).C2('flL', '#f4fffb', .22, .66, -.02, .06, .6, .74, -.16, .014, .03, .35).C2('flL', '#a8f0e0', .2, .62, -.02, .05, .5, .58, -.16, .012, .03, .35).C2('flL', '#ffffff', .42, .84, -.1, .05, .62, 1.0, -.18, .012, .03, .35);
   if (asp === 'Schatten') { R.C2('kopf', '#6a4ab8', .08, 1.06, .32, .04, .16, 1.3, .3, .008, .02).C2('brust', '#5a3aa8', .16, .62, .06, .06, .34, .78, -.08, .01, .02); R.M((f, x, y, z, k) => { if (k === 'rumpf') mix(f, F('#b58aff').multiplyScalar(1.2), sstep(.7, .9, Math.sin(z * 34 + y * 20)) * .7); }); }
+  if (asp === 'Eis') { R.C2('kopf', '#a8e8ff', .07, 1.07, .24, .05, .13, 1.33, .2, .008, .02).C('kopf', '#dff8ff', 0, 1.09, .26, .055, 0, 1.42, .2, .008, .02).C2('brust', '#a8e8ff', .17, .58, .04, .06, .33, .74, -.06, .01, .02).C('rumpf', '#c8f2ff', 0, .58, -.2, .07, 0, .82, -.3, .01, .03); R.M((f, x, y, z, k) => { if (k.startsWith('bein')) mix(f, F('#bff0ff'), 1 - sstep(.06, .12, y)); }); }
+  if (asp === 'Erde') R.C2('kopf', '#b08c62', .1, 1.06, .26, .055, .24, 1.28, .3, .012, .02).E2('brust', '#a8916f', .2, .56, .06, .12, .09, .13, .02).E('rumpf', '#b89c74', 0, .6, -.16, .13, .08, .16, .02).E('rumpf', '#a08660', .02, .55, -.36, .1, .07, .1, .02);
+  if (asp === 'Licht') R.C('kopf', '#ffe27a', 0, 1.1, .2, .045, 0, 1.36, .14, .012, .02).C2('kopf', '#ffe27a', .06, 1.08, .2, .04, .17, 1.3, .12, .01, .02).C2('brust', '#fff0b0', .14, .62, -.02, .055, .4, .86, -.18, .012, .03, .5).C2('brust', '#ffe27a', .14, .58, -.04, .05, .42, .66, -.2, .012, .03, .5);
   R.extra = false;
   if (asp) R.B('kopf', 'zeichen', 0, 1.0, .085, .085, { f: PB.ELEMENTE[asp].f });
   return R;
@@ -92,8 +88,8 @@ function tier(p) {
 PB.tierRezept = tier;
 
 /* ---------- Mensch: Bändigerin/Bändiger ---------- */
-PB.heldRezept = () => {
-  const haut = '#ffd9bd', haar = '#3f4f8f', haarH = '#5f78c4', ja = '#f4f0e6', akz = '#e2506a', ho = '#38405e';
+PB.menschRezept = (av = {}) => {
+  const a = { ...PB.AVATAR, ...av }, haut = a.haut, haar = a.haar, haarH = mische(a.haar, '#ffffff', .2), ja = a.jacke, akz = a.akzent, ho = a.hose, fr = a.frisur;
   const R = new Rezept({ gang: 'zwei', h: .021, tau: .003, dicke: .009, gr: 1.06, schritt: 9 });
   R.K('brust', 'wurzel', 0, .48, 0).K('kopf', 'brust', 0, .82, 0).K('armL', 'brust', .15, .74, 0).K('beinL', 'wurzel', .08, .42, 0).K('schw1', 'brust', 0, .78, -.12).K('schw2', 'schw1', 0, .6, -.28);
   R.C2('beinL', ho, .075, .42, 0, .078, .085, .14, 0, .062, .03).E2('beinL', '#8a5a3c', .088, .06, .03, .07, .062, .11, .02);
@@ -107,8 +103,12 @@ PB.heldRezept = () => {
   const s = (x, y, z, r, a, b, c, h = haar) => R.C('kopf', h, x, y, z, r, a, b, c, .01, .025);
   s(.05, 1.29, .1, .085, .13, 1.12, .245, haarH); s(-.05, 1.29, .1, .09, -.03, 1.11, .26); s(-.12, 1.27, .08, .085, -.19, 1.08, .21, haarH); s(.15, 1.25, .06, .08, .235, 1.05, .15);
   s(-.19, 1.2, .02, .08, -.27, .95, .09); s(.2, 1.18, -.02, .08, .285, .94, .06);
-  s(0, 1.3, -.05, .1, .12, 1.48, -.12, haarH); s(-.08, 1.28, -.08, .1, -.16, 1.44, -.2); s(.12, 1.24, -.12, .1, .31, 1.32, -.24); s(-.15, 1.18, -.14, .1, -.35, 1.2, -.24, haarH); s(.1, 1.1, -.18, .12, .24, 1.0, -.34); s(-.08, 1.06, -.18, .12, -.18, .92, -.33, haarH); s(0, 1.1, -.2, .12, .02, .86, -.33);
-  R.B2('kopf', 'auge', .093, 1.03, .108, .135, { yaw: .12, f: '#d9713f' }).B('kopf', 'schnauze', 0, .945, .1, .08, { form: 'strich', strich: '#8a4a42' }).B2('kopf', 'rot', .15, .97, .085, .05, { yaw: .25 });
+  if (fr === 'wild') { s(0, 1.3, -.05, .1, .12, 1.48, -.12, haarH); s(-.08, 1.28, -.08, .1, -.16, 1.44, -.2); s(.12, 1.24, -.12, .1, .31, 1.32, -.24); s(-.15, 1.18, -.14, .1, -.35, 1.2, -.24, haarH); s(.1, 1.1, -.18, .12, .24, 1.0, -.34); s(-.08, 1.06, -.18, .12, -.18, .92, -.33, haarH); s(0, 1.1, -.2, .12, .02, .86, -.33); }
+  else if (fr === 'kurz') { R.E('kopf', haar, 0, 1.2, -.06, .275, .19, .25, .03); s(.02, 1.33, -.02, .07, .1, 1.42, -.06, haarH); s(0, 1.0, -.17, .1, .02, .9, -.23); }
+  else if (fr === 'lang') { R.C2('kopf', haar, .15, 1.12, -.12, .13, .19, .66, -.17, .07, .05, .7).C('kopf', haar, 0, 1.12, -.16, .17, 0, .6, -.23, .11, .06, .6).C2('kopf', haarH, .24, 1.12, .02, .06, .25, .72, .02, .025, .03); }
+  else if (fr === 'zopf') { R.C2('kopf', haar, .22, 1.16, -.08, .08, .4, 1.1, -.12, .1, .04).C2('kopf', haar, .4, 1.1, -.12, .1, .43, .7, -.12, .025, .05).E2('kopf', akz, .275, 1.15, -.09, .045, .06, .06, .01); s(0, 1.0, -.17, .11, 0, .92, -.24); }
+  else { R.E('kopf', haar, 0, 1.45, -.1, .13, .12, .13, .02).E('kopf', akz, 0, 1.35, -.08, .1, .03, .1, .01); s(0, 1.0, -.17, .11, 0, .92, -.24); }
+  R.B2('kopf', 'auge', .093, 1.03, .108, .135, { yaw: .12, f: a.auge }).B('kopf', 'schnauze', 0, .945, .1, .08, { form: 'strich', strich: '#8a4a42' }).B2('kopf', 'rot', .15, .97, .085, .05, { yaw: .25 });
   return R;
 };
 
@@ -180,59 +180,164 @@ const REZ = {
   }
 };
 
-/* ---------- Fähigkeiten ---------- */
-PB.FAEH = {
-  mondkralle: { n: 'Mondkralle', mp: 4, art: 'phys', mal: 1.7, el: 'Licht', ziel: 'einer', info: 'Kräftiger Prankenhieb aus Mondlicht' },
-  sternenschauer: { n: 'Sternenschauer', mp: 8, art: 'mag', mal: 1.15, el: 'Licht', ziel: 'alle', info: 'Sternschnuppen treffen alle Gegner' },
-  schnurren: { n: 'Heilschnurren', mp: 5, art: 'heil', mal: 1.5, ziel: 'team', info: 'Heilt das ganze Team' },
-  samtblick: { n: 'Samtblick', mp: 4, art: 'schlaf', chance: .7, ziel: 'einer', info: 'Hypnotischer Blick, Gegner schläft ein' },
-  ansporn: { n: 'Ansporn', mp: 4, art: 'mut', ziel: 'team', info: 'Team greift 3 Runden stärker an' },
-  blattwirbel: { n: 'Blattwirbel', mp: 6, art: 'mag', mal: 1.05, el: 'Natur', ziel: 'alle', info: 'Klingenblätter treffen alle' },
-  glutbiss: { n: 'Glutbiss', mp: 4, art: 'phys', mal: 1.6, el: 'Feuer', ziel: 'einer', info: 'Biss mit glühenden Zähnen' },
-  blasenbad: { n: 'Blasenbad', mp: 4, art: 'heil', mal: 2.4, ziel: 'freund', info: 'Heilt ein Teammitglied kräftig' },
-  wasserstrahl: { n: 'Wasserstrahl', mp: 4, art: 'mag', mal: 1.6, el: 'Wasser', ziel: 'einer', info: 'Gebündelter Wasserstrahl' },
-  windschnitt: { n: 'Windschnitt', mp: 4, art: 'mag', mal: 1.55, el: 'Wind', ziel: 'einer', info: 'Scharfe Windklinge' },
-  sporen: { n: 'Schlafsporen', mp: 4, art: 'schlaf', chance: .6, ziel: 'einer', info: 'Lässt einen Gegner einschlafen' },
-  schattentatze: { n: 'Schattentatze', mp: 4, art: 'phys', mal: 1.6, el: 'Schatten', ziel: 'einer', info: 'Hieb aus dem Dunkel' },
-  drachenhauch: { n: 'Drachenhauch', mp: 7, art: 'mag', mal: 1.35, el: 'eigen', ziel: 'alle', info: 'Odem im eigenen Element' },
-  geweihsturm: { n: 'Geweihsturm', mp: 0, art: 'phys', mal: 1.5, el: 'Schatten', ziel: 'einer' },
-  daemmerung: { n: 'Dämmerfall', mp: 0, art: 'mag', mal: .95, el: 'Schatten', ziel: 'alle' }
-};
-PB.ASPEKT_F = { Natur: 'blattwirbel', Feuer: 'glutbiss', Wasser: 'blasenbad', Wind: 'windschnitt', Schatten: 'schattentatze', Licht: 'sternenschauer' };
+/* ---------- Bausteine für neue Monster ---------- */
+const H = h => F(h), glueh = (h, s = 1.25) => F(h).multiplyScalar(s);
+const kern = (R, y, kx) => R.K('rumpf', 'wurzel', 0, y, -.2).K('brust', 'rumpf', 0, y, .08).K('kopf', 'brust', ...kx);
+const beine = (R, k, { x = .16, v = .18, h = -.26, y = .3, r = .09, f = k } = {}) => R.K('beinVL', 'brust', x, y, v).K('beinHL', 'rumpf', x, y, h)
+  .C2('beinVL', k, x, y, v, r * 1.15, x, .09, v + .02, r, .05).E2('beinVL', f, x, .062, v + .05, r * 1.12, .062, r * 1.3, .03).C2('beinHL', k, x, y, h, r * 1.3, x, .09, h, r, .05).E2('beinHL', f, x, .062, h + .04, r * 1.12, .062, r * 1.3, .03);
+const gesicht = (R, x, y, w, h, f, o = {}) => { R.B2('kopf', 'auge', x, y, w, h, { yaw: o.yaw ?? .15, f, stil: o.stil || '', lid: o.lid, dreh: o.dreh || 0 }); if (o.mund !== null) R.B('kopf', 'schnauze', 0, o.my ?? y - .1, o.mw || .12, o.mh || .09, { form: o.mund || 'strich', strich: o.strich || '#3a2430', f: o.nase }); if (!o.blass) R.B2('kopf', 'rot', o.rx ?? x * 1.75, o.ry ?? y - .09, .11, .07, { yaw: o.ryaw ?? .35 }); return R; };
+const schwanz = (R, a, b, c) => R.K('schw1', 'rumpf', ...a).K('schw2', 'schw1', ...b).K('schw3', 'schw2', ...c);
 
-/* w = Grundwerte [KP, MP, Angriff, Abwehr, Tempo, Weisheit], z = Zuwachs je Stufe */
-PB.ARTEN = {
-  Mondpfote: { tier: true, el: 'Licht', w: [34, 14, 13, 9, 13, 9], z: [6, 2, 2.5, 1.5, 2, 1.5], f: { 1: 'mondkralle', 3: 'samtblick', 5: 'sternenschauer' }, info: 'Schnell und mutig. Ein eigenes Tier mit Herzband.' },
-  Sternpfote: { tier: true, el: 'Licht', w: [38, 18, 10, 11, 9, 13], z: [7, 3, 1.8, 2, 1.5, 2.4], f: { 1: 'schnurren', 3: 'ansporn', 5: 'sternenschauer' }, info: 'Ruhig und fürsorglich. Ein eigenes Tier mit Herzband.' },
-  Moosling: { el: 'Natur', w: [26, 8, 9, 9, 6, 7], z: [5, 1.6, 1.8, 2, 1.1, 1.4], f: { 1: 'blattwirbel' }, info: 'Schläft gern auf warmen Steinen und wächst dort fest.', rate: 1.1 },
-  Glutfuchs: { el: 'Feuer', w: [25, 9, 12, 7, 12, 8], z: [4.6, 1.6, 2.4, 1.3, 2, 1.4], f: { 1: 'glutbiss' }, info: 'Seine Schwanzflamme verrät, wie er sich fühlt.', rate: .85 },
-  Quallino: { el: 'Wasser', w: [27, 14, 8, 8, 8, 12], z: [5, 2.4, 1.5, 1.6, 1.5, 2.2], f: { 1: 'wasserstrahl', 4: 'blasenbad' }, info: 'Schwebt über Teichen und sammelt Mondlicht.', rate: 1 },
-  Eulalei: { el: 'Wind', w: [25, 12, 9, 7, 14, 11], z: [4.5, 2, 1.8, 1.4, 2.3, 2], f: { 1: 'windschnitt' }, info: 'Weiß alles, behält aber nur Quatsch für sich.', rate: .9 },
-  Pilzwicht: { el: 'Schatten', w: [30, 10, 9, 10, 5, 9], z: [5.6, 1.8, 1.8, 2, 1, 1.7], f: { 1: 'sporen', 4: 'schattentatze' }, info: 'Unter dem Hut hat er immer einen Snack versteckt.', rate: 1 },
-  Jungdrache: { el: 'Feuer', w: [36, 14, 13, 11, 11, 12], z: [6.4, 2.4, 2.6, 2.1, 1.9, 2.2], f: { 1: 'drachenhauch' }, info: 'Aus einer Verschmelzung geschlüpft. Trägt die Farben beider Eltern.', rate: 0 },
-  Daemmerhirsch: { n: 'Dämmerhirsch', el: 'Schatten', w: [430, 99, 23, 14, 13, 17], z: [0, 0, 0, 0, 0, 0], f: { 1: 'geweihsturm', 2: 'daemmerung' }, info: 'Der Wächter des Tors hat den Abend vergessen.', rate: 0, boss: true }
-};
-PB.artName = a => PB.ARTEN[a].n || a;
-/* Startrezepte: Fellfarben und Muster nach dem Foto der beiden Katzen */
-PB.KATZE1 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: 1, grund: '#f3e6d0', abz: '#46302c', bauch: '#fff8ec', nase: '#5e4644', auge: '#69b4f2' };
-PB.KATZE2 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: .84, grund: '#f6ead6', abz: '#5a4036', bauch: '#fffaf0', nase: '#6e5450', auge: '#86c6f7' };
-
-let lfd = Date.now() % 1e6;
-PB.neu = (art, lv, extra = {}) => {
-  const A = PB.ARTEN[art], m = { id: ++lfd, art, name: extra.name || PB.artName(art), lv, xp: 0, el: extra.el || A.el, faeh: [], bonus: extra.bonus || 0, ...extra };
-  PB.werte(m); m.kp = m.max.kp; m.mp = m.max.mp; return m;
-};
-PB.werte = m => {
-  const A = PB.ARTEN[m.art], q = i => Math.round((A.w[i] + A.z[i] * (m.lv - 1)) * (1 + (m.bonus || 0)));
-  m.max = { kp: q(0), mp: q(1) }; m.ang = q(2); m.abw = q(3); m.tem = q(4); m.wei = q(5);
-  const neu = []; for (const l in A.f) if (m.lv >= +l && !m.faeh.includes(A.f[l])) { m.faeh.push(A.f[l]); neu.push(A.f[l]); }
-  return neu;
-};
-PB.xpBis = lv => Math.round(lv * lv * 5 + 12);
+Object.assign(REZ, {
+  Brummsel() {
+    const R = new Rezept({ gang: 'schweb', h: .026 }), k = '#ffd24a', d = '#5a3a2e', w = '#fff6dc';
+    R.K('kopf', 'wurzel', 0, .6, 0).K('flL', 'kopf', .12, .92, -.14);
+    R.E('kopf', k, 0, .58, -.06, .37, .34, .4, .06).E('kopf', k, 0, .66, .14, .33, .3, .27, .08); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; R.E('kopf', w, Math.sin(a) * .3, .6 + Math.cos(a) * .27, .06, .1, .1, .1, .05); }
+    R.C('kopf', d, 0, .5, -.4, .08, 0, .44, -.62, .02, .04).C2('kopf', d, .09, .92, .16, .028, .19, 1.14, .26, .026, .03).E2('kopf', d, .195, 1.16, .27, .058, .058, .058, .02).E2('kopf', d, .16, .27, .12, .06, .05, .08, .03);
+    R.C2('flL', '#e2f7ff', .12, .9, -.14, .05, .5, 1.16, -.26, .17, .04, .55).C2('flL', '#c4ecff', .14, .82, -.18, .05, .46, .82, -.34, .11, .04, .55);
+    R.M((f, x, y, z, kn) => { if (kn === 'kopf' && z < -.02 && f[0] > .5 && f[2] < .4) mix(f, H(d), sstep(.1, .4, Math.sin(z * 24 + 1.2))); });
+    return gesicht(R, .13, .7, .135, .165, '#7a4a1e', { my: .6 });
+  },
+  Kieselkroet() {
+    const R = kern(new Rezept({ gang: 'vier', h: .028 }), .34, [0, .5, .42]), k = '#d6c08c', s = '#9a9184'; schwanz(R, [0, .3, -.45], [0, .28, -.55], [0, .27, -.62]); beine(R, k, { x: .25, v: .22, h: -.28, y: .24, r: .11 });
+    R.E('rumpf', k, 0, .32, -.04, .34, .18, .42, .05).E('rumpf', s, 0, .46, -.08, .43, .36, .48, .04); for (const [x, y, z, q] of [[0, .82, -.06, .15], [.24, .68, .1, .13], [-.24, .7, .06, .14], [.22, .7, -.26, .14], [-.2, .68, -.3, .13], [.04, .7, -.42, .12], [0, .7, .26, .12]]) R.E('rumpf', mische(s, '#ffffff', .12), x, y, z, q, q * .75, q, .03);
+    R.C('kopf', k, 0, .36, .3, .12, 0, .52, .46, .15, .06).E('kopf', k, 0, .6, .5, .23, .21, .21, .05).C('schw1', k, 0, .3, -.42, .06, 0, .27, -.62, .02, .04);
+    R.M((f, x, y, z, kn, ny) => { if (kn === 'rumpf' && y > .5) mix(f, H('#7cba52'), sstep(.72, .85, ny + Math.sin(x * 13 + z * 9) * .16)); }); return gesicht(R, .1, .63, .11, .135, '#4a7a3a', { my: .53 });
+  },
+  Kaktusel() {
+    const R = new Rezept({ gang: 'huepf', h: .026 }), k = '#5cb46c', st = '#fff2c4'; R.K('kopf', 'wurzel', 0, .3, 0).K('armL', 'kopf', .3, .5, 0).K('beinL', 'wurzel', .14, .1, 0);
+    R.C('kopf', k, 0, .32, 0, .3, 0, .78, 0, .27, .05).E2('beinL', '#c98a52', .14, .07, .05, .11, .07, .15, .03).C2('armL', k, .26, .46, 0, .09, .46, .5, .02, .1, .04).C2('armL', k, .46, .5, .02, .1, .5, .74, .02, .09, .04);
+    for (let i = 0; i < 26; i++) { const a = i * 2.4, y = .24 + (i % 9) * .085, r = .27; if (Math.cos(a) > .55 && y > .35 && y < .85) continue; R.C('kopf', st, Math.sin(a) * r, y, Math.cos(a) * r, .03, Math.sin(a) * (r + .1), y + .03, Math.cos(a) * (r + .1), .018, .006); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; R.E('kopf', '#ff8ab4', Math.sin(a) * .1, 1.09, Math.cos(a) * .1, .08, .045, .08, .01); } R.E('kopf', '#ffe27a', 0, 1.11, 0, .055, .05, .055, .01);
+    R.M((f, x, y, z, kn) => { if (f[1] > f[0] * 1.4) mix(f, H('#3f9a5a'), sstep(.55, .85, Math.cos(Math.atan2(x, z) * 9)) * .7); }); return gesicht(R, .115, .66, .125, .155, '#c4562f', { mund: 'mund', my: .53, mw: .11 });
+  },
+  Lavaschneck() {
+    const R = new Rezept({ gang: 'huepf', h: .027 }), k = '#ffb488', s = '#6a4048'; R.K('kopf', 'wurzel', 0, .3, .1);
+    R.C('kopf', k, 0, .13, -.5, .06, 0, .15, .28, .17, .06).C('kopf', k, 0, .2, .28, .18, 0, .56, .36, .19, .08).E('kopf', k, 0, .62, .38, .235, .21, .2, .05).C2('kopf', k, .1, .78, .36, .045, .17, 1.02, .4, .04, .03).E2('kopf', '#ffd76a', .175, 1.04, .4, .06, .06, .06, .02);
+    R.E('kopf', s, 0, .55, -.18, .3, .4, .42, .03); R.M((f, x, y, z, kn) => { if (z < .2 && y > .2 && f[0] < .3) { const a = Math.atan2(y - .55, z + .18), r = Math.hypot(y - .55, z + .18); const q = Math.sin(a + r * 21); mix(f, glueh('#ff6a2a', 1.4), sstep(.62, .8, q)); mix(f, glueh('#ffd24a', 1.4), sstep(.88, .97, q)); } });
+    R.C('kopf', '#8a5058', .0, .9, -.2, .13, 0, 1.06, -.22, .1, .03).E('kopf', '#ff7a35', 0, 1.13, -.22, .075, .05, .075, .01); return gesicht(R, .11, .64, .12, .145, '#e2502a', { my: .53 });
+  },
+  Krabbold() {
+    const R = new Rezept({ gang: 'zwei', h: .027, schritt: 13 }), k = '#ee6a5c', b = '#ffe4cc'; R.K('kopf', 'wurzel', 0, .38, 0).K('armL', 'kopf', .36, .42, .14).K('beinL', 'wurzel', .26, .24, 0);
+    R.E('kopf', k, 0, .42, 0, .44, .29, .33, .05).E('kopf', b, 0, .32, .06, .36, .2, .29, .04); for (const z of [-.16, 0, .16]) R.C2('beinL', k, .28, .28, z, .06, .5, .24, z * 1.3, .055, .03).C2('beinL', k, .5, .24, z * 1.3, .05, .56, .04, z * 1.5, .03, .02);
+    R.C2('armL', k, .36, .44, .14, .07, .56, .5, .3, .07, .03).E2('armL', k, .62, .62, .34, .17, .16, .13, .03).C2('armL', k, .6, .7, .36, .09, .53, .9, .38, .03, .02).C2('armL', mische(k, '#ffffff', .2), .7, .68, .36, .08, .73, .88, .38, .03, .02);
+    R.C2('kopf', k, .13, .64, .14, .05, .15, .76, .18, .05, .03).C2('kopf', '#c94a46', .24, .62, -.1, .05, .3, .78, -.16, .012, .02).P2('#ffd0a8', .22, .6, -.06, .07, .05, .07, .2); return gesicht(R, .14, .5, .135, .165, '#2f7fb8', { my: .37, mund: 'mund', yaw: .2 });
+  },
+  Perlotter() {
+    const R = kern(new Rezept({ gang: 'vier', h: .026 }), .34, [0, .62, .26]), k = '#9a7050', b = '#f6e4c8'; schwanz(R, [0, .32, -.46], [0, .28, -.7], [0, .26, -.92]); beine(R, k, { x: .15, v: .16, h: -.28, y: .24, r: .08 });
+    R.C('rumpf', k, 0, .33, -.36, .2, 0, .34, .1, .2, .08).C('brust', k, 0, .36, .12, .19, 0, .66, .24, .16, .08).E('kopf', k, 0, .78, .28, .28, .23, .235, .05).E2('kopf', b, .075, .7, .47, .1, .075, .07, .04).E2('kopf', k, .21, .93, .2, .075, .07, .05, .03);
+    R.C('schw1', k, 0, .34, -.44, .14, 0, .28, -.72, .11, .06).C('schw2', k, 0, .28, -.72, .11, 0, .26, -.92, .08, .06).C('schw3', '#4fc7d8', 0, .26, -.92, .08, 0, .32, -1.1, .1, .04, .6).P(b, 0, .4, .3, .14, .26, .15, .2).E('kopf', '#eafcff', 0, .98, .37, .075, .075, .06, .01);
+    for (const s of [1, -1]) for (let i = 0; i < 2; i++) R.haare.push({ k: 'kopf', a: [s * .12, .71 - i * .02, .52], b: [s * .36, .74 - i * .07, .46] }); return gesicht(R, .115, .81, .12, .14, '#3a5a9a', { mund: 'nase', nase: '#5a3a3a', my: .705 });
+  },
+  Seepony() {
+    const R = new Rezept({ gang: 'schweb', h: .026, linie: '#1f3f5e' }), k = '#58cfc8', m = '#ff9ec4'; R.K('kopf', 'wurzel', 0, .72, .06).K('flL', 'wurzel', .16, .56, -.1);
+    R.C('wurzel', k, 0, .56, 0, .24, 0, .3, -.12, .17, .08).C('wurzel', k, 0, .3, -.12, .16, 0, .1, .02, .1, .06).C('wurzel', k, 0, .1, .02, .1, 0, .2, .2, .05, .05).C('kopf', k, 0, .6, .04, .19, 0, .9, .12, .17, .08).E('kopf', k, 0, .98, .16, .25, .22, .22, .05).C('kopf', k, 0, .92, .32, .13, 0, .87, .48, .1, .05).C2('kopf', k, .16, 1.14, .08, .06, .22, 1.32, .02, .015, .03);
+    for (const [y, z, a, b] of [[1.18, .1, 1.36, -.04], [1.08, -.06, 1.18, -.26], [.92, -.1, .96, -.32], [.74, -.16, .74, -.36]]) R.C('kopf', m, 0, y, z, .08, 0, a, b, .02, .05, .7); R.C2('flL', '#bff4ff', .18, .56, -.06, .05, .5, .74, -.2, .06, .04, .55).C2('flL', m, .18, .5, -.08, .05, .46, .5, -.22, .03, .04, .55);
+    R.P('#fff2d8', 0, .46, .2, .14, .26, .16, .2).E('kopf', '#ffe27a', 0, 1.17, .28, .05, .05, .04, .01); return gesicht(R, .12, 1.0, .12, .15, '#5a4ad0', { yaw: .3, my: .87, rx: .2, ry: .9 });
+  },
+  Papagallo() {
+    const R = new Rezept({ gang: 'schweb', h: .026 }), k = '#e8483f', b = '#2f7fd8', g = '#ffcb3a'; R.K('kopf', 'wurzel', 0, .54, 0).K('flL', 'kopf', .28, .62, 0);
+    R.E('kopf', k, 0, .5, -.02, .29, .34, .27, .06).E('kopf', k, 0, .82, .06, .28, .25, .25, .08).E2('kopf', '#fff6ea', .13, .82, .2, .14, .14, .12, .03).C('kopf', '#3a2a36', 0, .82, .3, .085, 0, .68, .41, .03, .02).C('kopf', '#f2b24a', 0, .87, .31, .06, 0, .8, .42, .03, .02);
+    for (const [x, y, z] of [[0, 1.3, -.04], [.09, 1.24, -.12], [-.09, 1.24, -.12]]) R.C('kopf', x ? g : k, x * .4, 1.02, .02, .06, x, y, z, .02, .03); R.C2('flL', k, .24, .64, 0, .1, .5, .62, -.06, .1, .04, .6).C2('flL', g, .42, .6, -.05, .09, .68, .5, -.12, .06, .04, .6).C2('flL', b, .5, .56, -.08, .09, .82, .34, -.18, .025, .04, .6).C2('flL', b, .36, .5, -.06, .09, .6, .24, -.16, .025, .04, .6);
+    R.C2('kopf', b, .05, .3, -.2, .07, .1, .02, -.52, .03, .03).C('kopf', g, 0, .3, -.22, .07, 0, -.04, -.6, .025, .03).C2('kopf', '#8a6a5a', .1, .2, .06, .035, .11, .08, .12, .035, .02).P('#ffd9a0', 0, .44, .24, .17, .2, .14, .2); return gesicht(R, .125, .85, .12, .14, '#3a2a36', { mund: null, yaw: .25, ry: .72 });
+  },
+  Frostwelpe() {
+    const R = tier({ tier: 'Hund', ohr: 'spitz', grund: '#8fc4ea', abz: '#4a78b8', muster: 'point', maske: .72, bauch: '#ffffff', auge: '#5ae0ff', nase: '#2f3f6a', fell: 'lang', band: '#dff6ff' }); R.kugeln = [];
+    R.C('rumpf', '#dff8ff', 0, .6, -.1, .07, 0, .84, -.2, .012, .02).C('rumpf', '#c4f0ff', 0, .56, -.28, .06, 0, .76, -.4, .012, .02).C('brust', '#dff8ff', 0, .64, .04, .06, 0, .82, -.02, .012, .02).P('#ffffff', 0, .76, .55, .13, .09, .16, .3, 'kopf').P2('#ffffff', .13, .99, .47, .045, .035, .1, .2, 'kopf').E('kopf', '#dff8ff', 0, 1.06, .42, .04, .07, .03, .01); return R;
+  },
+  Pingulin() {
+    const R = new Rezept({ gang: 'zwei', h: .026, schritt: 11 }), k = '#4a6fb0', w = '#ffffff', g = '#ffb23a'; R.K('kopf', 'wurzel', 0, .4, 0).K('armL', 'kopf', .3, .56, 0).K('beinL', 'wurzel', .13, .1, .02);
+    R.E('kopf', k, 0, .42, 0, .33, .37, .3, .06).E('kopf', k, 0, .8, .02, .31, .27, .27, .08).C2('armL', k, .28, .58, 0, .08, .44, .28, .03, .05, .04, .6).E2('beinL', g, .13, .06, .08, .1, .055, .16, .02).C('kopf', g, 0, .74, .27, .065, 0, .7, .38, .025, .02).P2(w, .12, .8, .25, .15, .15, .16, .1).P(w, 0, .36, .26, .23, .28, .2, .1);
+    R.C('kopf', '#e8f8ff', 0, 1.02, .02, .06, 0, 1.24, -.05, .012, .02).C2('kopf', '#bfeaff', .1, 1.0, .02, .055, .17, 1.18, -.05, .012, .02); return gesicht(R, .12, .82, .13, .155, '#3aa8e0', { mund: null, ry: .69 });
+  },
+  Schneehops() {
+    const R = tier({ tier: 'Hase', grund: '#eef6ff', abz: '#a8cdf0', muster: 'uni', bauch: '#ffffff', auge: '#e2608a', nase: '#f09ab0', fell: 'lang' }); R.kugeln = []; R.C2('brust', '#8fdcff', .02, .62, .22, .06, .2, .52, .34, .05, .02).C('brust', '#58b8f0', .1, .56, .34, .05, .16, .34, .42, .05, .02).M((f, x, y, z, k) => { if (k.startsWith('ohr')) mix(f, H('#8fc4f0'), sstep(1.34, 1.42, y)); if (k.startsWith('bein')) mix(f, H('#c0def8'), 1 - sstep(.1, .16, y)); }); return R;
+  },
+  Mammulin() {
+    const R = kern(new Rezept({ gang: 'vier', h: .029, schritt: 8 }), .46, [0, .68, .3]), k = '#a87a58', h = '#c89a6e'; schwanz(R, [0, .5, -.5], [0, .42, -.58], [0, .34, -.62]); beine(R, k, { x: .2, v: .16, h: -.28, y: .34, r: .125, f: '#8a6248' });
+    R.E('rumpf', k, 0, .52, -.18, .36, .33, .38, .08).E('brust', k, 0, .54, .1, .34, .32, .28, .1); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; R.C(Math.cos(a) > 0 ? 'brust' : 'rumpf', h, Math.sin(a) * .3, .46, Math.cos(a) * .36 - .06, .09, Math.sin(a) * .37, .2, Math.cos(a) * .42 - .06, .025, .05); }
+    R.E('kopf', k, 0, .84, .34, .3, .29, .27, .06).E('kopf', h, 0, 1.08, .3, .2, .13, .19, .05).C('kopf', h, .04, 1.16, .34, .07, .12, 1.3, .4, .015, .04).C('kopf', h, -.05, 1.16, .32, .07, -.1, 1.27, .38, .015, .04); R.K('ohrL', 'kopf', .27, .92, .26).E2('ohrL', k, .37, .86, .24, .15, .17, .055, .04).P2('#e2a890', .38, .86, .3, .09, .11, .05, .2, 'ohr');
+    R.C('kopf', k, 0, .76, .56, .11, 0, .52, .72, .085, .05).C('kopf', k, 0, .52, .72, .085, 0, .42, .92, .07, .04).C2('kopf', '#fff6e2', .12, .7, .54, .045, .17, .58, .76, .035, .02).C2('kopf', '#fff6e2', .17, .58, .76, .035, .15, .66, .92, .012, .02); return gesicht(R, .145, .9, .12, .145, '#4a7ac0', { mund: null, yaw: .22, rx: .22, ry: .8 });
+  },
+  Sternling() {
+    const R = new Rezept({ gang: 'schweb', h: .026, linie: '#5a3f1a' }), k = '#ffe066', k2 = '#ffb84a'; R.K('kopf', 'wurzel', 0, .62, 0); R.E('kopf', k, 0, .62, 0, .28, .27, .21, .06);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283, x = Math.sin(a), y = Math.cos(a); R.K('ar' + i, 'kopf', x * .22, .62 + y * .22, 0).C('ar' + i, k, x * .16, .62 + y * .16, 0, .19, x * .5, .62 + y * .5, 0, .05, .08, .8); }
+    R.E('kopf', k2, .32, 1.12, -.1, .06, .06, .06, .01).E('kopf', '#ffffff', -.36, .98, -.14, .045, .045, .045, .01); R.M((f, x, y, z) => { const r = Math.hypot(x, y - .62); mix(f, glueh(k2, 1.1), sstep(.34, .52, r) * .8); }); return gesicht(R, .105, .65, .125, .155, '#7a4ad0', { my: .54, mund: 'mund', mw: .1, rx: .2 });
+  },
+  Nebelgeist() {
+    const R = new Rezept({ gang: 'schweb', h: .027, linie: '#3a2f63' }), k = '#d8ccf6', d = '#8f7ad6'; R.K('kopf', 'wurzel', 0, .6, 0).K('flL', 'kopf', .3, .62, .06); R.E('kopf', k, 0, .74, 0, .34, .33, .31, .06).C('kopf', k, 0, .6, 0, .32, 0, .36, -.05, .27, .08);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .3, x = Math.sin(a) * .22, z = Math.cos(a) * .2 - .04; R.K('ar' + i, 'kopf', x, .34, z).C('ar' + i, k, x, .36, z, .12, x * 1.2, .08 + (i % 2) * .08, z * 1.3, .03, .05); } R.C('kopf', k, 0, 1.02, -.02, .14, .1, 1.26, -.12, .025, .06).C2('flL', k, .28, .6, .08, .08, .46, .54, .22, .07, .04);
+    R.M((f, x, y) => { mix(f, H(d), sstep(.42, .1, y) * .85); }); return gesicht(R, .125, .76, .15, .18, '#ff7ab8', { mund: 'mund', my: .58, mw: .13, mh: .11 });
+  },
+  Runengolem() {
+    const R = new Rezept({ gang: 'zwei', h: .03, schritt: 7, gr: 1.05 }), k = '#7f8fae', h = '#9aaac8', d = '#5f6c8c'; R.K('brust', 'wurzel', 0, .46, 0).K('kopf', 'brust', 0, .86, .06).K('armL', 'brust', .4, .74, 0).K('beinL', 'wurzel', .18, .24, 0);
+    R.E('brust', k, 0, .6, 0, .37, .31, .28, .03).E('brust', h, 0, .76, -.02, .4, .17, .27, .03).E2('brust', d, .18, .4, .02, .17, .13, .2, .03).C2('beinL', d, .18, .28, 0, .11, .2, .1, .02, .12, .02).E2('beinL', k, .2, .07, .05, .15, .07, .19, .02).E2('armL', h, .47, .74, 0, .17, .16, .17, .02).C2('armL', d, .5, .64, .02, .09, .54, .46, .06, .09, .02).E2('armL', k, .56, .34, .08, .17, .19, .17, .02);
+    R.E('kopf', k, 0, 1.0, .08, .25, .21, .21, .03).E('kopf', h, 0, 1.13, .06, .24, .1, .2, .02).E('brust', '#6fd0ff', 0, .66, .26, .09, .1, .06, .01); R.M((f, x, y, z, kn, ny) => { const g = glueh('#7fe8ff', 1.3), q = kn.startsWith('arm') ? sstep(.75, .9, Math.sin(y * 34) * Math.cos(z * 8)) * sstep(.02, .06, z) : 0; mix(f, g, q); if (ny > .6 && y > .7) mix(f, H('#7cc06a'), sstep(.1, .5, Math.sin(x * 15 + 1) * Math.sin(z * 14)) * .9); }); return gesicht(R, .1, .99, .11, .13, '#7fe8ff', { mund: null, blass: 1 });
+  },
+  Mondmotte() {
+    const R = new Rezept({ gang: 'schweb', h: .026, linie: '#241c42' }), k = '#c4b6f4', w = '#6f5cc8', g = '#ffe28a'; R.K('kopf', 'wurzel', 0, .62, .04).K('flL', 'kopf', .12, .68, -.1); R.E('kopf', k, 0, .8, .1, .26, .235, .235, .05).C('kopf', k, 0, .62, .04, .19, 0, .32, -.08, .1, .07); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; R.E('kopf', '#fff6ea', Math.sin(a) * .2, .6, Math.cos(a) * .18 + .04, .095, .085, .095, .04); }
+    R.C2('kopf', w, .08, .98, .16, .03, .17, 1.2, .24, .03, .02).C2('kopf', w, .17, 1.2, .24, .03, .3, 1.28, .22, .028, .02).C2('kopf', w, .12, 1.1, .2, .028, .24, 1.12, .22, .026, .02); R.C2('flL', w, .12, .72, -.1, .07, .62, 1.1, -.24, .22, .06, .55).C2('flL', w, .12, .58, -.12, .07, .5, .36, -.24, .17, .06, .55);
+    R.M((f, x, y, z, kn) => { if (kn.startsWith('fl')) { const a = Math.abs(x), r = Math.hypot(a - .6, y - 1.08), q = Math.hypot(a - .5, y - .38); mix(f, H('#a48cf0'), sstep(.2, .19, r) + sstep(.15, .14, q)); mix(f, glueh(g, 1.2), sstep(.115, .1, r) * (1 - sstep(.07, .08, Math.hypot(a - .64, y - 1.12))) + sstep(.08, .065, q)); } }); return gesicht(R, .11, .82, .14, .17, '#ff9a4a', { my: .7 });
+  },
+  Kristallkitz() { return hirschchen({ k: '#f2c9a0', b: '#fffaf0', geweih: '#a8f0ff', huf: '#8a7ad0', auge: '#58b8f0', art: 'kristall' }); },
+  Bluetenhirsch() { return hirschchen({ k: '#c8dc8a', b: '#fffbe6', geweih: '#8a6a44', huf: '#7a5a3c', auge: '#e2608a', art: 'bluete', gr: 1.15 }); },
+  Phoenixkueken() {
+    const R = new Rezept({ gang: 'schweb', h: .026 }), k = '#ff9a3a', r = '#ff5a2a', g = '#ffe26a'; R.K('kopf', 'wurzel', 0, .54, 0).K('flL', 'kopf', .24, .56, 0); R.E('kopf', k, 0, .5, -.02, .31, .31, .29, .06).E('kopf', k, 0, .8, .06, .28, .25, .25, .08).C('kopf', '#f2b84a', 0, .76, .28, .055, 0, .72, .4, .02, .02);
+    for (const [x, y, z, c] of [[0, 1.42, -.08, g], [.13, 1.3, -.12, r], [-.13, 1.3, -.12, r]]) R.C('kopf', c, x * .5, 1.0, .02, .075, x, y, z, .015, .03); R.C2('flL', r, .22, .6, 0, .1, .54, .78, -.1, .08, .05, .6).C2('flL', g, .4, .7, -.06, .08, .76, .92, -.2, .015, .04, .6).C2('flL', k, .34, .58, -.06, .08, .68, .56, -.2, .015, .04, .6);
+    for (const [x, y, z, c] of [[0, .5, -.95, g], [.2, .34, -.86, r], [-.2, .34, -.86, r]]) R.C('kopf', c, x * .3, .4, -.24, .09, x, y, z, .015, .05); R.P('#fff0c0', 0, .44, .26, .2, .22, .15, .2).C2('kopf', '#c97a3a', .1, .2, .06, .035, .11, .06, .12, .035, .02); return gesicht(R, .12, .83, .13, .155, '#d03a2a', { mund: null, yaw: .2, ry: .7 });
+  },
+  Wellenschlange() {
+    const R = new Rezept({ gang: 'schweb', h: .028, tief: 1, linie: '#1a3560', gr: 1.05 }), k = '#3fa6d8', b = '#e6f8ff', m = '#1f6fb8'; R.K('kopf', 'wurzel', 0, .7, .14).K('ar0', 'wurzel', 0, .22, -.5).K('flL', 'kopf', .18, 1.06, .1);
+    const P = [[0, .16, -.9, .06], [.2, .16, -.62, .13], [.06, .18, -.32, .19], [-.18, .18, -.08, .2], [-.02, .24, .18, .2], [0, .6, .12, .18], [0, .92, .16, .18]]; for (let i = 0; i < 6; i++) R.C(i < 2 ? 'ar0' : i < 4 ? 'wurzel' : 'kopf', k, ...P[i], ...P[i + 1], .08); R.E('kopf', k, 0, 1.06, .2, .26, .22, .235, .05).E('kopf', k, 0, .99, .4, .15, .1, .12, .06);
+    for (const [y, z, a, c] of [[1.24, .1, 1.46, -.04], [1.02, -.02, 1.12, -.22], [.76, -.04, .82, -.24], [.4, -.02, .42, -.02]]) R.C('kopf', m, 0, y, z, .07, 0, a, c, .015, .04, .6); R.C2('flL', '#8fe0ff', .2, 1.08, .1, .05, .5, 1.24, -.04, .03, .03, .55).C2('flL', m, .2, 1.02, .08, .05, .46, .98, -.08, .02, .03, .55).C('ar0', '#8fe0ff', 0, .16, -.88, .06, .16, .3, -1.08, .02, .03, .6).C('ar0', '#8fe0ff', 0, .16, -.88, .06, -.16, .3, -1.08, .02, .03, .6);
+    R.P(b, 0, .56, .3, .11, .42, .12, .2).P(b, 0, .93, .46, .13, .07, .14, .2); return gesicht(R, .13, 1.08, .13, .15, '#ffcf4a', { yaw: .25, my: .975, stil: 'schlitz' });
+  },
+  Greifling() {
+    const R = kern(new Rezept({ gang: 'vier', h: .026 }), .44, [0, .78, .22]), k = '#e6b86a', w = '#fff6e6', br = '#a8703a'; schwanz(R, [0, .46, -.44], [0, .58, -.66], [0, .82, -.74]); beine(R, k, { x: .15, v: .16, h: -.28, y: .34, r: .085, f: '#ffcb4a' }); R.K('flL', 'brust', .14, .6, -.02);
+    R.E('rumpf', k, 0, .43, -.22, .22, .22, .26, .08).E('brust', w, 0, .48, .08, .24, .25, .23, .08).C('brust', w, 0, .54, .12, .18, 0, .8, .22, .16, .08).E('kopf', w, 0, .94, .24, .28, .25, .25, .05).C('kopf', '#ffb83a', 0, .88, .46, .08, 0, .76, .58, .025, .03).C2('kopf', br, .15, 1.1, .16, .08, .27, 1.34, .06, .015, .04).C2('kopf', w, .22, .84, .16, .08, .38, .7, .08, .015, .04);
+    R.C('schw1', k, 0, .46, -.42, .06, 0, .58, -.68, .05, .04).C('schw2', k, 0, .58, -.68, .05, 0, .82, -.74, .045, .04).E('schw3', br, 0, .92, -.74, .09, .13, .09, .04); R.C2('flL', br, .14, .6, -.02, .07, .5, .94, -.16, .08, .05, .55).C2('flL', '#d89a4a', .3, .76, -.08, .08, .7, .84, -.24, .02, .04, .55).C2('flL', w, .24, .66, -.06, .08, .6, .62, -.24, .02, .04, .55); return gesicht(R, .13, .97, .14, .155, '#d98a1f', { mund: null, yaw: .22, stil: 'schlitz', ry: .86 });
+  },
+  Zwillingsfuchs(m) {
+    const a = m?.f1 || '#8fc4ea', b = m?.f2 || '#ff9a5a', R = tier({ tier: 'Katze', grund: '#fff6e2', abz: a, muster: 'uni', bauch: '#ffffff', auge: '#ffb52a', nase: '#5a3a40', fell: 'lang' }); R.kugeln = [{ k: 'brust', p: [0, .55, .38], r: .05, c: '#ffd76a' }];
+    R.prims = R.prims.filter(p => !p.bn.startsWith('schw')); for (const [s, c] of [[1, a], [-1, b]]) R.C('schw1', '#fff6e2', s * .04, .44, -.42, .08, s * .2, .6, -.66, .13, .05).C('schw2', c, s * .2, .6, -.66, .13, s * .36, .94, -.8, .17, .07).C('schw3', c, s * .36, .94, -.8, .17, s * .3, 1.4, -.74, .02, .07);
+    R.M((f, x, y, z, k) => { const c = H(x > 0 ? a : b); if (k.startsWith('ohr')) mix(f, c, sstep(1.08, 1.16, y)); if (k.startsWith('bein')) mix(f, c, 1 - sstep(.12, .22, y)); if (k === 'schw3') mix(f, glueh('#ffffff', 1.1), sstep(1.12, 1.3, y)); }); R.B('kopf', 'zeichen', 0, 1.0, .1, .1, { f: '#ffcf4a' }); return R;
+  },
+  Glutpanzer() {
+    const R = kern(new Rezept({ gang: 'vier', h: .036, dicke: .014, gr: 2.1, schritt: 6, linie: '#2a1018' }), .44, [0, .56, .56]), k = '#c4704a', s = '#5a3038'; schwanz(R, [0, .34, -.62], [0, .26, -.86], [0, .24, -1.08]); beine(R, k, { x: .36, v: .28, h: -.34, y: .32, r: .16, f: '#7a4038' });
+    R.E('rumpf', k, 0, .4, -.05, .46, .26, .56, .05).E('rumpf', s, 0, .62, -.1, .56, .46, .62, .05); for (const [x, y, z, q] of [[0, 1.06, -.1, .2], [.3, .92, .1, .17], [-.3, .92, .1, .17], [.3, .92, -.34, .17], [-.3, .92, -.34, .17], [0, .92, .32, .16], [0, .9, -.54, .16]]) R.C('rumpf', '#7a4448', x, y - .1, z, q, x * 1.25, y + .22, z * 1.2, q * .28, .04);
+    R.E('kopf', k, 0, .68, .66, .27, .24, .27, .06).C('kopf', '#ffe0b0', 0, .72, .9, .07, 0, .98, 1.02, .015, .02).C2('kopf', '#ffe0b0', .2, .84, .6, .06, .4, 1.02, .66, .015, .02).C('kopf', k, 0, .6, .8, .17, 0, .57, .9, .13, .05).C('schw1', k, 0, .34, -.6, .17, 0, .24, -1.08, .06, .06).E('schw3', s, 0, .26, -1.14, .15, .14, .15, .03);
+    R.M((f, x, y, z, kn) => { if (kn === 'rumpf' && y > .45) { const n = Math.abs(Math.sin(x * 9 + Math.sin(z * 7)) * Math.cos(z * 8 + Math.sin(x * 6))); mix(f, glueh('#ff5a1f', 1.5), sstep(.13, .06, n)); mix(f, glueh('#ffd24a', 1.5), sstep(.05, .02, n)); } }); R.B2('kopf', 'auge', .13, .74, .14, .13, { yaw: .35, f: '#ffb52a', stil: 'boese', dreh: .1 }); return R;
+  },
+  Korallkrake() {
+    const R = new Rezept({ gang: 'schweb', h: .037, dicke: .014, gr: 2.0, tief: 1, linie: '#2a1040' }), k = '#c44a8a', h = '#ff9ab0', ko = '#ffb06a'; R.K('kopf', 'wurzel', 0, .7, 0); R.E('kopf', k, 0, 1.0, -.08, .46, .48, .44, .08).E('kopf', k, 0, .62, .06, .38, .3, .36, .1);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .39, x = Math.sin(a), z = Math.cos(a); R.K('ar' + i, 'wurzel', x * .3, .42, z * .3).C('ar' + i, k, x * .26, .46, z * .26, .15, x * .62, .16, z * .62, .12, .06).C('ar' + i, k, x * .62, .16, z * .62, .12, x * .98, .1, z * .98, .08, .05).C('ar' + i, h, x * .98, .1, z * .98, .08, x * 1.12 + z * .1, .34, z * 1.12 - x * .1, .025, .04); }
+    for (const [x, y, z, a, b, c] of [[.2, 1.38, 0, .4, 1.74, .04], [.32, 1.58, .02, .56, 1.66, .06], [-.2, 1.38, 0, -.36, 1.78, 0], [-.3, 1.6, 0, -.54, 1.62, .06], [0, 1.44, -.1, .04, 1.86, -.14]]) R.C('kopf', ko, x, y, z, .07, a, b, c, .035, .03); R.M((f, x, y, z, kn) => { if (kn === 'kopf' && f[1] < .2) mix(f, H(h), sstep(.8, .95, Math.sin(x * 12) * Math.sin(y * 13 + 1) * Math.sin(z * 11 + 1) + .3)); });
+    R.B2('kopf', 'auge', .18, .86, .21, .2, { yaw: .22, f: '#ffe04a', stil: 'boese', dreh: .08 }).B('kopf', 'schnauze', 0, .62, .18, .13, { form: 'strich', strich: '#4a1030' }); return R;
+  },
+  Frostmaehne() {
+    const R = kern(new Rezept({ gang: 'vier', h: .036, dicke: .014, gr: 1.75, schritt: 6, linie: '#1a2a4e' }), .66, [0, 1.06, .42]), k = '#c8dcf4', m = '#5a9ce0', e = '#dffaff'; schwanz(R, [0, .74, -.56], [0, .9, -.84], [0, 1.14, -.96]); beine(R, k, { x: .22, v: .26, h: -.36, y: .5, r: .125, f: '#8fb8e8' });
+    R.E('rumpf', k, 0, .68, -.28, .3, .29, .36, .1).E('brust', k, 0, .74, .14, .33, .35, .32, .12).C('brust', k, 0, .84, .26, .24, 0, 1.1, .4, .2, .08); for (let i = 0; i < 13; i++) { const a = i / 13 * 6.283, x = Math.sin(a), y = Math.cos(a); R.C('kopf', i % 2 ? m : '#8fc8f8', x * .26, 1.16 + y * .24, .3, .15, x * .6, 1.14 + y * .56, .1, .02, .05); } for (const [x, y, z, a, b, c] of [[0, .9, .42, 0, .5, .56], [.2, .94, .34, .3, .52, .42], [-.2, .94, .34, -.3, .52, .42]]) R.C('brust', m, x, y, z, .16, a, b, c, .02, .06);
+    R.E('kopf', k, 0, 1.2, .5, .28, .26, .25, .05).E('kopf', '#ffffff', 0, 1.1, .7, .15, .11, .1, .05).C('kopf', e, 0, 1.4, .5, .08, 0, 1.86, .42, .012, .02).C2('kopf', e, .16, 1.38, .44, .07, .36, 1.7, .34, .012, .02).C2('rumpf', e, .16, .92, -.3, .08, .34, 1.3, -.46, .012, .03).C('schw1', k, 0, .74, -.54, .07, 0, .9, -.84, .06, .05).C('schw2', k, 0, .9, -.84, .06, 0, 1.14, -.96, .055, .05).E('schw3', m, 0, 1.28, -.96, .13, .19, .13, .04);
+    R.B2('kopf', 'auge', .125, 1.24, .14, .13, { yaw: .25, f: '#6fe0ff', stil: 'boese', dreh: .1 }).B('kopf', 'schnauze', 0, 1.11, .17, .13, { f: '#3a5a9a', strich: '#1a2a4e' }); return R;
+  },
+  Umbraxis() {
+    const R = REZ.Jungdrache({ f1: '#3a2a68', f2: '#c43a78' }); R.gr = 2.9; R.dicke = .013; R.h = .032; R.linie = '#0c0618'; R.bilder = []; R.schritt = 6;
+    R.C2('kopf', '#ffcf6a', .1, 1.06, .08, .05, .34, 1.5, .02, .012, .02).C2('kopf', '#ffcf6a', .2, 1.24, .05, .035, .44, 1.28, .12, .01, .02).C2('brust', '#6a4ab8', .2, .6, .06, .1, .38, .78, -.02, .015, .04).C2('flL', '#c43a78', .3, .8, -.28, .05, .78, 1.2, -.46, .012, .04, .6).C2('flL', '#3a2a68', .3, .74, -.28, .06, .86, .9, -.5, .012, .04, .6).E('brust', '#ff6aa8', 0, .48, .2, .09, .1, .07, .01);
+    R.M((f, x, y, z, k, ny) => { const n = Math.sin(x * 31 + 1) * Math.sin(z * 29) * Math.sin(y * 27); if (ny > -.3) mix(f, glueh('#ffd9f0', 1.4), sstep(.62, .74, n)); }); R.B2('kopf', 'auge', .145, .89, .16, .15, { yaw: .24, f: '#ff4a8a', stil: 'boese', dreh: .12 }).B('kopf', 'schnauze', 0, .755, .13, .1, { form: 'strich', strich: '#0c0618' }).B('kopf', 'zeichen', 0, 1.0, .12, .12, { f: '#ff9ad0' }); return R;
+  }
+});
+function hirschchen({ k, b, geweih, huf, auge, art, gr = 1 }) {
+  const R = kern(new Rezept({ gang: 'vier', h: .026, gr }), .56, [0, .84, .26]); schwanz(R, [0, .62, -.42], [0, .66, -.5], [0, .7, -.56]); beine(R, k, { x: .12, v: .14, h: -.28, y: .46, r: .062, f: huf }); R.K('ohrL', 'kopf', .2, 1.08, .2);
+  R.E('rumpf', k, 0, .56, -.2, .2, .2, .27, .08).E('brust', k, 0, .58, .08, .2, .21, .2, .1).C('brust', k, 0, .64, .14, .13, 0, .9, .24, .13, .08).E('kopf', k, 0, 1.0, .28, .26, .235, .235, .05).E('kopf', b, 0, .9, .48, .1, .08, .09, .05).C2('ohrL', k, .2, 1.06, .2, .07, .42, 1.16, .12, .025, .04, .6).P(b, 0, .56, .26, .13, .2, .14, .2).E('schw1', b, 0, .68, -.46, .08, .1, .07, .04);
+  const z = (p, q) => R.C2('kopf', geweih, ...p, ...q, .015); z([.09, 1.18, .24, .036], [.19, 1.42, .18, .03]); z([.19, 1.42, .18, .03], [.16, 1.68, .2, .016]); z([.17, 1.36, .19, .028], [.34, 1.52, .22, .016]);
+  if (art === 'bluete') { for (const [x, y, q] of [[.17, 1.68, .075], [.35, 1.54, .07], [.2, 1.44, .06]]) for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; R.E2('kopf', '#ff9ec4', x + Math.sin(a) * q * .7, y + Math.cos(a) * q * .7, .22, q * .55, q * .55, .035, .008); } R.E('kopf', '#8fdc5c', 0, 1.22, .26, .12, .045, .1, .02).C('brust', '#8fdc5c', 0, .74, .2, .1, 0, .58, .3, .06, .03); }
+  R.M((f, x, y, zz, kn, ny) => { if ((kn === 'rumpf' || kn === 'brust') && ny > 0) mix(f, H(art === 'kristall' ? '#dff8ff' : '#fffbe0'), sstep(.55, .7, Math.sin(x * 24 + 1) * Math.sin(zz * 21 + .5))); if (y > 1.24 && f[2] > .7) mix(f, glueh('#d0fbff', 1.2), .5); }); return gesicht(R, .12, 1.02, .13, .16, auge, { mund: 'nase', nase: '#7a4a44', my: .9, yaw: .2 });
+}
 PB.figurVon = m => {
   const A = PB.ARTEN[m.art];
-  if (A.tier) { const r = { ...m.rezept, aspekt: m.aspekt || null }; return new PB.Figur(tier(r), JSON.stringify(r)); }
+  if (A.tier) { const r = { ...m.rezept, aspekt: m.aspekt || null, ...(m.band && PB.BAENDER[m.band] ? { band: PB.BAENDER[m.band].f } : {}) }; return new PB.Figur(tier(r), JSON.stringify(r)); }
   return new PB.Figur(REZ[m.art](m), m.art + (m.f1 || '') + (m.f2 || ''));
 };
-PB.HAUPTF = { Moosling: '#7cc850', Glutfuchs: '#f0803a', Quallino: '#6cc6f2', Eulalei: '#9a90dc', Pilzwicht: '#b05ccc', Jungdrache: '#ffcf6a' };
+PB.mensch = av => new PB.Figur(PB.menschRezept(av), 'mensch' + JSON.stringify(av || {}));
+PB.REZ = REZ;
 })();

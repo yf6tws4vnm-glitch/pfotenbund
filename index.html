@@ -1,17 +1,24 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Pfotenbund – Demo</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23e2506a' stroke='%232b1d2e' stroke-width='5'><ellipse cx='50' cy='66' rx='25' ry='20'/><circle cx='20' cy='42' r='11'/><circle cx='40' cy='24' r='11'/><circle cx='62' cy='24' r='11'/><circle cx='81' cy='42' r='11'/></g></svg>">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content">
+<title>Pfotenbund</title>
+<meta name="description" content="Monster sammeln, verschmelzen und zu zweit kämpfen – mit deinen eigenen Tieren.">
+<meta name="theme-color" content="#2b1d2e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pfotenbund"><meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' wss://0.peerjs.com; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="bilder/symbol-192.png"><link rel="apple-touch-icon" href="bilder/symbol-180.png">
 <link rel="stylesheet" href="stil.css"></head><body>
 <canvas id="szene"></canvas>
-<div id="linien"></div><div id="ui">
-  <div id="ziel" class="tafel"></div><canvas id="mini" width="150" height="150"></canvas>
-  <div id="team"></div><button id="menueknopf" class="kn">Menü</button><button id="taste" class="kn"></button>
-  <div id="kampf"><div id="sprech" class="tafel"></div><div id="gegner"></div><div id="befehle"></div><button id="tempo" class="kn">Tempo ×1</button></div>
-  <div id="zahlen"></div><div id="meldungen"></div><div id="stick"><i></i></div>
+<div id="linien"></div>
+<div id="ui">
+  <div id="links"><div id="ziel" class="tafel"></div><button id="chip" class="kn"></button></div>
+  <div id="rechts"><canvas id="mini" width="150" height="150"></canvas><button id="menueknopf" class="kn">Menü</button><button id="gestenknopf" class="kn" aria-label="Gesten">👋</button></div><div id="gesten"></div>
+  <div id="stick"><i></i></div><button id="taste" class="kn rot"></button>
+  <div id="kampf"><div id="gegner"></div><div id="sprech" class="tafel"></div><div id="befehle"></div><button id="tempo" class="kn">Tempo ×1</button></div>
+  <div id="team"></div><div id="zahlen"></div>
 </div>
 <div id="schnitt"><div class="band"><div class="bildchen"></div><b></b></div></div>
-<div id="titel"><div class="logo"><span>Pfoten</span><span>bund</span></div><p>Deine Tiere. Deine Monster. Ein Team.</p><div class="knoepfe"></div><small>Bewegen: WASD oder Pfeile · Rennen: Umschalt · Kamera: Ziehen · Aktion: E</small></div>
+<div id="titel"><div class="logo"><span>Pfoten</span><span>bund</span></div><p>Deine Tiere. Deine Monster. Zu zweit.</p><div class="knoepfe"></div><small></small></div>
 <div id="fenster"></div><div id="blende"></div>
-<script src="vendor/three-r186.global.js"></script><script src="js/form.js"></script><script src="js/arten.js"></script><script src="js/welt.js"></script><script src="js/ton.js"></script><script src="js/ui.js"></script><script src="js/kampf.js"></script><script src="js/spiel.js"></script>
+<div id="laden"><b>Pfotenbund</b><div><i></i></div></div>
+<div id="meldungen" aria-live="polite"></div>
+<script src="vendor/three-r186.global.js"></script><script src="js/daten.js"></script><script src="js/regeln.js"></script><script src="js/form.js"></script><script src="js/arten.js"></script><script src="js/welt.js"></script><script src="js/ton.js"></script><script src="js/ui.js"></script><script src="js/netz.js"></script><script src="js/kampf.js"></script><script src="js/koop.js"></script><script src="js/spiel.js"></script>
 </body></html>

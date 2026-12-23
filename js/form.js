@@ -2,7 +2,7 @@
    Körper = verschmolzene Grundformen (SDF) → Netz (Surface Nets) → Skelett + Cel-Shading + Tuschekontur. */
 (() => {
 'use strict';
-const T = THREE, PB = window.PB = {};
+const T = THREE, PB = window.PB = globalThis.PB ||= {};
 const uZeit = PB.uZeit = { value: 0 };
 const sstep = PB.sstep = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const lerp = PB.lerp = (a, b, t) => a + (b - a) * t;
@@ -75,16 +75,20 @@ function feld(prims, x, y, z) {
   return d;
 }
 PB.netz = (prims, h, farbeAn, knochen, tau = .009) => {
+  if (!knochen) h *= PB.grobBaum || 1;
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   const inc = (x, y, z, a, b, c) => { [[x, a], [y, b], [z, c]].forEach(([v, r], i) => { lo[i] = Math.min(lo[i], v - r); hi[i] = Math.max(hi[i], v + r); }); };
   for (const p of prims) p.t === 0 ? inc(p.x, p.y, p.z, p.sx, p.sy, p.sz) : (inc(p.x, p.y, p.z, p.r, p.r, p.r * p.f), inc(p.x2, p.y2, p.z2, p.r2, p.r2, p.r2 * p.f));
   const m = .07 + 2 * h; for (let i = 0; i < 3; i++) { lo[i] -= m; hi[i] += m; }
   const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1;
-  const v = new Float32Array(nx * ny * nz), I = (x, y, z) => x + nx * (y + ny * z), B = 4, rad = B * h * .87 * 1.5 + .05;
+  const v = new Float32Array(nx * ny * nz), I = (x, y, z) => x + nx * (y + ny * z), B = 4, rad = B * h * .87 * 1.5 + .05, bnx = Math.ceil(nx / B), bny = Math.ceil(ny / B), Lnah = new Map(); let LP = prims;
+  /* Nur Grundformen, die in diesem Würfel überhaupt mitreden können – Reihenfolge bleibt erhalten */
+  const nahe = (i, j, l, x, y, z) => { const D = prims.map(p => primD(p, x, y, z)), m = Math.min(...D), g = Math.max(m, 0) + B * h * 2.2 + .16; LP = prims.filter((p, q) => D[q] < g + p.k); Lnah.set(i + bnx * (j + bny * l), LP); };
   for (let bz = 0; bz < nz; bz += B) for (let by = 0; by < ny; by += B) for (let bx = 0; bx < nx; bx += B) {
-    const c = feld(prims, lo[0] + (bx + 1.5) * h, lo[1] + (by + 1.5) * h, lo[2] + (bz + 1.5) * h), weit = Math.abs(c) > rad;
+    const mx = lo[0] + (bx + 1.5) * h, my = lo[1] + (by + 1.5) * h, mz = lo[2] + (bz + 1.5) * h, c = feld(prims, mx, my, mz), weit = Math.abs(c) > rad;
+    if (!weit) nahe(bx / B, by / B, bz / B, mx, my, mz);
     for (let z = bz; z < Math.min(nz, bz + B); z++) for (let y = by; y < Math.min(ny, by + B); y++) for (let x = bx; x < Math.min(nx, bx + B); x++)
-      v[I(x, y, z)] = weit ? c : feld(prims, lo[0] + x * h, lo[1] + y * h, lo[2] + z * h);
+      v[I(x, y, z)] = weit ? c : feld(LP, lo[0] + x * h, lo[1] + y * h, lo[2] + z * h);
   }
   const idx = new Int32Array(v.length).fill(-1), pos = [], ind = [];
   const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], c = new Float32Array(8);
@@ -108,14 +112,14 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009) => {
   const N = pos.length / 3, nor = new Float32Array(N * 3), col = new Float32Array(N * 3), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), e = h * .6;
   const ds = new Float32Array(prims.length), bw = new Float32Array(knochen || 1);
   for (let i = 0; i < N; i++) {
-    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-    let a = feld(prims, x + e, y, z) - feld(prims, x - e, y, z), b = feld(prims, x, y + e, z) - feld(prims, x, y - e, z), g = feld(prims, x, y, z + e) - feld(prims, x, y, z - e);
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], PN = Lnah.get(((x - lo[0]) / h / B | 0) + bnx * (((y - lo[1]) / h / B | 0) + bny * ((z - lo[2]) / h / B | 0))) || prims;
+    let a = feld(PN, x + e, y, z) - feld(PN, x - e, y, z), b = feld(PN, x, y + e, z) - feld(PN, x, y - e, z), g = feld(PN, x, y, z + e) - feld(PN, x, y, z - e);
     const l = Math.hypot(a, b, g) || 1; nor.set([a / l, b / l, g / l], i * 3);
-    let dm = 1e9, nah = 0; for (let j = 0; j < prims.length; j++) { ds[j] = primD(prims[j], x, y, z); if (ds[j] < dm) { dm = ds[j]; nah = j; } }
+    let dm = 1e9, nah = 0; const pn = PN.length; for (let j = 0; j < pn; j++) { ds[j] = primD(PN[j], x, y, z); if (ds[j] < dm) { dm = ds[j]; nah = j; } }
     let r = 0, gg = 0, bb = 0, s = 0; bw.fill(0);
-    for (let j = 0; j < prims.length; j++) {
-      const q = ds[j] - dm, w = Math.exp(-q / tau), c = prims[j].c; r += c.r * w; gg += c.g * w; bb += c.b * w; s += w;
-      if (knochen) bw[prims[j].b] += Math.exp(-q / .035);
+    for (let j = 0; j < pn; j++) {
+      const q = ds[j] - dm, w = Math.exp(-q / tau), c = PN[j].c; r += c.r * w; gg += c.g * w; bb += c.b * w; s += w;
+      if (knochen) bw[PN[j].b] += Math.exp(-q / .035);
     }
     let dom = 0;
     if (knochen) {
@@ -124,7 +128,7 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009) => {
       ord.forEach((o, k) => { best[k] = bw.length > k ? bw[o] : 0; sum += best[k]; });
       ord.forEach((o, k) => { si[i * 4 + k] = o; sw[i * 4 + k] = best[k] / sum; }); dom = ord[0];
     }
-    const f = [r / s, gg / s, bb / s]; farbeAn && farbeAn(f, x, y, z, dom, nor[i * 3 + 1], prims[nah]); col.set(f, i * 3);
+    const f = [r / s, gg / s, bb / s]; farbeAn && farbeAn(f, x, y, z, dom, nor[i * 3 + 1], PN[nah]); col.set(f, i * 3);
   }
   const G = new T.BufferGeometry();
   G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.BufferAttribute(nor, 3)); G.setAttribute('color', new T.BufferAttribute(col, 3));
@@ -197,11 +201,11 @@ const roete = bild('rot', 64, 64, g => { const r = g.createRadialGradient(32, 32
 const zeichen = f => bild('z' + f, 128, 128, g => { g.translate(64, 64); g.fillStyle = f; g.shadowColor = '#fff'; g.shadowBlur = 14; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 15 : 46; g.lineTo(Math.sin(i * Math.PI / 4) * r, -Math.cos(i * Math.PI / 4) * r); } g.closePath(); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); });
 
 function decalGeo(R, d, kp) {
-  const n = 9, yaw = d.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), cd = Math.cos(d.dreh || 0), sd = Math.sin(d.dreh || 0), P = [], U = [], ind = [];
+  const n = 9, yaw = d.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), cd = Math.cos(d.dreh || 0), sd = Math.sin(d.dreh || 0), P = [], U = [], ind = [], PR = R.prims.filter(p => p.bn === d.b);
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
     const u = i / n - .5, w = j / n - .5, a = (u * cd - w * sd * d.h / d.w) * d.w, b = (u * sd * d.w / d.h + w * cd) * d.h;
     const rx = d.x + a, ry = d.y + b; let t = 1.6, hit = false, x, z;
-    for (let s = 0; s < 70; s++) { x = kp[0] + rx * cs + t * sn; z = kp[2] - rx * sn + t * cs; const f = feld(R.prims, x, ry, z); if (f < .0015) { hit = true; break; } t -= f * .8; if (t < -.4) break; }
+    for (let s = 0; s < 70; s++) { x = kp[0] + rx * cs + t * sn; z = kp[2] - rx * sn + t * cs; const f = feld(PR, x, ry, z); if (f < .0015) { hit = true; break; } t -= f * .8; if (t < -.4) break; }
     if (!hit) { t = .05; x = kp[0] + rx * cs + t * sn; z = kp[2] - rx * sn + t * cs; }
     const o = d.off || .008; P.push(x + sn * o - kp[0], ry - kp[1], z + cs * o - kp[2]); U.push(d.flip ? 1 - i / n : i / n, j / n);
   }
@@ -227,7 +231,7 @@ PB.Figur = class {
           if (w > 0) { f[0] = lerp(f[0], q.c.r, w); f[1] = lerp(f[1], q.c.g, w); f[2] = lerp(f[2], q.c.b, w); }
         }
       };
-      c = { geo: PB.netz(R.prims, R.h, male, R.kn.length, R.tau), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
+      c = { geo: PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
       if (key) geoCache.set(key, c);
     }
     this.bones = R.kn.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; const q = p ? R.kn[map[p]] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); return b; });
@@ -256,6 +260,7 @@ PB.Figur = class {
     this.t = Math.random() * 9; this.zust = 'ruhe'; this.zt = 0; this.tempo = 0; this.blinz = 1 + Math.random() * 3; this.blitz = 0; this.auge('');
   }
   auge(z) { if (this.az === z) return; this.az = z; for (const { e, d } of this.augen) e.material.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', d.stil || ''); }
+  weg() { this.g.removeFromParent(); this.mat.dispose(); this.innen.children.forEach(m => m.material?.dispose()); }
   setze(z) { if (this.zust !== z) { this.zust = z; this.zt = 0; } }
   dreh(n, x = 0, y = 0, z = 0) { const i = this.map[n]; if (i !== undefined) this.bones[i].rotation.set(x, y, z); }
   tick(dt) {
@@ -273,8 +278,8 @@ PB.Figur = class {
       y = Math.abs(s(g)) * .05 * f; this.dreh('brust', f * .12, s(g) * .1 * f, 0); this.dreh('kopf', s(t * 1.2) * .03 - f * .08, s(t * .5) * .12 * (1 - f), s(t * .8) * .03);
       this.dreh('schw1', 0, s(t * 2) * .2); this.dreh('schw2', 0, s(t * 2 - .8) * .3); const fl = s(t * (z === 'ruhe' ? 3 : 9)) * .3; this.dreh('flL', 0, fl, .1 + fl * .5); this.dreh('flR', 0, -fl, -.1 - fl * .5);
     } else if (R.gang === 'schweb') {
-      y = .22 + s(t * 1.8) * .09; sq = 1 + s(t * 3.6) * .045; rx = f * .2;
-      for (let i = 0; i < 6; i++) this.dreh('ar' + i, s(t * 2.6 + i) * .22, 0, s(t * 2.2 + i * 1.7) * .22);
+      y = (R.tief ? .02 : .22) + s(t * 1.8) * .09; sq = 1 + s(t * 3.6) * .045; rx = f * .2;
+      for (let i = 0; i < 8; i++) this.dreh('ar' + i, s(t * 2.6 + i) * .22, 0, s(t * 2.2 + i * 1.7) * .22);
       const fl = s(t * 11) * .75; this.dreh('flL', 0, .2, fl * .8); this.dreh('flR', 0, -.2, -fl * .8);
     } else {
       const h = Math.abs(s(g * .5)); y = h * .24 * f; sq = 1 + s(t * 2.6) * .025 + (h - .4) * .16 * f; this.dreh('kopf', s(t * 1.3) * .05, 0, s(t * 1.7) * .06);

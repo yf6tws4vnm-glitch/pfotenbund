@@ -1,0 +1,111 @@
+/* Pfotenbund – Regeln ohne Darstellung. Läuft auch ohne Browser und liefert Ereignisse, die beide Geräte abspielen. */
+(() => {
+'use strict';
+const PB = globalThis.PB ||= {}, { FAEH, ARTEN, DINGE, BAENDER } = PB, RG = PB.regeln = {};
+let W = Math.random; RG.zufall = f => W = f || Math.random; const aus = L => L[Math.floor(W() * L.length)], zuf = (a, b) => a + W() * (b - a);
+PB.wirkung = (a, z) => !a || !z ? 1 : PB.STARK[a] === z ? 1.5 : PB.STARK[z] === a && a !== 'Licht' && a !== 'Schatten' ? .7 : 1;
+
+/* ---------- Monster ---------- */
+const neueId = () => Math.random().toString(36).slice(2, 10);
+PB.neueId = neueId;
+PB.werte = m => {
+  const A = ARTEN[m.art], b = m.band && BAENDER[m.band]?.s, q = i => Math.round((A.w[i] + A.z[i] * (m.lv - 1)) * (1 + (m.bonus || 0)) * (1 + (b ? b[i] / 100 : 0)));
+  m.max = { kp: q(0), mp: q(1) }; m.ang = q(2); m.abw = q(3); m.tem = q(4); m.wei = q(5); if (m.kp > m.max.kp) m.kp = m.max.kp; if (m.mp > m.max.mp) m.mp = m.max.mp; return m;
+};
+PB.lerne = m => { const A = ARTEN[m.art], neu = []; m.gelernt ||= []; for (const l in A.f) if (m.lv >= +l && !m.gelernt.includes(A.f[l])) { m.gelernt.push(A.f[l]); if (!m.faeh.includes(A.f[l])) { if (m.faeh.length >= 6) m.faeh.shift(); m.faeh.push(A.f[l]); neu.push(A.f[l]); } } return neu; };
+PB.neu = (art, lv, o = {}) => { const A = ARTEN[art], m = { id: neueId(), art, name: A.n, lv, xp: 0, el: A.el, faeh: [], ...o }; PB.lerne(m); PB.werte(m); m.kp = m.max.kp; m.mp = m.max.mp; return m; };
+PB.xpBis = lv => Math.round(lv * lv * 4.2 + 14);
+/* gibt Liste der Stufenaufstiege zurück */
+PB.gibXp = (m, xp) => { const L = []; m.xp += xp; while (m.xp >= PB.xpBis(m.lv) && m.lv < 50) { m.xp -= PB.xpBis(m.lv); m.lv++; const v = m.max.kp, w = m.max.mp, n = PB.lerne(m); PB.werte(m); if (m.kp > 0) { m.kp += m.max.kp - v; m.mp += m.max.mp - w; } L.push({ lv: m.lv, neu: n }); } return L; };
+PB.fusionArt = (a, b) => { for (const [x, y, z] of PB.FUSION) if (x.includes(a.art) && y.includes(b.art) || x.includes(b.art) && y.includes(a.art)) return z; return 'Jungdrache'; };
+PB.verschmelze = (a, b, erbe, koop) => {
+  const art = koop ? 'Zwillingsfuchs' : PB.fusionArt(a, b), H = PB.HAUPTF, lv = Math.max(1, Math.round((a.lv + b.lv) / 2)), o = { bonus: Math.min(.5, Math.max(a.bonus || 0, b.bonus || 0) + .05), plus: Math.max(a.plus || 0, b.plus || 0) + 1 };
+  if (art === 'Jungdrache' || koop) { o.f1 = H[a.art]; o.f2 = H[b.art] === H[a.art] ? '#ffcf6a' : H[b.art]; } if (art === 'Jungdrache') o.el = a.el;
+  const m = PB.neu(art, lv, o); for (const f of erbe || []) if (!m.faeh.includes(f) && m.faeh.length < 6 && FAEH[f]) m.faeh.push(f); return m;
+};
+
+/* ---------- Kampfzustand ---------- */
+const FELDER = ['id', 'art', 'name', 'lv', 'el', 'faeh', 'bonus', 'plus', 'band', 'f1', 'f2', 'rezept', 'aspekt', 'max', 'ang', 'abw', 'tem', 'wei'];
+RG.abbild = m => { const o = {}; for (const k of FELDER) if (m[k] !== undefined) o[k] = m[k]; return JSON.parse(JSON.stringify(o)); };
+const einheit = (m, seite, bes, i) => ({ u: seite + '-' + bes + '-' + i, seite, bes, m: RG.abbild(m), kp: m.kp, mp: m.mp, st: {} });
+/* gruppen: [[Monster von Spieler 0], [Monster von Spieler 1]] · gegner: Monsterliste */
+RG.neuerKampf = ({ typ, gruppen, gegner, sterne = 0 }) => {
+  const S = { typ, runde: 1, E: [], bund: [0, 0], neu: [], erg: null, sterne }; const duell = typ === 'duell';
+  gruppen.forEach((g, b) => g.forEach((m, i) => S.E.push(einheit(m, duell ? b : 0, b, i)))); if (gegner) gegner.forEach((m, i) => S.E.push(einheit(m, 1, 9, i))); S.koop = !duell && gruppen.filter(g => g.length).length > 1;
+  if (typ === 'boss' && S.koop) for (const u of S.E) if (u.seite === 1) { u.kp = u.m.max.kp = Math.round(u.m.max.kp * 1.45); u.m.ang = Math.round(u.m.ang * 1.08); u.m.wei = Math.round(u.m.wei * 1.08); } return S;
+};
+const lebt = RG.lebt = (S, seite) => S.E.filter(u => u.seite === seite && u.kp > 0 && !u.weg); const finde = RG.finde = (S, id) => S.E.find(u => u.u === id);
+const elVon = RG.elVon = (u, f) => FAEH[f]?.el === 'eigen' ? u.m.el : FAEH[f]?.el;
+
+function schaden(u, z, f) {
+  const F = f && FAEH[f], mag = F?.art === 'mag', w = PB.wirkung(elVon(u, f), z.m.el), abw = z.m.abw * (z.st.panzer ? 1.45 : 1); let d = mag ? u.m.wei * F.mal * 1.35 - abw * .42 : u.m.ang * (F?.mal || 1) - abw * .55;
+  d = Math.max(d, (mag ? u.m.wei : u.m.ang) * .2); if (u.st.mut) d *= 1.3; if (u.st.schwach) d *= .72; if (z.schutz) d *= .45; const k = !mag && W() < .07; return { d: Math.max(1, Math.round(d * w * zuf(.9, 1.1) * (k ? 1.7 : 1))), w, k };
+}
+RG.schaetze = (u, z, f) => { const F = f && FAEH[f], mag = F?.art === 'mag'; return Math.max(1, (mag ? u.m.wei * F.mal * 1.35 - z.m.abw * .42 : u.m.ang * (F?.mal || 1) - z.m.abw * .55) * PB.wirkung(elVon(u, f), z.m.el)); };
+/* Automatik: für eigene Tiere, abwesende Mitspieler und Gegner */
+RG.auto = (S, u) => {
+  const G = lebt(S, 1 - u.seite), T = lebt(S, u.seite), k = u.m.faeh.filter(f => FAEH[f] && FAEH[f].mp <= u.mp), hat = a => k.find(f => FAEH[f].art === a); if (!G.length) return { art: 'schutz' };
+  const tot = S.E.find(q => q.seite === u.seite && q.kp <= 0 && !q.weg), w = hat('wieder'); if (tot && w && W() < .8) return { art: 'faeh', f: w, z: tot.u };
+  const schwach = [...T].sort((a, b) => a.kp / a.m.max.kp - b.kp / b.m.max.kp)[0], h = k.filter(f => FAEH[f].art === 'heil'); if (h.length && schwach.kp < schwach.m.max.kp * .45) { const viele = T.filter(q => q.kp < q.m.max.kp * .6).length > 1; return { art: 'faeh', f: h.find(f => (FAEH[f].ziel === 'team') === viele) || h[0], z: schwach.u }; }
+  if (W() < .22) { const s = k.filter(f => FAEH[f].art === 'status' && (['team'].includes(FAEH[f].ziel) ? T.length > 1 && !T.some(q => q.st[FAEH[f].st]) : !G.some(q => q.st[FAEH[f].st]))); if (s.length) return { art: 'faeh', f: aus(s), z: aus(G).u }; }
+  let best = null; for (const z of G) for (const f of [null, ...k.filter(f => ['phys', 'mag'].includes(FAEH[f].art))]) { const ziele = f && FAEH[f].ziel === 'alle' ? G : [z]; let v = 0; for (const q of ziele) { const d = Math.min(q.kp, RG.schaetze(u, q, f)); v += d + (d >= q.kp ? q.m.max.kp * .15 : 0); } v *= zuf(.85, 1.15); if (f) v -= FAEH[f].mp * u.m.lv * .12; if (!best || v > best.v) best = { v, f, z }; } return best.f ? { art: 'faeh', f: best.f, z: best.z.u } : { art: 'angriff', z: best.z.u };
+};
+function gegnerWahl(S, u) {
+  const A = ARTEN[u.m.art], G = lebt(S, 0); if (A.boss) { const f = A.plan[(S.runde - 1) % A.plan.length]; return f ? { art: 'faeh', f, z: aus(G).u } : { art: 'angriff', z: aus(G).u }; }
+  if (S.typ === 'cup' || W() < .35) return RG.auto(S, u); return { art: 'angriff', z: aus(G).u };
+}
+RG.warnung = S => { const b = S.E.find(u => u.seite === 1 && u.kp > 0 && ARTEN[u.m.art].boss); if (!b) return null; const A = ARTEN[b.m.art]; return A.plan[(S.runde - 1) % A.plan.length] === A.plan[2] ? { u: b.u, text: `${b.m.name} ${A.warn}. Schützen hilft!` } : null; };
+RG.freundPunkte = (u, z) => 13.5 * Math.min(1.9, u.m.ang / Math.max(1, z.m.abw)) * (1 + (1 - z.kp / z.m.max.kp) * 1.2 + (z.st.schlaf ? .25 : 0) + (z.honig || 0)) * ARTEN[z.m.art].rate;
+
+/* Eine Runde. B = { 0: Befehl, 1: Befehl } je Spieler:
+   { art: 'kampf', b: { einheit: {art, f, z} } } | { art: 'freund', z } | { art: 'bund' } | { art: 'flucht' }  · dazu optional item: { was, z } */
+RG.runde = (S, B) => {
+  const ev = [], sag = t => ev.push({ t: 'sag', text: t }), stand = u => ({ u: u.u, kp: u.kp, mp: u.mp, st: { ...u.st } }), P = [0, 1].filter(b => S.E.some(u => u.bes === b));
+  for (const u of S.E) u.schutz = 0; const fertig = () => { if (!lebt(S, 1).length) S.erg = S.typ === 'duell' ? 'sieg0' : 'sieg'; else if (!lebt(S, 0).length) S.erg = S.typ === 'duell' ? 'sieg1' : 'niederlage'; return S.erg; };
+  const bund = (b, n) => { if (b < 2) S.bund[b] = Math.min(100, S.bund[b] + n); };
+  const hau = (u, z, f) => { const r = schaden(u, z, f); z.kp = Math.max(0, z.kp - r.d); bund(u.bes, 5); bund(z.bes, 100 * r.d / z.m.max.kp * .35); const wach = z.st.schlaf && z.kp > 0 && W() < .6; if (wach) delete z.st.schlaf; if (z.kp <= 0) z.st = {}; return { ...stand(z), d: r.d, w: r.w, k: r.k, ko: z.kp <= 0 }; };
+  const gibStatus = (u, z, s, c = 1) => { if (z.kp <= 0) return null; const boss = ARTEN[z.m.art].boss, ok = W() < c * (boss ? (s === 'schlaf' ? .25 : .7) : 1); if (ok) z.st[s] = s === 'schlaf' ? (boss ? 1 : 2) : 3; return { ...stand(z), s, ok }; };
+  if (P.some(b => B[b]?.art === 'flucht') && !['boss', 'duell', 'cup'].includes(S.typ)) { if (W() < .88) { ev.push({ t: 'flucht' }); S.erg = 'flucht'; return ev; } sag('Kein Durchkommen!'); }
+  for (const b of P) { const it = B[b]?.item, D = it && DINGE[it.was]; if (!D) continue; const Z = D.alle ? lebt(S, S.typ === 'duell' ? b : 0) : [finde(S, it.z)].filter(Boolean), L = [];
+    for (const z of Z) { if (D.heil && z.kp > 0) { const h = Math.min(z.m.max.kp - z.kp, Math.round(Math.max(D.min, z.m.max.kp * D.heil))); z.kp += h; L.push({ ...stand(z), h }); } if (D.mp) { z.mp = Math.min(z.m.max.mp, z.mp + D.mp); L.push({ ...stand(z), wort: '+' + D.mp + ' MP' }); } if (D.wieder && z.kp <= 0) { z.kp = Math.ceil(z.m.max.kp * D.wieder); L.push({ ...stand(z), h: z.kp, auf: 1 }); } if (D.honig) { z.honig = (z.honig || 0) + D.honig; L.push({ ...stand(z), wort: 'Lecker!' }); } } ev.push({ t: 'item', b, was: it.was, L }); }
+  /* Bundkraft: alle eigenen Tiere greifen zugleich an */
+  const BU = P.filter(b => B[b]?.art === 'bund' && S.bund[b] >= 100 && S.E.some(u => u.bes === b && u.kp > 0)); if (BU.length) { const dop = BU.length > 1, seite = S.typ === 'duell' ? null : 1; for (const g of dop && seite !== null ? [BU] : BU.map(b => [b])) { const T = S.E.filter(u => g.includes(u.bes) && u.kp > 0), s = seite ?? 1 - g[0], kraft = T.reduce((q, u) => q + Math.max(u.m.ang, u.m.wei), 0) * .92 * (g.length > 1 ? 1.35 : 1), Z = lebt(S, s); if (!T.length || !Z.length) continue; g.forEach(b => S.bund[b] = 0); const L = Z.map(z => { const d = Math.max(1, Math.round((kraft / Math.sqrt(Z.length) - z.m.abw * .3) * zuf(.94, 1.06) * (S.typ === 'duell' ? .6 : 1))); z.kp = Math.max(0, z.kp - d); if (z.kp <= 0) z.st = {}; return { ...stand(z), d, w: 1, k: true, ko: z.kp <= 0 }; }); ev.push({ t: 'bund', g, T: T.map(u => u.u), L, doppel: g.length > 1 }); if (fertig()) { ev.push({ t: 'ende', erg: S.erg }); return ev; } } }
+  /* Anfreunden: beide Spieler können gemeinsam Eindruck machen */
+  if (S.typ === 'wild') { const zi = {}; for (const b of P) if (B[b]?.art === 'freund') (zi[B[b].z] ||= []).push(b); for (const id in zi) { const z = finde(S, id); if (!z || z.kp <= 0) continue; let p = 0; const L = []; for (const u of S.E.filter(u => zi[id].includes(u.bes) && u.kp > 0 && !u.st.schlaf)) { p = Math.min(100, p + RG.freundPunkte(u, z)); L.push({ u: u.u, p: Math.round(p) }); } const ok = W() * 100 < p; if (ok) { z.weg = 1; S.neu.push(z.m); } ev.push({ t: 'freund', z: id, L, ok }); if (fertig()) { ev.push({ t: 'ende', erg: S.erg }); return ev; } } }
+  /* Reihenfolge nach Tempo */
+  const A = []; for (const u of S.E) { if (u.kp <= 0 || u.weg) continue; let a; if (u.bes === 9) a = gegnerWahl(S, u); else { const q = B[u.bes]; if (!q || q.art === 'kampf') a = q?.b?.[u.u] || RG.auto(S, u); else continue; } if (a.art === 'schutz' && !u.st.schlaf) { u.schutz = 1; ev.push({ t: 'schutz', u: u.u }); continue; } A.push({ u, a, t: u.m.tem * zuf(.8, 1.2) }); }
+  A.sort((x, y) => y.t - x.t);
+  for (const { u, a } of A) {
+    if (u.kp <= 0 || u.weg) continue; if (u.st.schlaf) { u.st.schlaf--; const wach = u.st.schlaf <= 0; if (wach) delete u.st.schlaf; ev.push({ t: 'schlaf', ...stand(u), wach }); continue; }
+    const f = a.art === 'faeh' && u.m.faeh.concat(ARTEN[u.m.art].plan || []).includes(a.f) && FAEH[a.f].mp <= u.mp ? a.f : null, F = f && FAEH[f], G = lebt(S, 1 - u.seite), T = lebt(S, u.seite); let z = finde(S, a.z);
+    if (F?.ziel === 'freund') { if (!z || z.seite !== u.seite || z.kp <= 0) z = T.sort((x, y) => x.kp / x.m.max.kp - y.kp / y.m.max.kp)[0]; } else if (F?.ziel === 'gefallen') { if (!z || z.kp > 0) z = S.E.find(q => q.seite === u.seite && q.kp <= 0 && !q.weg); } else if (!z || z.seite === u.seite || z.kp <= 0 || z.weg) z = aus(G);
+    if (F) u.mp -= F.mp; const e = { t: 'aktion', u: u.u, mp: u.mp, f, z: z?.u, L: [] };
+    if (!F || F.art === 'phys' || F.art === 'mag') { for (const q of F?.ziel === 'alle' ? G : [z]) if (q) { const r = hau(u, q, f); if (F?.st && !r.ko) { const s = gibStatus(u, q, F.st, F.chance); if (s?.ok) { r.st = s.st; r.s = F.st; } } e.L.push(r); } }
+    else if (F.art === 'heil') for (const q of F.ziel === 'team' ? T : [z]) { const h = Math.min(q.m.max.kp - q.kp, Math.round(u.m.wei * F.mal * zuf(.92, 1.08))); q.kp += h; e.L.push({ ...stand(q), h }); }
+    else if (F.art === 'wieder') { if (z) { z.kp = Math.ceil(z.m.max.kp * F.mal); e.L.push({ ...stand(z), h: z.kp, auf: 1 }); } }
+    else if (F.art === 'status') for (const q of F.ziel === 'team' ? T : F.ziel === 'alle' ? G : [z]) { const s = gibStatus(u, q, F.st, F.chance ?? 1); if (s) e.L.push(s); }
+    ev.push(e); if (fertig()) break;
+  }
+  if (!S.erg) { for (const u of S.E) { if (u.kp <= 0 || u.weg) continue; if (u.st.gift) { const d = Math.max(1, Math.round(u.m.max.kp * (ARTEN[u.m.art].boss ? .025 : .08))); u.kp = Math.max(0, u.kp - d); if (u.kp <= 0) u.st = {}; ev.push({ t: 'gift', ...stand(u), d, ko: u.kp <= 0 }); } for (const s of ['gift', 'mut', 'panzer', 'schwach']) if (u.st[s] && --u.st[s] <= 0) delete u.st[s]; } fertig(); }
+  S.runde++; for (const u of S.E) ev.push({ t: 'stand', ...stand(u) }); if (S.erg) ev.push({ t: 'ende', erg: S.erg }); return ev;
+};
+RG.lohn = S => { let xp = 0, taler = 0; for (const u of S.E) if (u.seite === 1) { const b = ARTEN[u.m.art].boss; xp += b ? u.m.lv * 34 : (u.m.lv * 7 + 9) * (u.weg ? .7 : 1); if (!u.weg) taler += b ? u.m.lv * 20 : Math.round(u.m.lv * 2.2 + 5); } return { xp: Math.round(xp), taler }; };
+
+/* ---------- Prüfung fremder Daten (vom Mitspieler) ---------- */
+const farbe = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, zahl = (v, a, b, d) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d, text = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
+RG.text = text; RG.zahl = zahl;
+RG.sauberAvatar = a => { const D = PB.AVATAR, o = {}; for (const k of ['haut', 'haar', 'jacke', 'akzent', 'hose', 'auge']) o[k] = farbe(a?.[k], D[k]); o.frisur = ['wild', 'kurz', 'lang', 'zopf', 'dutt'].includes(a?.frisur) ? a.frisur : D.frisur; return o; };
+RG.sauberMonster = m => {
+  if (!m || !Object.hasOwn(ARTEN, m.art) || ARTEN[m.art].boss) return null; const A = ARTEN[m.art], o = { id: /^[a-z0-9]{1,12}$/.test(m.id) ? m.id : neueId(), art: m.art, name: text(m.name, 14) || A.n, lv: Math.round(zahl(m.lv, 1, 50, 1)), xp: 0, el: Object.hasOwn(PB.ELEMENTE, m.el) ? m.el : A.el, bonus: zahl(m.bonus, 0, .6, 0), plus: Math.round(zahl(m.plus, 0, 99, 0)) };
+  o.faeh = (Array.isArray(m.faeh) ? m.faeh : []).filter(f => Object.hasOwn(FAEH, f) && !(FAEH[f].mp === 0)).slice(0, 6); o.gelernt = (Array.isArray(m.gelernt) ? m.gelernt : []).filter(f => Object.hasOwn(FAEH, f)).slice(0, 12); if (Object.hasOwn(BAENDER, m.band || '')) o.band = m.band; if (m.f1) o.f1 = farbe(m.f1, '#6fcf8a'); if (m.f2) o.f2 = farbe(m.f2, '#ffb24a'); if (Object.hasOwn(PB.ELEMENTE, m.aspekt || '')) o.aspekt = m.aspekt;
+  if (A.tier) { const r = m.rezept || {}, D = PB.KATZE1; o.rezept = { tier: ['Katze', 'Hund', 'Hase'].includes(r.tier) ? r.tier : 'Katze', fell: r.fell === 'kurz' ? 'kurz' : 'lang', muster: ['point', 'tabby', 'zwei', 'fleck', 'uni'].includes(r.muster) ? r.muster : 'uni', maske: zahl(r.maske, .7, 1, 1) }; for (const k of ['grund', 'abz', 'bauch', 'nase', 'auge']) o.rezept[k] = farbe(r[k], D[k]); if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,90000}$/.test(m.foto?.src || '')) o.foto = { src: m.foto.src }; else if (m.foto?.src === 'bilder/katzen.png') o.foto = { src: 'bilder/katzen.png', teil: m.foto.teil ? 1 : 0 }; }
+  PB.lerne(o); PB.werte(o); o.kp = Math.round(zahl(m.kp, 0, o.max.kp, o.max.kp)); o.mp = Math.round(zahl(m.mp, 0, o.max.mp, o.max.mp)); return o;
+};
+/* Kampfzustand vom Mitspieler */
+RG.sauberS = S => {
+  if (!S || !Array.isArray(S.E) || S.E.length > 9) return null; const E = [];
+  for (const u of S.E) { const A = u?.m && Object.hasOwn(ARTEN, u.m.art) ? ARTEN[u.m.art] : null; if (!A || !/^[019]-[019]-\d$/.test(u.u)) return null; const q = A.boss ? { id: 'w', art: u.m.art, el: A.el, faeh: Object.values(A.f), lv: Math.round(zahl(u.m.lv, 1, 60, 1)) } : RG.sauberMonster({ ...u.m, kp: 0, mp: 0 }); if (!q) return null; q.name = text(u.m.name, 18) || A.n; q.max = { kp: zahl(u.m.max?.kp, 1, 9999, 1), mp: zahl(u.m.max?.mp, 0, 999, 0) }; for (const k of ['ang', 'abw', 'tem', 'wei']) q[k] = zahl(u.m[k], 0, 999, 1); const st = {}; for (const k in PB.STATUS) if (u.st?.[k]) st[k] = zahl(u.st[k], 0, 9, 1); E.push({ u: u.u, seite: u.seite ? 1 : 0, bes: [0, 1, 9].includes(u.bes) ? u.bes : 9, m: q, kp: zahl(u.kp, 0, 9999, 0), mp: zahl(u.mp, 0, 999, 0), st, honig: zahl(u.honig, 0, 9, 0), schutz: 0, ...(u.weg ? { weg: 1 } : {}) }); }
+  return { typ: ['wild', 'boss', 'cup', 'duell'].includes(S.typ) ? S.typ : 'wild', runde: Math.round(zahl(S.runde, 1, 999, 1)), E, bund: [zahl(S.bund?.[0], 0, 100, 0), zahl(S.bund?.[1], 0, 100, 0)], neu: (Array.isArray(S.neu) ? S.neu : []).slice(0, 4).map(RG.sauberMonster).filter(Boolean), erg: ['sieg', 'niederlage', 'flucht', 'sieg0', 'sieg1'].includes(S.erg) ? S.erg : null, koop: !!S.koop };
+};
+RG.sauberTeam = T => (Array.isArray(T) ? T : []).slice(0, 3).map(RG.sauberMonster).filter(Boolean);
+})();

@@ -1,0 +1,130 @@
+/* Pfotenbund – Koop: Raum, gemeinsame Insel, gemeinsame Kämpfe, Tausch, Verschmelzung, Duell */
+(() => {
+'use strict';
+const T = THREE, PB = window.PB, N = PB.funk, UI = PB.ui, RG = PB.regeln, $ = s => document.querySelector(s), esc = UI.esc, KO = PB.koop = { P: null };
+const SP = () => PB.spiel, st = () => PB.stand, jetzt = () => performance.now(), rund = v => Math.round(v * 100) / 100, Z = RG.zahl;
+const GRUND = { 'kein-raum': 'Diesen Raum gibt es gerade nicht. Stimmt der Code, und ist das Spiel auf dem anderen Gerät offen?', voll: 'In diesem Raum sind schon zwei Spieler.', zeit: 'Keine Verbindung zustande gekommen. Prüft beide das Internet und versucht es noch einmal.', verloren: 'Die Verbindung ist abgerissen.', gegangen: 'hat den Raum verlassen.' };
+const GESTEN = ['👋', '❤️', '😂', '❗', '👍', '😴'];
+const name = () => KO.P?.name || 'Dein Mitspieler', hier = () => KO.P && KO.P.insel === st()?.insel;
+/* Beide auf derselben Insel, verbunden und gerade frei → gemeinsamer Kampf */
+KO.zusammen = () => N.an && hier() && KO.P.frei && jetzt() - KO.P.zeit < 2500;
+KO.fern = () => N.an && !N.host && hier() && jetzt() - KO.wildZeit < 900; KO.wildZeit = -1e9;
+const nackt = m => { const { foto, ...r } = m; return r; };
+
+/* ---------- Kennenlernen ---------- */
+const hallo = () => { const s = st(); if (!s) return; const fotos = {}; for (const m of [...s.team, ...s.lager]) if (m.foto) fotos[m.id] = m.foto; N.sende('hallo', { v: PB.VERSION, id: s.id, name: s.name, avatar: s.avatar, insel: s.insel, besiegt: Object.keys(s.besiegt), team: s.team.map(nackt), fotos }); if (s.offen && s.offen.mit === KO.P?.id) N.sende('stand', { tid: s.offen.tid }); };
+KO.hallo = () => N.an && hallo(); KO.team = () => { if (N.an && st()) N.sende('team', { team: st().team.map(nackt), besiegt: Object.keys(st().besiegt) }); };
+const sauberFotos = f => { const o = {}; let n = 0; for (const k in f || {}) { if (n++ > 8 || !/^[a-z0-9]{1,12}$/.test(k)) continue; const s = f[k]?.src; if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,200000}$/.test(s || '')) o[k] = { src: s }; else if (s === 'bilder/katzen.png') o[k] = { src: s, teil: f[k].teil ? 1 : 0 }; } return o; };
+const sauberInsel = i => Object.hasOwn(PB.INSELN, i || '') ? i : 'hafen', sauberBesiegt = L => (Array.isArray(L) ? L : []).filter(a => Object.hasOwn(PB.ARTEN, a) && PB.ARTEN[a].boss);
+N.auf('hallo', d => {
+  if (!st() || !d) return; const neu = !KO.P, P = KO.P ||= { spur: [], folge: [], zeit: 0, frei: false, x: 0, z: 0, r: 0, v: 0 }; P.id = String(d.id || '').slice(0, 12); P.name = RG.text(d.name, 12) || 'Freund'; P.avatar = RG.sauberAvatar(d.avatar); P.team = RG.sauberTeam(d.team); P.fotos = sauberFotos(d.fotos); P.insel = sauberInsel(d.insel); P.besiegt = sauberBesiegt(d.besiegt); if (!P.team.length) P.team = [PB.neu('Moosling', 1)];
+  if (String(d.v) !== PB.VERSION) UI.meld('Ihr habt verschiedene Spielversionen. Schließt das Spiel beide einmal ganz und öffnet es neu.', 7000);
+  if (neu) { UI.meld(`${P.name} ist da! Ihr spielt jetzt zusammen.`); PB.ton.fx('bund'); hallo(); if (!N.host && P.insel !== st().insel) SP().folgeZu = P.insel; } KO.figuren(); chip(); if (st().offen && st().offen.mit === P.id) N.sende('stand', { tid: st().offen.tid });
+});
+N.auf('team', d => { const P = KO.P; if (!P) return; const t = RG.sauberTeam(d?.team); if (t.length) P.team = t; P.besiegt = sauberBesiegt(d?.besiegt); KO.figuren(); });
+N.auf('verbunden', ({ neu }) => { hallo(); if (!neu) { UI.meld('Wieder verbunden.'); if (letzte) N.sende(...letzte); } chip(); raumBild?.(); });
+N.auf('getrennt', () => { if (KO.P) { KO.P.frei = false; KO.P.zeit = 0; } UI.meld('Verbindung unterbrochen. Ich verbinde neu …'); chip(); });
+N.auf('ende', w => { const war = KO.P; KO.raeume(); KO.P = null; for (const k of offen) raus.add(k); letzte = null; antwort?.({ weg: 1 }); if (angebot) { angebot.w?.zu(); angebot = null; } const t = GRUND[w]; if (t && war) UI.meld(w === 'gegangen' ? `${war.name} ${t}` : t, 4200); raumBild?.(t && w !== 'gegangen' ? t : ''); chip(); });
+N.auf('status', () => { chip(); raumBild?.(); });
+
+/* ---------- Mitspieler in der Welt ---------- */
+KO.raeume = () => { const P = KO.P; if (!P) return; P.fig?.weg(); P.schild?.removeFromParent(); P.folge.forEach(f => f.weg()); P.fig = P.schild = null; P.folge = []; P.spur = []; P.key = ''; };
+KO.figuren = () => {
+  const P = KO.P, S = SP(); if (!P || !S.W || S.modus === 'titel' || S.modus === 'laden') return; if (!hier()) { KO.raeume(); return; }
+  const key = JSON.stringify([P.avatar, P.name, P.team.map(m => [m.art, m.rezept, m.aspekt, m.band, m.f1, m.f2]), S.W.id]); if (P.key === key && P.fig?.g.parent === S.W.s) return; const alt = P.fig ? P.fig.g.position.clone() : null; KO.raeume(); P.key = key; P.fig = PB.mensch(P.avatar); if (alt) P.fig.g.position.copy(alt); else P.fig.g.position.set(P.x, S.W.boden(P.x, P.z), P.z); S.W.s.add(P.fig.g); P.schild = PB.schild(P.name, '#ffcb45', .62); S.W.s.add(P.schild); P.folge = S.folgeBau(P.team, P.fig.g);
+};
+N.auf('ort', d => { const P = KO.P; if (!P || !d) return; const i = sauberInsel(d.i); P.x = Z(d.x, -70, 70, 0); P.z = Z(d.z, -70, 70, 0); P.r = Z(d.r, -99, 99, 0); P.v = Z(d.v, 0, 9, 0); P.frei = !!d.f; P.zeit = jetzt(); if (i !== P.insel) { P.insel = i; KO.figuren(); } });
+let tO = 0, tW = 0;
+KO.tick = dt => {
+  const P = KO.P, S = SP(), s = st(); if (!P || !s) return; tO -= dt; tW -= dt;
+  if (N.an && tO <= 0 && S.held) { tO = .1; const p = S.held.g.position; N.schnell('ort', { i: s.insel, x: rund(p.x), z: rund(p.z), r: rund(S.held.g.rotation.y), v: rund(S.tempo), f: S.frei() ? 1 : 0 }); }
+  if (N.an && N.host && tW <= 0 && hier() && S.modus === 'welt') { tW = .16; N.schnell('wild', { i: s.insel, L: S.wild.map(w => w.da ? [rund(w.f.g.position.x), rund(w.f.g.position.z), rund(w.f.g.rotation.y), rund(w.f.tempo), w.m.lv] : 0) }); }
+  if (!P.fig || !hier() || S.modus !== 'welt') return; const g = P.fig.g, p = g.position, dx = P.x - p.x, dz = P.z - p.z, d = Math.hypot(dx, dz), a = d > 9 ? 1 : Math.min(1, dt * 9); p.x += dx * a; p.z += dz * a; p.y = S.W.boden(p.x, p.z); S.dreh(g, P.r, dt * 10); P.fig.tempo = PB.lerp(P.fig.tempo, d > .06 ? Math.max(2, P.v) * .8 : 0, Math.min(1, dt * 8)); P.fig.tick(dt); P.schild.position.set(p.x, p.y + 2.25, p.z);
+  const z = P.spur[0]; if (!z || Math.hypot(z.x - p.x, z.z - p.z) > .25) { P.spur.unshift({ x: p.x, z: p.z }); P.spur.length = Math.min(P.spur.length, 40); } S.folgeTick(P.folge, g, P.spur, dt);
+};
+N.auf('wild', d => { const S = SP(); if (N.host || !d || d.i !== st()?.insel || !Array.isArray(d.L)) return; KO.wildZeit = jetzt(); S.wild.forEach((w, i) => { const q = d.L[i]; if (!Array.isArray(q)) { w.da = false; w.wieder = 1e9; return; } const neu = !w.da; w.da = true; w.ziel = [Z(q[0], -70, 70, 0), Z(q[1], -70, 70, 0), Z(q[2], -99, 99, 0), Z(q[3], 0, 9, 0)]; const lv = Math.round(Z(q[4], 1, 50, 1)); if (lv !== w.m.lv) w.m = PB.neu(w.art, lv); if (neu) { w.f.g.position.x = w.ziel[0]; w.f.g.position.z = w.ziel[1]; } }); });
+N.auf('weg', d => { if (N.host && d?.i === st()?.insel) SP().wildWeg(d.n | 0); }); KO.wildWeg = n => { if (N.an && !N.host) N.sende('weg', { i: st().insel, n }); };
+N.auf('fund', d => { if (KO.P && d && Object.hasOwn(PB.INSELN, d.i || '')) SP().fund(d.i, d.a === 'truhe' ? 'truhe' : 'splitter', d.n | 0, KO.P.name); }); KO.fund = (i, a, n) => N.an && N.sende('fund', { i, a, n });
+KO.reise = i => { if (N.an) N.sende('reise', { i }); }; N.auf('reise', d => { if (!KO.P || !d) return; const i = sauberInsel(d.i); if (i !== st().insel) { SP().folgeZu = i; UI.meld(`${name()} reist weiter: ${PB.INSELN[i].n}. Du kommst mit!`); } });
+KO.offen = boss => !!(N.an && KO.P?.besiegt?.includes(boss));
+
+/* Gesten */
+KO.geste = i => { N.sende('geste', i); SP().blase(SP().held, GESTEN[i]); PB.ton.fx('geste'); }; N.auf('geste', i => { const g = GESTEN[i | 0]; if (!g || !KO.P) return; PB.ton.fx('geste'); if (KO.P.fig && SP().modus === 'welt') SP().blase(KO.P.fig, g); else UI.meld(`${name()}: ${g}`); });
+const gl = $('#gesten'); GESTEN.forEach((g, i) => { const b = UI.el(`<button class="kn" aria-label="Geste ${i + 1}">${g}</button>`); b.onclick = () => { KO.geste(i); gl.classList.remove('an'); }; gl.append(b); });
+$('#gestenknopf').onclick = () => gl.classList.toggle('an');
+function chip() { const c = $('#chip'), s = N.status; document.body.classList.toggle('koop', !!(N.an && KO.P)); if (!N.code) { c.innerHTML = 'Zusammen spielen'; c.className = 'kn'; return; } c.className = 'kn ' + (N.an ? 'gut' : 'offen'); c.innerHTML = N.an && KO.P ? `<i></i>${esc(KO.P.name)}` : s === 'wieder' ? '<i></i>Verbinde neu …' : `<i></i>Raum ${esc(N.code)}`; }
+$('#chip').onclick = () => { if (SP().frei()) { PB.ton.fx('klick'); KO.menue(); } };
+
+/* ---------- Gemeinsame Kämpfe ---------- */
+const post = new Map(), raus = new Set(), offen = new Set(); let letzte = null, treffOk = null;
+const zwei = t => { const L = t.filter(m => m.kp > 0); return (L.length ? L : t).slice(0, 2); };
+const ablegen = (t, d) => { if (!d || typeof d.k !== 'string') return; if (post.size > 60) post.delete(post.keys().next().value); post.set(d.k + t + d.r, d); };
+N.auf('befehl', d => ablegen('befehl', d)); N.auf('runde', d => { ablegen('runde', d); if (d && offen.has(d.k)) PB.kampf.abbruch(d.r); }); N.auf('kampfnein', d => d && raus.add(d.k));
+function verbindung(k) {
+  offen.add(k); return { host: N.host, da: () => !raus.has(k), ende() { offen.delete(k); letzte = null; }, sende(t, d) { letzte = [t, { k, ...d }]; N.sende(...letzte); },
+    async hole(t, r) { let wartet = 0, getrennt = 0, alt = jetzt(); for (;;) { const d = post.get(k + t + r); if (d) { if (t === 'befehl') return d.B && typeof d.B === 'object' ? d.B : null; const S = RG.sauberS(d.S); return S && Array.isArray(d.ev) ? { S, ev: d.ev.slice(0, 60) } : null; } if (raus.has(k)) return null; const n = jetzt(), dt = Math.min(1000, n - alt); alt = n; if (N.an) { getrennt = 0; wartet += dt; } else { getrennt += dt; if (getrennt > 22000) { raus.add(k); return null; } } const rest = Math.ceil((60000 - wartet) / 1000); PB.kampf.sag(!N.an ? 'Verbindung unterbrochen. Kurz warten …' : N.host && rest < 21 ? `${name()} überlegt noch … ${rest}` : `${name()} überlegt noch …`); if (N.host && rest <= 0) return null; await new Promise(q => setTimeout(q, 90)); } } };
+}
+const fotos = () => { const o = { ...(KO.P?.fotos || {}) }; for (const m of st().team) if (m.foto) o[m.id] = m.foto; return o; };
+function starte(typ, { w, gegner, boss, gruppen }) { const k = PB.neueId(), S = RG.neuerKampf({ typ, gruppen: gruppen || [zwei(st().team), zwei(KO.P.team)], gegner }); N.sende('kampf', { k, S, n: w ? w.i : -1, i: st().insel }); SP().kampf({ typ, S, ich: 0, fern: verbindung(k), w, boss, partner: name(), fotos: fotos() }); }
+/* → true, wenn der gemeinsame Kampf beginnt */
+KO.begegnung = async (typ, o) => {
+  if (!KO.zusammen()) return false; if (N.host) { starte(typ, o); return true; }
+  SP().modus = 'warte'; N.sende('treff', { typ, n: o.w ? o.w.i : -1, i: st().insel }); const ok = await new Promise(r => { treffOk = r; setTimeout(() => r(false), 2600); }); treffOk = null; if (!ok && SP().modus === 'warte') SP().modus = 'welt'; return ok;
+};
+N.auf('treff', d => { const S = SP(); if (!N.host || !d) return; const w = S.wild[d.n | 0], boss = d.typ === 'boss'; if (!S.frei() || d.i !== st().insel || !KO.P || !boss && !w?.da) { N.sende('treffnein', 1); return; } starte(boss ? 'boss' : 'wild', boss ? { boss: true, gegner: S.bossGegner() } : { w, gegner: S.gruppe(w, true) }); });
+N.auf('treffnein', () => treffOk?.(false));
+N.auf('kampf', d => { const G = SP(), S = RG.sauberS(d?.S); if (!S || N.host || !KO.P) return; if (!['welt', 'warte'].includes(G.modus)) { N.sende('kampfnein', { k: d.k }); return; } if (UI.offen()) UI.zu(); treffOk?.(true); antwort = null; G.modus = 'uebergang'; G.kampf({ typ: S.typ, S, ich: 1, fern: verbindung(d.k), w: G.wild[d.n] || null, boss: S.typ === 'boss', partner: name(), fotos: fotos() }); });
+
+/* ---------- Fragen: Duell, Tausch, Verschmelzung ---------- */
+let antwort = null, angebot = null; const frage = async (d, titel, text) => { const id = PB.neueId(), w = UI.warte(titel, text); N.sende('frage', { ...d, id }); const e = await Promise.race([w.p, new Promise(r => { antwort = q => { if (q.weg || q.id === id) r(q); }; setTimeout(() => r({ zeit: 1 }), 90000); })]); antwort = null; w.zu(); if (e === 'ab' || e.zeit) { N.sende('ab', { id }); if (e.zeit) UI.meld('Keine Antwort.'); return null; } if (e.weg) return null; if (!e.ok) { UI.meld(e.voll ? `${name()} ist gerade beschäftigt.` : `${name()} möchte gerade nicht.`); return null; } return { ...e, id }; };
+N.auf('antwort', d => d && antwort?.(d)); N.auf('ab', d => { if (angebot && angebot.id === d?.id) { angebot.w?.zu(); angebot = null; if (UI.offen()) UI.zu(); UI.meld(`${name()} hat abgebrochen.`); } });
+const karte = m => `<div class="karteg"><img src="${UI.portraet(m)}" alt=""><b>${esc(m.name)}</b><span>St. ${m.lv} · ${esc(PB.artName(m.art))}</span>${UI.elem(m.el)}</div>`;
+const gebbar = () => { const s = st(), A = [...s.team, ...s.lager]; return A.filter(m => !PB.ARTEN[m.art].tier && s.offen?.gib !== m.id && (A.length > 1) && !(s.team.length === 1 && s.team[0] === m && !s.lager.length)); };
+const waehle = async (titel, text) => { const L = gebbar(); if (!L.length) { await UI.hinweis(titel, 'Du hast noch kein Monster, das du dafür geben kannst. Eigene Tiere bleiben immer bei dir.'); return null; } const i = await UI.wahl({ titel, text, raster: true, opt: L.map(UI.kurz) }); return i < 0 ? null : L[i]; };
+N.auf('frage', async d => {
+  if (!KO.P || !d || !['duell', 'tausch', 'fusion'].includes(d.art)) return; const id = String(d.id), nein = x => N.sende('antwort', { id, ok: 0, ...x }); if (!SP().frei() || angebot) return nein({ voll: 1 });
+  if (d.art === 'duell') { angebot = { id }; const ja = await UI.ja(`${name()} fordert dich heraus!`, 'Freundschaftsduell: Eure Teams kämpfen auf gleicher Stufe. Niemand verliert etwas.', 'Annehmen', 'Lieber nicht'); if (!angebot) return; angebot = null; return ja ? N.sende('antwort', { id, ok: 1 }) : nein(); }
+  const m = RG.sauberMonster(d.m); if (!m || PB.ARTEN[m.art].tier) return nein(); angebot = { id }; const t = d.art === 'tausch', g = await waehle(t ? `${name()} möchte tauschen` : `${name()} möchte verschmelzen`, `${karte(m)}<p>${t ? 'Das bekommst du. Was gibst du dafür?' : 'Dieses Monster gibt dein Mitspieler. Was gibst du dazu? Beide Monster verschwinden, und ihr bekommt beide einen Zwillingsfuchs.'}</p>`);
+  if (!angebot) return; if (!g) { angebot = null; return nein(); } angebot = { id, art: d.art, gib: g.id, m }; N.sende('antwort', { id, ok: 1, m: nackt(g) }); angebot.w = UI.warte('Fast geschafft', `${name()} muss noch bestätigen.`); const me = angebot; angebot.w.p.then(() => { if (angebot === me) { N.sende('ab', { id }); angebot = null; } });
+});
+/* Vorgang: Der Fragende merkt sich ihn, bevor er „los“ schickt. Erst nach „fertig“ gibt er selbst ab. So geht bei Abbrüchen nichts verloren. */
+async function handel(art) {
+  const t = art === 'tausch', m = await waehle(t ? 'Monster tauschen' : 'Gemeinsame Verschmelzung', t ? 'Welches Monster möchtest du abgeben?' : 'Ihr gebt je ein Monster und bekommt beide einen Zwillingsfuchs, das stärkste Monster im Spiel.'); if (!m) return;
+  const e = await frage({ art, m: nackt(m) }, 'Angebot gesendet', `${name()} sucht gerade etwas aus …`); if (!e) return; const g = RG.sauberMonster(e.m), s = st(); if (!g || PB.ARTEN[g.art].tier) return; const fuchs = t ? null : PB.verschmelze(m, g, [m.faeh[0], g.faeh[0]], true);
+  const ja = await UI.ja(t ? 'So tauschen?' : 'Verschmelzen?', `<div class="paarung">${karte(m)}<span>${t ? '⇄' : '+'}</span>${karte(g)}${t ? '' : `<span>=</span>${karte(fuchs)}`}</div>`, t ? 'Tauschen' : 'Verschmelzen', 'Doch nicht'); if (!ja || !N.an) { N.sende('ab', { id: e.id }); return; }
+  s.offen = { tid: e.id, mit: KO.P.id, art, gib: m.id, m: t ? g : fuchs }; SP().sichere(); N.sende('los', { tid: e.id, ...(t ? {} : { m: fuchs }) }); const w = UI.warte(t ? 'Tausch läuft …' : 'Die Monster leuchten auf …', '', 'Im Hintergrund beenden'); fertigW = w; setTimeout(() => { if (fertigW === w) { w.zu(); fertigW = null; if (st().offen) UI.meld('Das wird abgeschlossen, sobald ihr wieder verbunden seid.', 4500); } }, 12000);
+}
+let fertigW = null; const vollzug = async (art, gib, m) => { const S = SP(), alt = S.finde(gib); if (!alt || !m) return false; if (alt.band) alt.band = null; const neu = { ...m, id: PB.neueId(), xp: 0 }; delete neu.band; PB.werte(neu); neu.kp = neu.max.kp; neu.mp = neu.max.mp; S.ersetze(alt, neu); st().gefangen[neu.art] = 1; st().gesehen[neu.art] = 1; S.sichere(); return neu; };
+const feier = async (art, m) => { PB.ton.fx('bund'); SP().figurenNeu(); await UI.vorstellung(m, art === 'tausch' ? `${m.name} kommt zu dir!` : 'Ein Zwillingsfuchs!', `<p class="mitte">${art === 'tausch' ? `Von ${esc(name())} getauscht.` : 'Er trägt die Farben eurer beiden Monster. Ihr habt jetzt beide einen.'}</p>`); };
+N.auf('los', async d => { const s = st(), a = angebot; if (!d || !s) return; const tid = String(d.tid); if (s.tausche[tid]) { N.sende('fertig', { tid, ok: 1 }); return; } if (!a || a.id !== tid || !SP().finde(a.gib)) { N.sende('fertig', { tid, ok: 0 }); return; } const f = a.art === 'fusion' ? RG.sauberMonster(d.m) : a.m; if (!f || a.art === 'fusion' && f.art !== 'Zwillingsfuchs') { N.sende('fertig', { tid, ok: 0 }); return; } angebot = null; a.w?.zu(); s.tausche[tid] = Date.now(); const K = Object.keys(s.tausche); if (K.length > 40) delete s.tausche[K[0]]; const m = await vollzug(a.art, a.gib, f); N.sende('fertig', { tid, ok: 1 }); if (m) feier(a.art, m); });
+N.auf('fertig', async d => { const s = st(), o = s?.offen; if (!o || o.tid !== d?.tid) return; s.offen = null; fertigW?.zu(); fertigW = null; if (!d.ok) { SP().sichere(); UI.meld('Der Vorgang wurde nicht abgeschlossen. Du behältst dein Monster.'); return; } const m = await vollzug(o.art, o.gib, o.m); if (m && SP().modus === 'welt') feier(o.art, m); });
+N.auf('stand', d => { if (st() && d && angebot?.id === d.tid && !st().tausche[String(d.tid)]) { angebot.w?.zu(); angebot = null; } if (st() && d) N.sende('fertig', { tid: d.tid, ok: st().tausche[String(d.tid)] ? 1 : 0 }); });
+async function duell() {
+  const e = await frage({ art: 'duell' }, 'Herausforderung gesendet', `${name()} überlegt …`); if (!e) return; if (N.host) startDuell(); else N.sende('duell', 1);
+}
+/* gleiche Stufe für beide, volle Kraft, nur Kopien */
+function startDuell() { const A = st().team, B = KO.P.team, lv = Math.max(...A.map(m => m.lv), ...B.map(m => m.lv)), f = L => L.slice(0, 3).map(m => { const c = JSON.parse(JSON.stringify(nackt(m))); c.lv = lv; PB.werte(c); c.kp = c.max.kp; c.mp = c.max.mp; return c; }); starte('duell', { gruppen: [f(A), f(B)] }); }
+N.auf('duell', () => { if (N.host && KO.P && SP().modus === 'welt') startDuell(); });
+
+/* ---------- Menüs ---------- */
+KO.menue = async () => {
+  if (!N.an || !KO.P) return KO.raum(); const s = st(), da = hier(), i = await UI.wahl({ titel: `Zusammen mit ${name()}`, text: `${da ? 'Ihr seid auf derselben Insel und kämpft gemeinsam.' : esc(name()) + ' ist hier: ' + PB.INSELN[KO.P.insel].n + '.'}${N.ping ? ` <small>Verbindung: ${N.ping} ms</small>` : ''}`, zurueck: 'Weiterspielen', opt: [{ t: da ? `Zu ${name()} springen` : `Zu ${name()} reisen`, rot: !da }, { t: 'Freundschaftsduell', info: 'Eure Teams gegeneinander, auf gleicher Stufe' }, { t: 'Monster tauschen', info: 'Eigene Tiere bleiben immer bei dir', aus: !!s.offen }, { t: 'Gemeinsame Verschmelzung', info: 'Aus zwei Monstern wird für jeden ein Zwillingsfuchs', aus: !!s.offen }, { t: 'Koop beenden' }] });
+  if (i === 0) { if (da) SP().spring(KO.P.x, KO.P.z + 1.6); else SP().reise(KO.P.insel, { still: true, pos: [KO.P.x, KO.P.z + 1.6] }); } if (i === 1) duell(); if (i === 2) handel('tausch'); if (i === 3) handel('fusion'); if (i === 4 && await UI.ja('Koop beenden?', 'Dein Spielstand bleibt erhalten. Ihr könnt euch jederzeit neu verbinden.', 'Beenden')) N.trenne();
+};
+let raumBild = null; const link = () => location.origin + location.pathname + '#raum=' + N.code;
+KO.raum = async () => {
+  if (!N.code) { const i = await UI.wahl({ titel: 'Zusammen spielen', text: 'Einer eröffnet einen Raum, der andere gibt den Code ein. Das klappt auch zwischen iPhone und Android und über mobiles Internet.<br><small>Der Dienst PeerJS vermittelt die Verbindung. Er sieht dabei Raumcode und Internetadressen, aber nicht euren Spielstand.</small>', zurueck: 'Zurück', opt: [{ t: 'Raum eröffnen', info: 'Du bekommst einen Code zum Weitergeben', rot: true }, { t: 'Raum beitreten', info: 'Mit dem Code vom anderen Gerät' }] }); if (i < 0) return; if (i === 0) N.eroeffne(); else { const c = await UI.eingabe({ titel: 'Raum beitreten', text: 'Gib die sechs Zeichen ein, die dein Mitspieler sieht.', max: 6, platz: 'ABC234', gross: 1, ok: 'Verbinden' }); if (!c) return; if (N.sauberCode(c).length !== 6) { UI.meld('Der Code hat sechs Zeichen.'); return; } N.beitritt(c); } }
+  zeigRaum();
+};
+KO.beitreten = c => { N.beitritt(c); zeigRaum(); };
+function zeigRaum() {
+  const d = UI.zeig('<h2></h2><div class="text"></div><div class="raumcode"></div><div class="punkte"><i></i><i></i><i></i></div><div class="reihe"></div>'), r = d.querySelector('.reihe'), kn = (t, f, rot, z) => { const b = UI.el(`<button class="kn ${rot ? 'rot' : ''}" ${z ? 'data-zu' : ''}>${t}</button>`); b.onclick = () => { PB.ton.fx(z ? 'zu' : 'klick'); f(b); }; r.append(b); }; let alt = '';
+  const schluss = () => { raumBild = null; if (d.isConnected) UI.zu(); }; raumBild = fehler => {
+    if (!d.isConnected) { raumBild = null; return; } if (N.an) { schluss(); return; } const k = [N.status, N.code, fehler].join(); if (k === alt) return; alt = k; r.innerHTML = ''; const c = d.querySelector('.raumcode'), tx = d.querySelector('.text'), h = d.querySelector('h2'), pu = d.querySelector('.punkte');
+    if (!N.code) { h.textContent = fehler ? 'Hat nicht geklappt' : 'Verbindung beendet'; tx.textContent = fehler || ''; c.textContent = ''; pu.style.display = 'none'; kn('Noch einmal', () => { schluss(); KO.raum(); }, true); kn('Zurück', schluss, false, true); return; }
+    pu.style.display = ''; c.textContent = N.code; if (N.host) { h.textContent = 'Dein Raum'; tx.textContent = N.status === 'wartet' ? 'Gib diesen Code weiter. Ich warte auf deinen Mitspieler.' : 'Der Raum wird geöffnet …'; if (navigator.share) kn('Link teilen', () => navigator.share({ title: 'Pfotenbund', text: `Spiel mit mir Pfotenbund! Raumcode: ${N.code}`, url: link() }).catch(() => {}), true); kn('Link kopieren', async b => { try { await navigator.clipboard.writeText(link()); b.textContent = 'Kopiert ✓'; } catch { UI.meld('Kopieren geht hier nicht. Sag den Code einfach an.'); } }, !navigator.share); } else { h.textContent = 'Verbinde …'; tx.textContent = 'Ich suche den Raum. Das dauert meist nur ein paar Sekunden.'; }
+    kn(N.host ? 'Weiterspielen, Raum bleibt offen' : 'Im Hintergrund weitersuchen', schluss, false, true); kn('Abbrechen', () => { schluss(); N.trenne(); });
+  }; raumBild();
+}
+chip();
+})();
