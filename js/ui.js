@@ -9,11 +9,11 @@ const el = UI.el = html => { const t = document.createElement('template'); t.inn
 let R, S, C; const bilder = new Map(), kiste = new T.Box3();
 function atelier() { if (R) return; R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); S = new T.Scene(); const h = new T.HemisphereLight('#e6eeff', '#c4b0d0', 1.85), d = new T.DirectionalLight('#fff1d8', 2.2); d.position.set(3, 5, 6); S.add(h, d); C = new T.PerspectiveCamera(26, 1, .1, 80); }
 UI.portraet = m => {
-  const mensch = !m.art, k = mensch ? 'M' + JSON.stringify(m) : m.art + JSON.stringify(m.rezept || '') + (m.aspekt || '') + (m.f1 || '') + (m.f2 || '') + (m.band || '');
+  const mensch = !m.art, k = mensch ? 'M' + JSON.stringify(m) : m.art + JSON.stringify(m.rezept || '') + (m.aspekt || '') + (m.f1 || '') + (m.f2 || '') + (m.band || '') + (m.glanz ? 'G' : '');
   if (!bilder.has(k)) {
     atelier(); R.setPixelRatio(1); R.setSize(224, 224, false); const f = mensch ? PB.mensch(m) : PB.figurVon(m); f.blinz = 9; f.t = .4; f.tick(0); f.g.rotation.y = .42; S.add(f.g);
     const g = f.innen.children[1].geometry; if (!g.boundingBox) g.computeBoundingBox(); kiste.copy(g.boundingBox); const q = f.R.gr, h = (kiste.max.y - kiste.min.y) * q, b = Math.max(kiste.max.x - kiste.min.x, (kiste.max.z - kiste.min.z) * .72) * q; let y = kiste.min.y * q + h / 2 + f.innen.position.y, w = Math.max(h, b * .92) * .5 / Math.tan(13 * Math.PI / 180) * 1.03 + .3;
-    if (mensch) { y = 1.06; w = 2.5; } C.position.set(0, y + .12 * q, w); C.lookAt(0, y, 0); R.render(S, C); if (bilder.size > 90) bilder.delete(bilder.keys().next().value); bilder.set(k, R.domElement.toDataURL()); f.weg();
+    if (mensch) { y = 1.06; w = 2.5; } C.position.set(0, y + .12 * q, w); C.lookAt(0, y, 0); const wo = PB.U.uWolk.value; PB.U.uWolk.value = 0; R.render(S, C); PB.U.uWolk.value = wo; if (bilder.size > 90) bilder.delete(bilder.keys().next().value); bilder.set(k, R.domElement.toDataURL()); f.weg();
   }
   return bilder.get(k);
 };

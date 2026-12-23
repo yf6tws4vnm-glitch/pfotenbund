@@ -89,7 +89,7 @@ RG.runde = (S, B) => {
   if (!S.erg) { for (const u of S.E) { if (u.kp <= 0 || u.weg) continue; if (u.st.gift) { const d = Math.max(1, Math.round(u.m.max.kp * (ARTEN[u.m.art].boss ? .025 : .08))); u.kp = Math.max(0, u.kp - d); if (u.kp <= 0) u.st = {}; ev.push({ t: 'gift', ...stand(u), d, ko: u.kp <= 0 }); } for (const s of ['gift', 'mut', 'panzer', 'schwach']) if (u.st[s] && --u.st[s] <= 0) delete u.st[s]; } fertig(); }
   S.runde++; for (const u of S.E) ev.push({ t: 'stand', ...stand(u) }); if (S.erg) ev.push({ t: 'ende', erg: S.erg }); return ev;
 };
-RG.lohn = S => { let xp = 0, taler = 0; for (const u of S.E) if (u.seite === 1) { const b = ARTEN[u.m.art].boss; xp += b ? u.m.lv * 34 : (u.m.lv * 7 + 9) * (u.weg ? .7 : 1); if (!u.weg) taler += b ? u.m.lv * 20 : Math.round(u.m.lv * 2.2 + 5); } return { xp: Math.round(xp), taler }; };
+RG.lohn = S => { let xp = 0, taler = 0; for (const u of S.E) if (u.seite === 1) { const b = ARTEN[u.m.art].boss; xp += b ? u.m.lv * 34 : (u.m.lv * 7 + 9) * (u.weg ? .7 : 1); if (!u.weg) taler += (u.m.glanz ? 60 + u.m.lv * 6 : 0) + (b ? u.m.lv * 20 : Math.round(u.m.lv * 2.2 + 5)); } return { xp: Math.round(xp), taler }; };
 
 /* ---------- Prüfung fremder Daten (vom Mitspieler) ---------- */
 const farbe = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, zahl = (v, a, b, d) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d, text = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
@@ -99,7 +99,7 @@ RG.sauberMonster = m => {
   if (!m || !Object.hasOwn(ARTEN, m.art) || ARTEN[m.art].boss) return null; const A = ARTEN[m.art], o = { id: /^[a-z0-9]{1,12}$/.test(m.id) ? m.id : neueId(), art: m.art, name: text(m.name, 14) || A.n, lv: Math.round(zahl(m.lv, 1, 50, 1)), xp: 0, el: Object.hasOwn(PB.ELEMENTE, m.el) ? m.el : A.el, bonus: zahl(m.bonus, 0, .6, 0), plus: Math.round(zahl(m.plus, 0, 99, 0)) };
   o.faeh = (Array.isArray(m.faeh) ? m.faeh : []).filter(f => Object.hasOwn(FAEH, f) && !(FAEH[f].mp === 0)).slice(0, 6); o.gelernt = (Array.isArray(m.gelernt) ? m.gelernt : []).filter(f => Object.hasOwn(FAEH, f)).slice(0, 12); if (Object.hasOwn(BAENDER, m.band || '')) o.band = m.band; if (m.f1) o.f1 = farbe(m.f1, '#6fcf8a'); if (m.f2) o.f2 = farbe(m.f2, '#ffb24a'); if (Object.hasOwn(PB.ELEMENTE, m.aspekt || '')) o.aspekt = m.aspekt;
   if (A.tier) { const r = m.rezept || {}, D = PB.KATZE1; o.rezept = { tier: ['Katze', 'Hund', 'Hase'].includes(r.tier) ? r.tier : 'Katze', fell: r.fell === 'kurz' ? 'kurz' : 'lang', muster: ['point', 'tabby', 'zwei', 'fleck', 'uni'].includes(r.muster) ? r.muster : 'uni', maske: zahl(r.maske, .7, 1, 1) }; for (const k of ['grund', 'abz', 'bauch', 'nase', 'auge']) o.rezept[k] = farbe(r[k], D[k]); if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]{20,90000}$/.test(m.foto?.src || '')) o.foto = { src: m.foto.src }; else if (m.foto?.src === 'bilder/katzen.png') o.foto = { src: 'bilder/katzen.png', teil: m.foto.teil ? 1 : 0 }; }
-  PB.lerne(o); PB.werte(o); o.kp = Math.round(zahl(m.kp, 0, o.max.kp, o.max.kp)); o.mp = Math.round(zahl(m.mp, 0, o.max.mp, o.max.mp)); return o;
+  if (m.glanz && !A.tier) o.glanz = 1; PB.lerne(o); PB.werte(o); o.kp = Math.round(zahl(m.kp, 0, o.max.kp, o.max.kp)); o.mp = Math.round(zahl(m.mp, 0, o.max.mp, o.max.mp)); return o;
 };
 /* Kampfzustand vom Mitspieler */
 RG.sauberS = S => {

@@ -143,7 +143,7 @@ PB.INSELN = {
     himmel: ['#4a9ff0', '#aee0fb', '#fff3da'], nebel: ['#d4ecfa', 60, 210], wolken: '#ffffff', berge: null, licht: ['#e2ecff', '#c4a8c8', 1.75, '#fff0d4', 2.3],
     boden: ['#84cb5c', '#9bdc6e', '#6ab85a', '#c0e88a'], weg: ['#bda983', '#e6d5ae', '#f6ebcf'], fels: '#a08a7c', gras: ['#5aa84c', '#b2e873'], grasN: 7000,
     wege: [[[0, 27], [0, 10]], [[-24, -8], [-13, -17], [0, -21], [13, -17], [24, -8]], [[0, -21], [0, -8]], [[-20, 8], [-9, 5], [0, 10], [9, 5], [20, 8]], [[-4, 4], [-6, -5], [0, -10], [6, -5], [4, 4]]],
-    baum: { rund: ['#7ccf58', '#94da66'], breit: ['#ffb0cb', '#ffc6d8'] }, baumN: 13, busch: ['#8ad860', '#6cc24e'], buschN: 16, teilchen: ['#ffc4d8', .5, -.5], blumen: 260, feste: [['laterne', -5, 14], ['laterne', 5, 14], ['laterne', -13, 1], ['laterne', 13, 1], ['laterne', -7, -15], ['laterne', 7, -15]], truhen: [], splitter: [], wild: []
+    baum: { rund: ['#7ccf58', '#94da66'], breit: ['#ffb0cb', '#ffc6d8'] }, baumN: 13, busch: ['#8ad860', '#6cc24e'], buschN: 16, teilchen: ['#ffc4d8', .5, -.5], blumen: 260, feste: [], truhen: [], splitter: [], wild: []
   },
   wiese: {
     n: 'Wolkenwiese', nr: 1, musik: 'feld', rand: 'huegel', R: 58, grenze: 57, amp: 1, start: [0, 46], schrein: [30, 3], boss: [0, -45], bossArt: 'Daemmerhirsch', fluessig: [['wasser', -28, 3, 12.5]], saat: 11,

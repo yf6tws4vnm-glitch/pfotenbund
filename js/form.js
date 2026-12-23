@@ -13,22 +13,45 @@ const stufen = (() => {
   for (let i = 0; i < n; i++) { const x = i / n; d[i] = 255 * (.12 + .4 * sstep(.44, .47, x) + .48 * sstep(.56, .59, x)); }
   const t = new T.DataTexture(d, n, 1, T.RedFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t;
 })();
+const U = PB.U = { uZeit, uRausch: { value: null }, uWolk: { value: 0 }, uWolkF: { value: new T.Color('#8f9fd8') }, uNacht: { value: 0 }, uStoer: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, .01)) } };
+/* Anime-Schattierung mit gemalter Oberfläche, Sonnenkante und ziehenden Wolkenschatten.
+   boden: Wiese/Wege bekommen feine Struktur · laub: Blätterkarten behalten runde Normalen · glanz: harter Lichtpunkt */
 PB.toon = (o = {}) => {
-  const { rim = .22, wind = 0, ...rest } = o;
+  const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, ...rest } = o;
   const m = new T.MeshToonMaterial({ gradientMap: stufen, ...rest });
   m.onBeforeCompile = s => {
-    s.uniforms.uRim = { value: rim }; s.uniforms.uWind = { value: wind }; s.uniforms.uZeit = uZeit;
-    s.vertexShader = 'uniform float uWind,uZeit;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.uRim = { value: rim }; s.uniforms.uWind = { value: wind }; s.uniforms.uMal = { value: malen }; s.uniforms.uGlanz = { value: glanz }; Object.assign(s.uniforms, U); if (figur) s.uniforms.uSch = m.userData.sch ||= { value: 0 };
+    s.vertexShader = 'uniform float uWind,uZeit;varying vec3 vPW,vPO;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vPO=position;
       #ifdef USE_INSTANCING
         vec3 wp=instanceMatrix[3].xyz; float wk=uWind*max(0.,position.y);
         transformed.x+=sin(uZeit*1.7+wp.x*.35+wp.z*.22)*wk; transformed.z+=cos(uZeit*1.3+wp.z*.4)*wk*.6;
-      #endif`);
-    s.fragmentShader = 'uniform float uRim;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
-      float rimF=1.-abs(dot(normalize(normal),normalize(vViewPosition)));
-      outgoingLight+=diffuseColor.rgb*vec3(1.,.96,.88)*smoothstep(.6,.7,rimF)*uRim*2.;
+        ${laub ? 'float fl=sin(uZeit*3.1+position.x*5.+position.y*4.+wp.x)*.022; transformed+=vec3(fl,fl*.6,-fl);' : ''}
+      #endif`).replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wq=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        wq=instanceMatrix*wq;
+      #endif
+      vPW=(modelMatrix*wq).xyz;`);
+    s.fragmentShader = (figur ? 'uniform float uSch;' : '') + 'uniform float uRim,uMal,uZeit,uWolk,uGlanz;uniform sampler2D uRausch;uniform vec3 uWolkF;varying vec3 vPW,vPO;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + (boden ? `
+      { float g1=texture2D(uRausch,vPW.xz*.31).g,g2=texture2D(uRausch,vPW.zx*.083+.3).r,g3=texture2D(uRausch,vPW.xz*.021).r;
+        diffuseColor.rgb*=.86+.17*smoothstep(.42,.58,g1)+.12*smoothstep(.46,.56,g2); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.08,.82),smoothstep(.45,.7,g3)*.6); }` : `
+      { float st=texture2D(uRausch,vPO.xy*vec2(1.1,.8)+vPO.z*.13).g*.5+texture2D(uRausch,vPO.zy*vec2(1.1,.8)+.37).g*.5; diffuseColor.rgb*=1.+(smoothstep(.36,.64,st)-.5)*uMal; }`))
+      .replace('#include <color_fragment>', '#include <color_fragment>' + (figur ? `
+      if(uSch>.5){ vec3 ak=vec3(.57735),q=diffuseColor.rgb*cos(2.5)+cross(ak,diffuseColor.rgb)*sin(2.5)+ak*dot(ak,diffuseColor.rgb)*(1.-cos(2.5)); float gr=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sa=gr-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)); diffuseColor.rgb=mix(gr*vec3(1.,.8,.42),max(q,0.)*1.12,smoothstep(.08,.3,sa)); }` : ''))
+      .replace('#include <normal_fragment_begin>', laub ? 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>')
+      .replace('#include <opaque_fragment>', `
+      float rimF=1.-abs(dot(normalize(normal),normalize(vViewPosition))),seite=.35;
+      #if NUM_DIR_LIGHTS > 0
+        seite=.3+.95*max(0.,dot(normalize(normal),directionalLights[0].direction)*.6+.4);
+        ${glanz ? 'vec3 hv=normalize(directionalLights[0].direction+normalize(vViewPosition)); outgoingLight+=directionalLights[0].color*smoothstep(.93,.96,dot(normalize(normal),hv))*uGlanz;' : ''}
+      #endif
+      outgoingLight+=diffuseColor.rgb*vec3(1.,.96,.88)*smoothstep(.56,.72,rimF)*uRim*2.*seite;
+      ${figur ? 'if(uSch>.5){ float fu=texture2D(uRausch,vPO.xy*2.3+vPO.z).b,tw=sin(uZeit*3.+fu*60.+vPO.y*9.); outgoingLight+=vec3(1.5,1.25,.6)*smoothstep(.86,.96,fu)*smoothstep(.2,1.,tw)+diffuseColor.rgb*smoothstep(.5,.8,rimF)*.7; }' : ''}
+      float ws=texture2D(uRausch,vPW.xz*.0065+vec2(uZeit*.0042,uZeit*.0026)).r; outgoingLight*=mix(vec3(1.),uWolkF,smoothstep(.55,.64,ws)*uWolk*${figur ? '.3' : '1.'});
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'pb-toon';
+  m.customProgramCacheKey = () => `pb-toon${boden ? 'b' : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}`;
   return m;
 };
 PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0) => {
@@ -239,7 +262,7 @@ PB.Figur = class {
     this.g = new T.Group(); this.k = n => this.bones[map[n]];
     this.innen = new T.Group(); this.g.add(this.innen); this.innen.add(this.bones[0]); this.innen.scale.setScalar(R.gr);
     this.innen.updateMatrixWorld(true);
-    const sk = new T.Skeleton(this.bones); this.mat = PB.toon({ vertexColors: true });
+    const sk = new T.Skeleton(this.bones); this.mat = PB.toon({ vertexColors: true, figur: 1, rim: .26, malen: .05 });
     const m = new T.SkinnedMesh(c.geo, this.mat), k = new T.SkinnedMesh(c.geo, PB.kontur(R.dicke || .011, R.linie || '#2b1d2e'));
     m.castShadow = m.receiveShadow = true;
     for (const q of [m, k]) { q.frustumCulled = false; this.innen.add(q); q.bind(sk, new T.Matrix4()); q.bindMode = 'attached'; }
@@ -261,6 +284,7 @@ PB.Figur = class {
   }
   auge(z) { if (this.az === z) return; this.az = z; for (const { e, d } of this.augen) e.material.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', d.stil || ''); }
   weg() { this.g.removeFromParent(); this.mat.dispose(); this.innen.children.forEach(m => m.material?.dispose()); }
+  schiller(v) { (this.mat.userData.sch ||= { value: 0 }).value = v ? 1 : 0; return this; }
   setze(z) { if (this.zust !== z) { this.zust = z; this.zt = 0; } }
   dreh(n, x = 0, y = 0, z = 0) { const i = this.map[n]; if (i !== undefined) this.bones[i].rotation.set(x, y, z); }
   tick(dt) {
