@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Pfotenbund – Demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><g fill='%23e2506a' stroke='%232b1d2e' stroke-width='5'><ellipse cx='50' cy='66' rx='25' ry='20'/><circle cx='20' cy='42' r='11'/><circle cx='40' cy='24' r='11'/><circle cx='62' cy='24' r='11'/><circle cx='81' cy='42' r='11'/></g></svg>">
+<link rel="stylesheet" href="stil.css"></head><body>
+<canvas id="szene"></canvas>
+<div id="linien"></div><div id="ui">
+  <div id="ziel" class="tafel"></div><canvas id="mini" width="150" height="150"></canvas>
+  <div id="team"></div><button id="menueknopf" class="kn">Menü</button><button id="taste" class="kn"></button>
+  <div id="kampf"><div id="sprech" class="tafel"></div><div id="gegner"></div><div id="befehle"></div><button id="tempo" class="kn">Tempo ×1</button></div>
+  <div id="zahlen"></div><div id="meldungen"></div><div id="stick"><i></i></div>
+</div>
+<div id="schnitt"><div class="band"><div class="bildchen"></div><b></b></div></div>
+<div id="titel"><div class="logo"><span>Pfoten</span><span>bund</span></div><p>Deine Tiere. Deine Monster. Ein Team.</p><div class="knoepfe"></div><small>Bewegen: WASD oder Pfeile · Rennen: Umschalt · Kamera: Ziehen · Aktion: E</small></div>
+<div id="fenster"></div><div id="blende"></div>
+<script src="vendor/three-r186.global.js"></script><script src="js/form.js"></script><script src="js/arten.js"></script><script src="js/welt.js"></script><script src="js/ton.js"></script><script src="js/ui.js"></script><script src="js/kampf.js"></script><script src="js/spiel.js"></script>
+</body></html>

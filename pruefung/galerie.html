@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#bfe3f5}</style><body><script src="../vendor/three-r186.global.js"></script><script src="../js/form.js"></script><script src="../js/arten.js"></script><script>
+const T=THREE,r=new T.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.setPixelRatio(2);r.shadowMap.enabled=true;document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color('#bfe3f5');const c=new T.PerspectiveCamera(30,innerWidth/innerHeight,.1,100);
+PB.licht=s=>{const h=new T.HemisphereLight('#dfeaff','#b9a4c8',1.75),d=new T.DirectionalLight('#fff1d8',2.3);d.position.set(4,7,6);s.add(h,d);return d};PB.licht(s);
+const t0=performance.now(),L=[],q=new URLSearchParams(location.search),only=q.get('n');
+const add=(f,x,z,ry=.35)=>{f.g.position.set(x,0,z);f.g.rotation.y=ry;s.add(f.g);L.push(f)};
+const alle={k1:()=>PB.figurVon(PB.neu('Mondpfote',1,{rezept:PB.KATZE1})),k2:()=>PB.figurVon(PB.neu('Sternpfote',1,{rezept:PB.KATZE2})),held:()=>new PB.Figur(PB.heldRezept())};
+for(const a of ['Moosling','Glutfuchs','Quallino','Eulalei','Pilzwicht','Jungdrache','Daemmerhirsch'])alle[a]=()=>PB.figurVon(PB.neu(a,1));
+for(const e of ['Natur','Feuer','Wasser','Wind','Schatten'])alle['k'+e]=()=>PB.figurVon(PB.neu('Mondpfote',1,{rezept:PB.KATZE1,aspekt:e}));
+const v=(t,m,g,a,f,o)=>()=>PB.figurVon(PB.neu('Mondpfote',1,{rezept:{tier:t,muster:m,grund:g,abz:a,fell:f,auge:o}}));
+alle.hund=v('Hund','zwei','#ffffff','#a8642f','kurz','#7a4a22');alle.hase=v('Hase','uni','#c9a27c','#fff','kurz','#5a3322');alle.tabby=v('Katze','tabby','#c9b08e','#4a3a2c','kurz','#7ec95a');alle.fleck=v('Hund','fleck','#ffffff','#2c2a33','lang','#5a90d0');
+const l=only?only.split(','):Object.keys(alle);l.forEach((k,i)=>add(alle[k](),(i-(l.length-1)/2)*(+q.get('ab')||1.3),0,+(q.get('ry')||.35)));
+document.title=Math.round(performance.now()-t0)+'ms '+L.map(f=>f.innen.children[1].geometry.attributes.position.count);
+const D=+(q.get('d')||6);c.position.set(0,1.1,D);c.lookAt(0,+(q.get('y')||.65),0);if(q.get('z'))L.forEach(f=>f.setze(q.get('z')));if(q.get('g'))L.forEach(f=>f.tempo=3);
+const k=new T.Clock();r.setAnimationLoop(()=>{const d=Math.min(.05,k.getDelta());L.forEach(f=>f.tick(d));r.render(s,c)});
+</script>

@@ -1,0 +1,7 @@
+// Prüfhilfe: treibt das Spiel auch in verdecktem Fenster an und klickt sich automatisch durch
+(async()=>{const G=__spiel,Z=ms=>new Promise(r=>setTimeout(r,ms));window.__err=[];addEventListener('error',e=>__err.push(e.message));addEventListener('unhandledrejection',e=>__err.push(String(e.reason&&e.reason.stack||e.reason)));
+G.R.setAnimationLoop(null);const mc=new MessageChannel();let lt=0;mc.port1.onmessage=()=>{const n=performance.now();if(n-lt>12){lt=n;G.bild(n)}setTimeout(()=>mc.port2.postMessage(0),3)};mc.port2.postMessage(0);
+window.klick=t=>{const b=[...document.querySelectorAll('.kn')].find(b=>!b.disabled&&b.offsetParent!==null&&b.textContent.includes(t));if(!b)return false;b.click();return true};
+window.bis=async(f,ms=20000)=>{const t=performance.now();while(!f()){if(performance.now()-t>ms)throw Error('Zeit: '+f);await Z(25)}};
+window.kampfAuto=async(gegner,boss,wahl='Kämpfen')=>{let fertig=null,n=0;PB.kampf.tempo=14;G.kampf(gegner?{m:gegner,f:{g:{removeFromParent(){}},mat:{dispose(){}}},z:['Moosling',11,31,1]}:null,boss).then(()=>fertig=1);await bis(()=>G.modus==='kampf'&&PB.kampf.aktiv);const t=performance.now();while(PB.kampf.aktiv){if(document.querySelector('#befehle').children.length){n++;klick(typeof wahl==='function'?wahl(n):wahl)}if(performance.now()-t>60000)throw Error('Kampf hängt: '+document.querySelector('#sprech').textContent);await Z(20)}await Z(1200);while(PB.ui.offen()&&!fertig){document.querySelector('#fenster [data-zu]')?.click();await Z(80)}PB.kampf.tempo=1;return n};
+window.__bereit=1})();
