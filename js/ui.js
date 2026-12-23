@@ -12,7 +12,7 @@ UI.portraet = m => {
   const mensch = !m.art, k = mensch ? 'M' + JSON.stringify(m) : m.art + JSON.stringify(m.rezept || '') + (m.aspekt || '') + (m.f1 || '') + (m.f2 || '') + (m.band || '');
   if (!bilder.has(k)) {
     atelier(); R.setPixelRatio(1); R.setSize(224, 224, false); const f = mensch ? PB.mensch(m) : PB.figurVon(m); f.blinz = 9; f.t = .4; f.tick(0); f.g.rotation.y = .42; S.add(f.g);
-    const g = f.innen.children[1].geometry; if (!g.boundingBox) g.computeBoundingBox(); kiste.copy(g.boundingBox); const q = f.R.gr, h = (kiste.max.y - kiste.min.y) * q, b = Math.max(kiste.max.x - kiste.min.x, (kiste.max.z - kiste.min.z) * .72) * q; let y = kiste.min.y * q + h / 2, w = Math.max(h, b * .92) * .5 / Math.tan(13 * Math.PI / 180) * 1.03 + .3;
+    const g = f.innen.children[1].geometry; if (!g.boundingBox) g.computeBoundingBox(); kiste.copy(g.boundingBox); const q = f.R.gr, h = (kiste.max.y - kiste.min.y) * q, b = Math.max(kiste.max.x - kiste.min.x, (kiste.max.z - kiste.min.z) * .72) * q; let y = kiste.min.y * q + h / 2 + f.innen.position.y, w = Math.max(h, b * .92) * .5 / Math.tan(13 * Math.PI / 180) * 1.03 + .3;
     if (mensch) { y = 1.06; w = 2.5; } C.position.set(0, y + .12 * q, w); C.lookAt(0, y, 0); R.render(S, C); if (bilder.size > 90) bilder.delete(bilder.keys().next().value); bilder.set(k, R.domElement.toDataURL()); f.weg();
   }
   return bilder.get(k);
