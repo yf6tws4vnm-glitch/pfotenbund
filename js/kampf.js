@@ -3,9 +3,9 @@
 'use strict';
 const T = THREE, PB = window.PB, UI = PB.ui, $ = s => document.querySelector(s), { FAEH, ELEMENTE, ARTEN, DINGE, fx } = PB, RG = PB.regeln;
 const V = (x, y, z) => new T.Vector3(x, y, z), zuf = (a, b) => a + Math.random() * (b - a);
-const K = PB.kampf = { tempo: 1, aktiv: false, cam: { p: V(0, 3, 10), z: V(0, 1, 0) } }; let E, tweens = [], schock = 0, camZ = K.cam;
+const K = PB.kampf = { tempo: 1, aktiv: false, cam: { p: V(0, 3, 10), z: V(0, 1, 0) } }; let E, tweens = [], schock = 0, kippe = 0, kippZ = 0, camZ = K.cam;
 const warte = ms => new Promise(r => setTimeout(r, ms / K.tempo)), tween = (ms, f) => new Promise(ok => tweens.push({ t: 0, d: ms / 1000, f, ok }));
-const sag = t => { $('#sprech').textContent = t; }, U = id => E.U.find(u => u.id === id), lebt = L => L.filter(u => u.kp > 0 && !u.weg), mitte = u => { const p = u.f.g.position.clone(); p.y += u.hoch * .55; return p; };
+const sag = t => { const s = $('#sprech'); s.textContent = t; K.unten = s.getBoundingClientRect().bottom; }, U = id => E.U.find(u => u.id === id), lebt = L => L.filter(u => u.kp > 0 && !u.weg), mitte = u => { const p = u.f.g.position.clone(); p.y += u.hoch * .55; return p; };
 function zahl(u, t, k = '') { const e = UI.el(`<div class="zahl ${k}">${UI.esc(t)}</div>`), p = u.f.g.position.clone(); p.y += u.hoch * .8; p.project(PB.kamera); e.style.left = Math.max(40, Math.min(innerWidth - 40, (p.x * .5 + .5) * innerWidth + zuf(-14, 14))) + 'px'; e.style.top = (-p.y * .5 + .5) * innerHeight - (k === 'wort' ? 48 : 0) + 'px'; $('#zahlen').append(e); setTimeout(() => e.remove(), 950); }
 /* ---------- Kamera: quer von der Seite, hochkant schräg von hinten ---------- */
 const hoch = () => PB.kamera.aspect < .85;
@@ -15,8 +15,10 @@ const nah = (u, w = 3.6) => { const p = u.f.g.position, s = u.s, g = u.gross ? 1
 const kam = z => camZ = z || total();
 const karten = dran => UI.team(E.links.map(u => ({ ...u.m, kp: u.kp, mp: u.mp, st: u.st, fremd: E.koop && !u.mein ? E.partner : null })), E.links.indexOf(dran), true);
 
+/* Große Tiere stehen hinten, kleine vorn: so verdeckt niemand das Team */
+const aufstellung = L => { const P = L.map(u => u.basis).sort((a, b) => a.z - b.z); [...L].sort((a, b) => b.wucht - a.wucht).forEach((u, i) => { u.basis = P[i]; u.f.g.position.copy(u.basis); }); return L; };
 function sicht(e, links, i, n) {
-  const A = ARTEN[e.m.art], g = !!A.boss || !!A.legende && !links, f = PB.figurVon(e.m), geo = f.innen.children[1].geometry, oben = (geo.boundingBox || (geo.computeBoundingBox(), geo.boundingBox)).max.y * f.R.gr, s = links ? 1 : -1, z = n === 1 ? 0 : (i - (n - 1) / 2) * (n > 3 ? 1.42 : 1.75), u = { id: e.u, m: { ...e.m, foto: E.fotos[e.m.id] }, kp: e.kp, mp: e.mp, st: { ...e.st }, f, s, mein: e.bes === E.ich, hoch: A.boss ? 1.45 * f.R.gr : g ? oben * .86 : Math.min(2.2, Math.max(1.2, oben * .86)), gross: g, basis: V(-s * (g ? 3.1 : 2.4 + (i % 2) * (n > 3 ? 1.15 : .75)), 0, z) };
+  const A = ARTEN[e.m.art], g = !!A.boss || !!A.legende && !links, f = PB.figurVon(e.m), geo = f.innen.children[1].geometry, oben = (geo.boundingBox || (geo.computeBoundingBox(), geo.boundingBox)).max.y * f.R.gr, s = links ? 1 : -1, z = n === 1 ? 0 : (i - (n - 1) / 2) * (n > 3 ? 1.42 : 1.75), u = { id: e.u, m: { ...e.m, foto: E.fotos[e.m.id] }, wucht: oben, kp: e.kp, mp: e.mp, st: { ...e.st }, f, s, mein: e.bes === E.ich, hoch: A.boss ? 1.45 * f.R.gr : g ? oben * .86 : Math.min(2.2, Math.max(1.2, oben * .86)), gross: g, basis: V(-s * (g ? 3.1 : 2.4 + (i % 2) * (n > 3 ? 1.15 : n === 3 && links ? -.8 : .75)), 0, z) };
   f.g.position.copy(u.basis); f.g.rotation.y = s * (Math.PI / 2) - s * (links ? .5 : g ? .6 : .85); if (u.kp <= 0) f.setze('ko'); E.s.add(f.g);
   if (E.koop && links) { const r = new T.Mesh(new T.RingGeometry(.62, .74, 40), new T.MeshBasicMaterial({ color: u.mein ? '#ffcb45' : '#5fe08a', transparent: true, opacity: .85, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = .03; f.g.add(r); } return u;
 }
@@ -25,28 +27,28 @@ K.tick = (dt, cam) => {
   if (!E) return; dt *= K.tempo; E.arena.tick(dt); for (const u of E.U) { if (u.st.schlaf && u.kp > 0 && u.f.zust === 'ruhe') u.f.setze('schlaf'); else if (!u.st.schlaf && u.f.zust === 'schlaf') u.f.setze('ruhe'); u.f.tick(dt); }
   tweens = tweens.filter(q => { q.t += dt; const k = Math.min(1, q.t / q.d); q.f(k); if (k >= 1) q.ok(); return k < 1; });
   const c = K.cam, a = 1 - Math.exp(-dt * 5.5), t = PB.uZeit.value; c.p.lerp(camZ.p, a); c.z.lerp(camZ.z, a); schock = Math.max(0, schock - dt * 2.6);
-  cam.position.set(c.p.x + Math.sin(t * .35) * .35 + (Math.random() - .5) * schock * .35, c.p.y + Math.sin(t * .5) * .08 + (Math.random() - .5) * schock * .35, c.p.z); cam.lookAt(c.z);
+  cam.position.set(c.p.x + Math.sin(t * .35) * .35 + (Math.random() - .5) * schock * .35, c.p.y + Math.sin(t * .5) * .08 + (Math.random() - .5) * schock * .35, c.p.z); cam.lookAt(c.z); kippe += (kippZ - kippe) * (1 - Math.exp(-dt * 3)); if (Math.abs(kippe) > .001) cam.rotateZ(kippe);
   const ort = []; for (const u of E.rechts) { if (!u.el) continue; const da = u.kp > 0 && !u.weg; u.el.style.display = da ? '' : 'none'; if (!da) continue; const p = u.f.g.position.clone(); p.y += u.hoch + (u.gross ? .75 : .22); p.project(cam); ort.push([u, Math.max(74, Math.min(innerWidth - 74, (p.x * .5 + .5) * innerWidth)), Math.max(112, (-p.y * .5 + .5) * innerHeight)]); const h = `<b><i style="background:${ELEMENTE[u.m.el].f}">${ELEMENTE[u.m.el].i}</i>${UI.esc(u.m.name)} <small>St. ${u.m.lv}</small></b>${UI.bal(u.kp, u.m.max.kp)}<span>${Object.keys(u.st).map(s => PB.STATUS[s]).filter(Boolean).join(' · ')}</span>`; if (u.h !== h) u.el.innerHTML = u.h = h; }
-  /* Namensschilder weichen einander nach oben aus */ ort.sort((a, b) => b[2] - a[2]).forEach((a, i) => { for (let n = 0; n < 4; n++) for (let j = 0; j < i; j++) if (Math.abs(a[1] - ort[j][1]) < 132 && Math.abs(a[2] - ort[j][2]) < 37) a[2] = ort[j][2] - 37; }); const tief = Math.min(...ort.map(a => a[2])), ab = tief < 96 ? 96 - tief : 0; for (const [u, x, y] of ort) { u.el.style.left = x + 'px'; u.el.style.top = y + ab + 'px'; }
+  /* Namensschilder weichen einander nach oben aus */ ort.sort((a, b) => b[2] - a[2]).forEach((a, i) => { for (let n = 0; n < 4; n++) for (let j = 0; j < i; j++) if (Math.abs(a[1] - ort[j][1]) < 132 && Math.abs(a[2] - ort[j][2]) < 37) a[2] = ort[j][2] - 37; }); const tief = Math.min(...ort.map(a => a[2])), frei = Math.max(96, (K.unten || 0) + 46), ab = tief < frei ? frei - tief : 0; for (const [u, x, y] of ort) { u.el.style.left = x + 'px'; u.el.style.top = y + ab + 'px'; }
 };
 /* ---------- Befehle ---------- */
-function befehl(kopf, opt, zurueck, gitter) {
+function befehl(kopf, opt, zurueck, gitter, hinweis) {
   return new Promise(ok => {
     if (E.aus) return ok(-2); const b = $('#befehle'); b.className = gitter ? 'gitter' : ''; b.innerHTML = `<div class="kopf">${UI.esc(kopf)}</div>`; const info = UI.el('<div class="info tafel"></div>'), ende = i => { PB.ton.fx(i < 0 ? 'zu' : 'klick'); b.innerHTML = ''; E.U.forEach(u => { u.waehl = null; u.el?.classList.remove('wahl'); }); E.abbruch = null; ok(i); }; E.abbruch = () => ende(-2);
     opt.forEach((o, i) => { const k = UI.el(`<button class="kn ${o.rot ? 'rot' : ''}" ${o.el ? `style="--e:${ELEMENTE[o.el].f}"` : ''}><span>${UI.esc(o.t)}</span><small>${UI.esc(o.r || '')}</small></button>`); if (o.el) k.classList.add('el'); k.disabled = !!o.aus; k.onclick = () => ende(i); k.onfocus = k.onmouseenter = () => { info.textContent = o.i || ''; }; if (o.u && !o.aus) { o.u.waehl = () => ende(i); o.u.el?.classList.add('wahl'); } b.append(k); });
     if (zurueck) { const k = UI.el('<button class="kn" data-zu><span>Zurück</span></button>'); k.onclick = () => ende(-1); b.append(k); }
-    if (opt.some(o => o.i)) { info.textContent = opt.find(o => !o.aus)?.i || ''; b.append(info); } if (!document.body.classList.contains('touch')) b.querySelector('.kn:not(:disabled)')?.focus({ preventScroll: true });
+    if (opt.some(o => o.i)) { info.textContent = opt.find(o => !o.aus)?.i || ''; b.append(info); } if (!document.body.classList.contains('touch')) b.querySelector('.kn:not(:disabled)')?.focus({ preventScroll: true }); if (hinweis) info.textContent = hinweis;
   });
 }
 const wen = async (L, kopf, el) => { if (L.length === 1) return L[0]; const i = await befehl(kopf, L.map(u => { const w = el ? PB.wirkung(el, u.m.el) : 1; return { t: u.m.name, r: w > 1 ? 'sehr wirksam' : w < 1 ? 'kaum wirksam' : `KP ${u.kp}`, u }; }), true); return i < 0 ? null : L[i]; };
 async function plane() {
   let item = null; const st = PB.stand, S = E.S, ich = E.ich, meine = () => lebt(E.links.filter(u => u.mein)), wild = S.typ === 'wild';
   for (;;) {
-    if (E.aus) return null; kam(); karten(); if (!meine().length) return { art: 'kampf', b: {} }; const w = RG.warnung(S); sag(w ? w.text : 'Was soll dein Team tun?'); if (w) { const u = U(w.u); if (u) fx.stoss(E.s, mitte(u), ELEMENTE[u.m.el].f, 'ring', 16, { kraft: 2, schwer: -1 }); }
+    if (E.aus) return null; kam(); karten(); if (!meine().length) return { art: 'kampf', b: {} }; const w = RG.warnung(S), pl = RG.platzDran(S); sag(w ? w.text : pl ? pl.vor : 'Was soll dein Team tun?'); if (w) { const u = U(w.u); if (u) fx.stoss(E.s, mitte(u), ELEMENTE[u.m.el].f, 'ring', 16, { kraft: 2, schwer: -1 }); }
     const bu = Math.round(S.bund[ich]), voll = bu >= 100, ho = st.beutel, nutz = k => ho[k] > 0 && (DINGE[k].heil || DINGE[k].mp || DINGE[k].wieder || DINGE[k].honig), hat = Object.keys(DINGE).some(nutz) && S.typ !== 'duell';
     const opt = [{ t: 'Kämpfen', r: 'Auto', i: 'Deine Tiere entscheiden selbst.' }, { t: 'Befehle', i: 'Du wählst für jedes Tier einzeln.' }, { t: voll ? 'Bundkraft!' : 'Bundkraft', r: bu + ' %', rot: voll, aus: !voll, i: E.koop ? 'Alle greifen zusammen an. Nutzt ihr sie beide in derselben Runde, wird sie viel stärker.' : 'Alle deine Tiere greifen gemeinsam an.' }];
     if (wild) opt.push({ t: 'Anfreunden', i: E.koop ? 'Zeigt eure Stärke. Zusammen beeindruckt ihr mehr, und beide bekommen das Monster.' : 'Alle zeigen ihre Stärke. Geschwächte Monster schließen sich leichter an.' }); opt.push({ t: 'Beutel', r: item ? '✓' : '', aus: !hat || !!item, i: 'Ein Gegenstand pro Runde, danach kannst du noch handeln.' }); if (wild) opt.push({ t: 'Fliehen', i: 'Zurück auf die Insel' }); if (S.typ === 'duell') opt.push({ t: 'Aufgeben', i: 'Das Duell beenden' });
-    const i = await befehl('Runde ' + S.runde + (item ? ' · ' + DINGE[item.was].n + ' bereit' : ''), opt, false, true); if (i === -2) return null; const t = opt[i].t;
+    const i = await befehl('Runde ' + S.runde + (pl ? ' · ' + pl.n : '') + (item ? ' · ' + DINGE[item.was].n + ' bereit' : ''), opt, false, true, pl ? `${pl.n}: ${pl.info}` : ''); if (i === -2) return null; const t = opt[i].t;
     if (t === 'Kämpfen') return { art: 'kampf', b: {}, item }; if (t === 'Bundkraft!') return { art: 'bund', item }; if (t === 'Fliehen') return { art: 'flucht' }; if (t === 'Aufgeben') return { art: 'aufgabe' };
     if (t === 'Anfreunden') { const z = await wen(lebt(E.rechts), 'Mit wem anfreunden?'); if (z) return { art: 'freund', z: z.id, item }; continue; }
     if (t === 'Beutel') { const L = Object.keys(DINGE).filter(k => nutz(k) && (!DINGE[k].honig || wild)), j = await befehl('Beutel', L.map(k => ({ t: DINGE[k].n, r: '×' + ho[k], i: DINGE[k].info })), true, true); if (j < 0) continue; const D = DINGE[L[j]], tot = E.links.filter(u => u.kp <= 0), ziele = D.honig ? lebt(E.rechts) : D.wieder ? tot : lebt(E.links); if (!ziele.length) { sag('Dafür ist gerade niemand da.'); await warte(900); continue; } const z = D.alle ? ziele[0] : await wen(ziele, 'Für wen?'); if (z) item = { was: L[j], z: z.id }; continue; }
@@ -102,6 +104,11 @@ const SPIEL = {
     }
     if (e.nach) { const q = stand(e.nach); if (q) { zahl(q, e.wort || 'Geschwächt', 'wort'); fx.stoss(E.s, mitte(q), e.wort ? '#e0203a' : '#9fe4ff', e.wort ? 'rund' : 'kristall', e.wort ? 14 : 8, { kraft: 1.4, hoch: 1, dauer: .8 }); } await warte(260); } await warte(120); kam(); karten();
   },
+  /* Der Platz greift ein: erst das Schauspiel, dann die Zahlen */
+  async platz(e) {
+    const P = Object.hasOwn(RG.PLATZ, e.ort || '') && RG.PLATZ[e.ort]; if (!P || !Array.isArray(e.L)) return; const Z = e.L.map(l => U(l.u)).filter(Boolean), H = { s: E.s, fx, V, tween, warte, mitte, Z, hoch: hoch(), schock: v => { schock = v; }, kipp: v => { kippZ = v; }, ton: n => PB.ton.fx(n), gut: Z.filter((u, i) => e.L[i]?.h !== undefined), weh: Z.filter((u, i) => e.L[i]?.d) }; kam(); sag(P.tut); await warte(420); try { await PB.platzSchau?.[e.ort]?.(H); } catch (x) { console.error('Platz', e.ort, x); } finally { kippZ = 0; }
+    for (const l of e.L) { const u = stand(l); if (!u) continue; if (l.d) { zahl(u, l.d); u.f.setze('treffer'); u.f.blitz = 1; PB.haptik?.(16); } else if (l.h) { zahl(u, '+' + l.h, 'heil'); fx.stoss(E.s, mitte(u), '#ff9ec4', 'herz', 6, { kraft: 1.1, hoch: 1.4, schwer: -.5, dauer: 1 }); } else if (l.wort) zahl(u, l.wort, 'wort'); } if (H.gut.length) PB.ton.fx('heil'); karten(); await warte(760);
+  },
   async stand(e) { const u = stand(e); if (u && u.kp > 0 && u.f.zust === 'ko') steht(u); }, async ende() {}
 };
 async function abspielen(ev) { for (const e of ev) { if (!E) return; try { await SPIEL[e.t]?.(e); } catch (x) { console.error('Kampfereignis', e.t, x); } } if (E) { karten(); kam(); } }
@@ -110,7 +117,7 @@ async function abspielen(ev) { for (const e of ev) { if (!E) return; try { await
    S: Kampfzustand, ich: eigene Nummer, fern: Verbindung zum Mitspieler (oder null) */
 K.start = async ({ S, ich = 0, fern = null, insel, boss, partner = '', fotos = {}, guete = 1, ansage }) => {
   const arena = PB.baueArena(insel, boss, guete), links = S.typ === 'duell' ? ich : 0; E = { arena, s: arena.s, S, ich, boss, partner, fotos, koop: S.koop, U: [], gezeigt: new Set() }; const Li = S.E.filter(u => u.seite === links), Re = S.E.filter(u => u.seite !== links); Li.sort((a, b) => (b.bes === ich) - (a.bes === ich)); E.links = []; E.rechts = [];
-  E.links = Li.map((e, i) => sicht(e, true, i, Li.length)); E.rechts = Re.map((e, i) => sicht(e, false, i, Re.length)); E.U = [...E.links, ...E.rechts]; K.szene = arena.s; K.aktiv = true; tweens = []; document.body.classList.add('kampf'); $('#kampf').style.display = 'block'; tafeln(); karten(); $('#befehle').innerHTML = '';
+  E.links = aufstellung(Li.map((e, i) => sicht(e, true, i, Li.length))); E.rechts = aufstellung(Re.map((e, i) => sicht(e, false, i, Re.length))); E.U = [...E.links, ...E.rechts]; K.szene = arena.s; K.aktiv = true; tweens = []; document.body.classList.add('kampf'); $('#kampf').style.display = 'block'; tafeln(); karten(); $('#befehle').innerHTML = '';
   kam(boss ? { p: V(-1, 1.2, 8), z: V(2.8, 2.6, 0) } : { p: V(-2.6, 1.3, 5), z: V(2.4, .8, 0) }); K.cam.p.copy(camZ.p); K.cam.z.copy(camZ.z); PB.ton.musik(boss ? (S.E.some(u => u.m.art === 'Umbraxis') ? 'finale' : 'boss') : 'kampf'); sag(ansage || (Re.length > 1 ? 'Eine wilde Gruppe erscheint!' : `${Re[0].m.name} erscheint!`)); await UI.blende(false); await warte(1000);
   while (!E.S.erg) {
     const r = E.S.runde; E.aus = false; let B = await plane(), ev; if (!E) return null; if (!B) B = { art: 'kampf', b: {} }; if (!fern) { if (B.art === 'aufgabe') { E.S.erg = 'sieg' + (1 - ich); break; } ev = RG.runde(E.S, { [ich]: B }); }

@@ -76,7 +76,7 @@ Object.assign(PB.BAUTEN, {
   totenlicht(W, x, z) { const b = new Bau(), e = '#4a4a5a'; b.zyl('#6a6c7a', .24, .3, .3, 0, .12, 0, 0, 0, 0, { n: 8 }).zyl(e, .06, .09, 2.5, 0, 1.5, 0, 0, 0, 0, { n: 7 }).stab(e, [0, 2.7, 0], [.5, 2.9, 0], .045).stab(e, [.5, 2.9, 0], [.5, 2.6, 0], .02).kug('#8affc0', .2, .5, 2.35, 0, { licht: 1, n: 10, m: 8, s: [1, 1.2, 1] }).keg(e, .26, .2, .5, 2.65, 0, 0, 0, 0, { n: 7 }).zyl(e, .16, .1, .08, .5, 2.1, 0, 0, 0, 0, { n: 7 }); stell(W, b, x, z, 0, { kontur: .018 }); W.kreise.push([x, z, .3]); }
 });
 
-PB.ARENADEKO = { unterlinden: [['gruberund', 0, 0, 0]] };
+PB.ARENADEKO.unterlinden = [['gruberund', 0, 0, 0]];
 
 /* ---------- Wege, Plätze, Tagesablauf ---------- */
 const NETZ = { S0: [0, 32], S1: [0, 21], S2: [0, 13.6], Ps: [0, 7.8], Pw: [-5.6, 2], Pe: [5.6, 2], Pn: [0, -4.4], N1: [0, -12], N2: [0, -22], W1: [-13.6, 3.6], W2: [-16.4, .6], E1: [14, 1.6], NE: [11, -8.6], NW: [-10.4, -12], SW: [-7, 15.6], T: [-9.4, 18], SO: [9.4, 13.6], O2: [16.6, 14.4] }, KANTEN = 'S0 S1,S1 S2,S2 Ps,Ps Pw,Ps Pe,Pw Pn,Pe Pn,Pw W1,W1 W2,Pe E1,Pn N1,N1 N2,N1 NW,N1 NE,Pn NE,E1 NE,S2 SW,SW T,S2 SO,SO O2';

@@ -63,6 +63,8 @@ input[type=text],select{background:#fff;border:3px solid var(--tinte);border-rad
 .foto{grid-column:1/-1;display:flex;gap:12px;align-items:center}.foto canvas{width:140px;height:140px;border:3px dashed var(--tinte);border-radius:12px;cursor:crosshair;background:#fff;flex:none}.foto p{font-size:13px;margin:0 0 8px}label.kn{display:inline-flex;align-items:center;font-size:14px}
 #fenster.unten{align-items:flex-end;background:linear-gradient(transparent 40%,rgba(43,29,46,.5))}#fenster.unten .fen{display:flex;align-items:center;gap:16px;cursor:pointer}#fenster.unten img{width:112px;height:112px;border-radius:16px;border:3px solid var(--tinte);background:#bfe6f8;flex:none}.sag{flex:1;min-height:104px}.sag b{color:var(--rot);font-size:17px}.sag p{font-size:18px;margin:3px 0 0}#fenster.unten .kn{align-self:flex-end}
 @media(min-width:621px) and (max-width:1320px){body.kampf #team[data-n="4"]{display:grid;grid-template-columns:auto auto}}
+@media(min-width:621px) and (max-width:1100px) and (min-height:481px){body.kampf #team[data-n="3"]{display:grid;grid-template-columns:auto auto}}
+@media(min-width:621px) and (max-width:860px) and (min-height:481px){body.kampf #team[data-n]{grid-template-columns:auto}}
 /* Handy hochkant */
 @media(max-width:620px){
   #mini{width:92px;height:92px}#menueknopf{padding:5px 13px}#gesten{top:calc(var(--o) + 172px);right:var(--r)}#ziel{font-size:14px;padding:6px 11px}
@@ -128,6 +130,7 @@ body.steuer .fokus{outline:4px solid var(--gold);outline-offset:2px;background:#
   body.touch.pad #befehle,body.touch.pad #fenster{--r:calc(var(--r0) + 158px)}body.touch.pad #stick{bottom:calc(var(--u0) + 4px)}body.touch.pad #taste{right:var(--r0);bottom:calc(var(--u0) + 124px)}
   body.touch.pad.welt #team{left:50%;transform:translateX(-50%)}body.touch.pad.kampf #team{top:var(--o);bottom:auto}
 }
+@media(orientation:landscape) and (min-height:501px) and (max-width:1500px){body.touch.pad.kampf #team[data-n]{display:grid;grid-template-columns:auto}}
 @media(orientation:landscape) and (max-height:500px){
   body.touch.pad #taste{left:50%;right:auto;bottom:calc(var(--u0) + 66px);transform:translateX(-50%);padding:9px 18px}body.touch.pad #taste:active{transform:translate(-50%,3px)}
   body.touch.pad #befehle.gitter{width:min(350px,42vw)}body.touch.pad .karte .n{width:78px}body.touch.pad #sprech{max-width:min(420px,46vw)}

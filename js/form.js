@@ -38,7 +38,7 @@ PB.toon = (o = {}) => {
       vPW=(modelMatrix*wq).xyz;`);
     s.fragmentShader = (figur ? 'uniform float uSch;' : '') + 'uniform sampler2D uLK;uniform vec2 uLKs;uniform vec4 uLampe;uniform float uDurch;uniform float uRim,uMal,uZeit,uWolk,uGlanz;uniform sampler2D uRausch;uniform vec3 uWolkF;varying vec3 vPW,vPO;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (figur || boden ? '' : DURCH)).replace('#include <map_fragment>', '#include <map_fragment>\n' + (boden ? `
       { float g1=texture2D(uRausch,vPW.xz*.31).g,g2=texture2D(uRausch,vPW.zx*.083+.3).r,g3=texture2D(uRausch,vPW.xz*.021).r;
-        diffuseColor.rgb*=.86+.17*smoothstep(.42,.58,g1)+.12*smoothstep(.46,.56,g2); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.08,.82),smoothstep(.45,.7,g3)*.6); }` : `
+        vec3 gk=diffuseColor.rgb*(.86+.17*smoothstep(.42,.58,g1)+.12*smoothstep(.46,.56,g2)); gk=mix(gk,gk*vec3(1.12,1.08,.82),smoothstep(.45,.7,g3)*.6); diffuseColor.rgb=mix(diffuseColor.rgb,gk,float(${boden})); }` : `
       { vec3 no=abs(cross(dFdx(vPO),dFdy(vPO))); no/=max(max(no.x,no.y),max(no.z,1e-9)); no*=no*no; no/=no.x+no.y+no.z; float st=texture2D(uRausch,vPO.xy*vec2(1.1,.8)+vPO.z*.13).g*no.z+texture2D(uRausch,vPO.zy*vec2(1.1,.8)+.37).g*no.x+texture2D(uRausch,vPO.xz*.62+.71).r*no.y; diffuseColor.rgb*=1.+(smoothstep(.36,.64,st)-.5)*uMal; }`))
       .replace('#include <color_fragment>', '#include <color_fragment>' + (figur ? `
       if(uSch>.5){ vec3 ak=vec3(.57735),q=diffuseColor.rgb*cos(2.5)+cross(ak,diffuseColor.rgb)*sin(2.5)+ak*dot(ak,diffuseColor.rgb)*(1.-cos(2.5)); float gr=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sa=gr-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)); diffuseColor.rgb=mix(gr*vec3(1.,.8,.42),max(q,0.)*1.12,smoothstep(.08,.3,sa)); }` : ''))
@@ -58,7 +58,7 @@ PB.toon = (o = {}) => {
         outgoingLight+=(diffuseColor.rgb*.92+.035)*lk*lh; }
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `pb-toon${boden ? 'b' : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}`;
+  m.customProgramCacheKey = () => `pb-toon${boden ? 'b' + boden : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}`;
   return m;
 };
 PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0, figur = 0) => {

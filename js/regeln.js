@@ -30,10 +30,13 @@ PB.verschmelze = (a, b, erbe, koop) => {
 const FELDER = ['id', 'art', 'name', 'lv', 'el', 'faeh', 'bonus', 'plus', 'band', 'f1', 'f2', 'rezept', 'aspekt', 'max', 'ang', 'abw', 'tem', 'wei'];
 RG.abbild = m => { const o = {}; for (const k of FELDER) if (m[k] !== undefined) o[k] = m[k]; return JSON.parse(JSON.stringify(o)); };
 const einheit = (m, seite, bes, i) => ({ u: seite + '-' + bes + '-' + i, seite, bes, m: RG.abbild(m), kp: m.kp, mp: m.mp, st: {}, ...(m.zug ? { zug: m.zug } : {}) });
+RG.DUELL = { legende: .8, wind: .68, stern: .8, schatten: .92, flut: .76, wucht: .8 };
 /* gruppen: [[Monster von Spieler 0], [Monster von Spieler 1]] · gegner: Monsterliste */
 RG.neuerKampf = ({ typ, gruppen, gegner, sterne = 0 }) => {
   const S = { typ, runde: 1, E: [], bund: [0, 0], neu: [], erg: null, sterne }; const duell = typ === 'duell';
   gruppen.forEach((g, b) => g.forEach((m, i) => S.E.push(einheit(m, duell ? b : 0, b, i)))); if (gegner) gegner.forEach((m, i) => S.E.push(einheit(m, 1, 9, i))); S.koop = !duell && gruppen.filter(g => g.length).length > 1;
+  /* Duell unter Freunden: Legenden halten sich zurück, und niemand fällt gleich in der ersten Runde */
+  if (duell) for (const u of S.E) { const g = ARTEN[u.m.art].eigen, k = g ? RG.DUELL[g] || RG.DUELL.legende : 1; if (k < 1) { u.kp = Math.max(1, Math.round(u.kp * k)); u.m.max.kp = Math.max(1, Math.round(u.m.max.kp * k)); for (const q of ['ang', 'wei', 'abw', 'tem']) u.m[q] = Math.round(u.m[q] * k); } }
   if (typ === 'boss' && S.koop) for (const u of S.E) if (u.seite === 1) { u.kp = u.m.max.kp = Math.round(u.m.max.kp * 1.45); u.m.ang = Math.round(u.m.ang * 1.08); u.m.wei = Math.round(u.m.wei * 1.08); } return S;
 };
 const lebt = RG.lebt = (S, seite) => S.E.filter(u => u.seite === seite && u.kp > 0 && !u.weg); const finde = RG.finde = (S, id) => S.E.find(u => u.u === id);
@@ -59,13 +62,40 @@ function gegnerWahl(S, u) {
 RG.warnung = S => { const b = S.E.find(u => u.seite === 1 && u.kp > 0 && ARTEN[u.m.art].boss); if (!b) return null; const A = ARTEN[b.m.art]; return A.plan[(S.runde - 1) % A.plan.length] === A.plan[2] ? { u: b.u, text: `${b.m.name} ${A.warn}. Schützen hilft!` } : null; };
 RG.freundPunkte = (u, z) => 13.5 * Math.min(1.9, u.m.ang / Math.max(1, z.m.abw)) * (1 + (1 - z.kp / z.m.max.kp) * 1.2 + (z.st.schlaf ? .25 : 0) + (z.honig || 0)) * ARTEN[z.m.art].rate;
 
+/* ---------- Der Platz kämpft mit: in Runde 2, 5, 8 … greift der Ort selbst ein. Er kennt keine Freunde ----------
+   Niemand stirbt daran: Es bleibt immer mindestens ein KP. Das Finale gehört den Kämpfenden. */
+RG.PLATZ = {
+  wiese: { n: 'Blütezeit', vor: 'Es riecht süß. Gleich blüht die Wiese.', tut: 'Die Wiese blüht. Was hier vergossen wird, düngt.', info: 'Heilt alle auf dem Platz, auch die Gegner, und vertreibt Gift.' },
+  glut: { n: 'Lavaspritzer', vor: 'Der Boden knackt. Gleich spritzt Lava.', tut: 'Der Boden reißt auf!', info: 'Trifft auf jeder Seite ein Tier. Schützen hilft. Feuer-Tiere erholen sich.' },
+  koralle: { n: 'Flutwelle', vor: 'Das Meer zieht sich zurück. Kein gutes Zeichen.', tut: 'Die Flut nimmt alles mit. Auch das Gute.', info: 'Beendet Gift, Schlaf und jede Stärkung oder Schwächung. Wasser-Tiere erholen sich.' },
+  frost: { n: 'Der Hunger unter dem Eis', vor: 'Unter dem Eis dreht etwas um. Es hat Hunger.', tut: 'Es kommt hoch!', info: 'Beißt das schwächste Tier, egal auf welcher Seite. Schützen hilft.' },
+  sterne: { n: 'Sternenfall', vor: 'Die Zeichen leuchten. Gleich fallen Sterne.', tut: 'Sterne fallen. Jemand hat sich etwas gewünscht.', info: 'Alle bekommen MP. Auf jeder Seite wird ein Tier stärker.' },
+  dorf: { n: 'Das Publikum', vor: 'Das Publikum greift in die Taschen.', tut: 'Das Publikum mischt sich ein!', info: 'Die unterlegene Seite bekommt Wurst, die überlegene einen Kohlkopf.' },
+  unterlinden: { n: 'Kalte Hände', vor: 'Zwischen den Steinen kratzt es.', tut: 'Die Liegenden wollen auch mal gewinnen.', info: 'Hände halten auf jeder Seite das stärkste Tier fest: Angriff −.' },
+  kielholm: { n: 'Schlagseite', vor: 'Das Deck knarrt. Gleich kippt es.', tut: 'Schlagseite! Alles rutscht!', info: 'In der nächsten Runde handeln die Langsamsten zuerst.' }
+};
+RG.platzDran = S => !S.erg && Object.hasOwn(RG.PLATZ, S.ort || '') && S.runde % 3 === 2 && !S.E.some(u => u.m.art === 'Umbraxis') ? RG.PLATZ[S.ort] : null;
+const platzWirkt = (S, stand) => {
+  const L = [], alle = S.E.filter(u => u.kp > 0 && !u.weg), je = f => [0, 1].map(s => f(lebt(S, s))).filter(Boolean), mass = u => Math.min(u.m.max.kp, 30 + 9 * u.m.lv), weh = (u, p) => { const d = Math.min(u.kp - 1, Math.max(1, Math.round(mass(u) * p * (u.schutz ? .4 : 1) * zuf(.9, 1.1)))); if (d > 0) { u.kp -= d; L.push({ ...stand(u), d }); } }, gut = (u, p) => { const h = Math.min(u.m.max.kp - u.kp, Math.max(1, Math.round(mass(u) * p))); if (h > 0) u.kp += h; L.push({ ...stand(u), h: Math.max(0, h) }); }, anteil = u => u.kp / u.m.max.kp;
+  switch (S.ort) {
+    case 'wiese': for (const u of alle) { delete u.st.gift; gut(u, .1); } break;
+    case 'glut': for (const u of je(aus)) u.m.el === 'Feuer' ? gut(u, .12) : weh(u, .15); break;
+    case 'koralle': for (const u of alle) { const n = Object.keys(u.st).length; u.st = {}; if (u.m.el === 'Wasser') gut(u, .1); else if (n) L.push({ ...stand(u), wort: 'Fortgespült' }); else L.push(stand(u)); } break;
+    case 'frost': weh(alle.sort((a, b) => anteil(a) - anteil(b))[0], .2); break;
+    case 'sterne': { const M = je(aus); for (const u of alle) { const p = Math.min(u.m.max.mp - u.mp, 3 + Math.round(u.m.max.mp * .1)); u.mp += Math.max(0, p); const m = M.includes(u); if (m) u.st.mut = 3; L.push({ ...stand(u), wort: m ? PB.STATUS.mut : p > 0 ? `+${p} MP` : '' }); } break; }
+    case 'dorf': { const [a, b] = [0, 1].map(s => { const T = lebt(S, s); return T.reduce((q, u) => q + anteil(u), 0) / Math.max(1, S.E.filter(u => u.seite === s && !u.weg).length); }), vorn = a >= b ? 0 : 1, T = q => lebt(S, q).sort((x, y) => anteil(x) - anteil(y)); gut(T(1 - vorn)[0], .16); weh(T(vorn).pop(), .1); break; }
+    case 'unterlinden': for (const u of je(T => T.sort((x, y) => Math.max(y.m.ang, y.m.wei) - Math.max(x.m.ang, x.m.wei))[0])) { const ok = !u.eig?.includes('stern'); if (ok) u.st.schwach = 3; L.push({ ...stand(u), wort: ok ? PB.STATUS.schwach : 'Widersteht' }); } break;
+    case 'kielholm': S.kipp = 1; for (const u of alle) L.push(stand(u)); break;
+  } return L;
+};
+
 /* Eine Runde. B = { 0: Befehl, 1: Befehl } je Spieler:
    { art: 'kampf', b: { einheit: {art, f, z} } } | { art: 'freund', z } | { art: 'bund' } | { art: 'flucht' }  · dazu optional item: { was, z } */
 RG.runde = (S, B) => {
   const ev = [], sag = t => ev.push({ t: 'sag', text: t }), stand = u => ({ u: u.u, kp: u.kp, mp: u.mp, st: { ...u.st } }), P = [0, 1].filter(b => S.E.some(u => u.bes === b));
   for (const u of S.E) { u.schutz = 0; u.runde = S.runde; u.eig = lebt(S, u.seite).map(q => ARTEN[q.m.art].eigen).filter(Boolean); } const legenden = S.E.filter(u => u.kp > 0 && !u.weg && ARTEN[u.m.art].eigen); if (S.runde === 1) for (const u of legenden) ev.push({ t: 'eigen', u: u.u, e: ARTEN[u.m.art].eigen, L: [] }); const fertig = () => { if (!lebt(S, 1).length) S.erg = S.typ === 'duell' ? 'sieg0' : 'sieg'; else if (!lebt(S, 0).length) S.erg = S.typ === 'duell' ? 'sieg1' : 'niederlage'; return S.erg; };
   const bund = (b, n) => { if (b < 2) S.bund[b] = Math.min(100, S.bund[b] + n); };
-  const hau = (u, z, f) => { const r = schaden(u, z, f); z.kp = Math.max(0, z.kp - r.d); bund(u.bes, 5); bund(z.bes, 100 * r.d / z.m.max.kp * .35); const wach = z.st.schlaf && z.kp > 0 && W() < .6; if (wach) delete z.st.schlaf; let auf = 0; if (z.kp <= 0 && z.zug === 'zaeh' && !z.auf) { z.auf = auf = 1; z.kp = Math.ceil(z.m.max.kp * .35); } if (z.kp <= 0) z.st = {}; return { ...stand(z), d: r.d, w: r.w, k: r.k, ko: z.kp <= 0, ...(auf ? { wieder: 1 } : {}) }; };
+  const hau = (u, z, f) => { const r = schaden(u, z, f); if (S.typ === 'duell') r.d = Math.max(1, Math.round(r.d * RG.DUELL.wucht)); z.kp = Math.max(0, z.kp - r.d); bund(u.bes, 5); bund(z.bes, 100 * r.d / z.m.max.kp * .35); const wach = z.st.schlaf && z.kp > 0 && W() < .6; if (wach) delete z.st.schlaf; let auf = 0; if (z.kp <= 0 && z.zug === 'zaeh' && !z.auf) { z.auf = auf = 1; z.kp = Math.ceil(z.m.max.kp * .35); } if (z.kp <= 0) z.st = {}; return { ...stand(z), d: r.d, w: r.w, k: r.k, ko: z.kp <= 0, ...(auf ? { wieder: 1 } : {}) }; };
   const gibStatus = (u, z, s, c = 1) => { if (z.kp <= 0) return null; if (['schlaf', 'gift', 'schwach'].includes(s) && z.eig?.includes('stern')) return { ...stand(z), s, ok: false }; const boss = ARTEN[z.m.art].boss, ok = W() < c * (boss ? (s === 'schlaf' ? .25 : .7) : 1); if (ok) z.st[s] = s === 'schlaf' ? (boss ? 1 : 2) : 3; return { ...stand(z), s, ok }; };
   if (P.some(b => B[b]?.art === 'flucht') && !['boss', 'duell', 'cup', 'trainer'].includes(S.typ)) { if (W() < .88) { ev.push({ t: 'flucht' }); S.erg = 'flucht'; return ev; } sag('Kein Durchkommen!'); }
   for (const b of P) { const it = B[b]?.item, D = it && DINGE[it.was]; if (!D) continue; const Z = D.alle ? lebt(S, S.typ === 'duell' ? b : 0) : [finde(S, it.z)].filter(Boolean), L = [];
@@ -76,7 +106,7 @@ RG.runde = (S, B) => {
   if (S.typ === 'wild') { const zi = {}; for (const b of P) if (B[b]?.art === 'freund') (zi[B[b].z] ||= []).push(b); for (const id in zi) { const z = finde(S, id); if (!z || z.kp <= 0) continue; let p = 0; const L = []; for (const u of S.E.filter(u => zi[id].includes(u.bes) && u.kp > 0 && !u.st.schlaf)) { p = Math.min(100, p + RG.freundPunkte(u, z) * (1 + (S.zunge || 0))); L.push({ u: u.u, p: Math.round(p) }); } const ok = W() * 100 < p; if (ok) { z.weg = 1; S.neu.push(z.m); } ev.push({ t: 'freund', z: id, L, ok }); if (fertig()) { ev.push({ t: 'ende', erg: S.erg }); return ev; } } }
   /* Reihenfolge nach Tempo */
   const A = []; for (const u of S.E) { if (u.kp <= 0 || u.weg) continue; let a; if (u.bes === 9) a = gegnerWahl(S, u); else { const q = B[u.bes]; if (!q || q.art === 'kampf') a = q?.b?.[u.u] || RG.auto(S, u); else continue; } if (a.art === 'schutz' && !u.st.schlaf) { u.schutz = 1; ev.push({ t: 'schutz', u: u.u }); continue; } A.push({ u, a, t: u.m.tem * zuf(.8, 1.2) * (u.eig?.includes('wind') ? 1.25 : 1) }); if (u.zug === 'doppel' && S.runde % 2 === 0) A.push({ u, a: gegnerWahl(S, u), t: u.m.tem * .5 }); }
-  A.sort((x, y) => y.t - x.t);
+  A.sort((x, y) => S.kipp ? x.t - y.t : y.t - x.t); if (S.kipp) { delete S.kipp; if (A.length > 1) sag('Das Deck hängt schief: Die Langsamen sind zuerst dran.'); }
   for (const { u, a } of A) {
     if (u.kp <= 0 || u.weg) continue; if (u.st.schlaf) { u.st.schlaf--; const wach = u.st.schlaf <= 0; if (wach) delete u.st.schlaf; ev.push({ t: 'schlaf', ...stand(u), wach }); continue; }
     const f = a.art === 'faeh' && u.m.faeh.concat(ARTEN[u.m.art].plan || []).includes(a.f) && FAEH[a.f].mp <= u.mp ? a.f : null, F = f && FAEH[f], G = lebt(S, 1 - u.seite), T = lebt(S, u.seite); let z = finde(S, a.z);
@@ -92,6 +122,7 @@ RG.runde = (S, B) => {
   }
   if (!S.erg) for (const u of legenden) { const g = ARTEN[u.m.art].eigen; if (u.kp <= 0 || u.weg || g !== 'wald' && g !== 'flut') continue; const L = []; for (const q of lebt(S, u.seite)) { if (g === 'wald') { const h = Math.min(q.m.max.kp - q.kp, Math.max(1, Math.round(q.m.max.kp * (u.bes === 9 ? .02 : .06)))); if (h > 0) { q.kp += h; L.push({ ...stand(q), h }); } } else { const p = Math.min(q.m.max.mp - q.mp, 3 + Math.round(q.m.max.mp * .04)); if (p > 0) { q.mp += p; L.push({ ...stand(q), wort: `+${p} MP` }); } } } if (L.length) ev.push({ t: 'eigen', u: u.u, e: g, L }); }
   if (!S.erg) { for (const u of S.E) { if (u.kp <= 0 || u.weg) continue; if (u.st.gift) { const d = Math.max(1, Math.round(u.m.max.kp * (ARTEN[u.m.art].boss ? .025 : .08))); u.kp = Math.max(0, u.kp - d); if (u.kp <= 0) u.st = {}; ev.push({ t: 'gift', ...stand(u), d, ko: u.kp <= 0 }); } for (const s of ['gift', 'mut', 'panzer', 'schwach']) if (u.st[s] && --u.st[s] <= 0) delete u.st[s]; } fertig(); }
+  if (RG.platzDran(S)) ev.push({ t: 'platz', ort: S.ort, L: platzWirkt(S, stand) });
   S.runde++; for (const u of S.E) ev.push({ t: 'stand', ...stand(u) }); if (S.erg) ev.push({ t: 'ende', erg: S.erg }); return ev;
 };
 RG.lohn = S => { let xp = 0, taler = 0; for (const u of S.E) if (u.seite === 1) { const b = ARTEN[u.m.art].boss; xp += b ? u.m.lv * 34 : (u.m.lv * 7 + 9) * (u.weg ? .7 : 1); if (!u.weg) taler += (u.m.glanz ? 60 + u.m.lv * 6 : 0) + (b ? u.m.lv * 20 : Math.round(u.m.lv * 2.2 + 5)); } return { xp: Math.round(xp), taler }; };
@@ -129,7 +160,7 @@ RG.sauberMonster = m => {
 RG.sauberS = S => {
   if (!S || !Array.isArray(S.E) || S.E.length > 9) return null; const E = [];
   for (const u of S.E) { const A = u?.m && Object.hasOwn(ARTEN, u.m.art) ? ARTEN[u.m.art] : null; if (!A || !/^[019]-[019]-\d$/.test(u.u)) return null; const q = A.boss ? { id: 'w', art: u.m.art, el: A.el, faeh: Object.values(A.f), lv: Math.round(zahl(u.m.lv, 1, 60, 1)) } : RG.sauberMonster({ ...u.m, kp: 0, mp: 0 }); if (!q) return null; q.name = text(u.m.name, 18) || A.n; q.max = { kp: zahl(u.m.max?.kp, 1, 9999, 1), mp: zahl(u.m.max?.mp, 0, 999, 0) }; for (const k of ['ang', 'abw', 'tem', 'wei']) q[k] = zahl(u.m[k], 0, 999, 1); const st = {}; for (const k in PB.STATUS) if (u.st?.[k]) st[k] = zahl(u.st[k], 0, 9, 1); E.push({ u: u.u, seite: u.seite ? 1 : 0, bes: [0, 1, 9].includes(u.bes) ? u.bes : 9, m: q, kp: zahl(u.kp, 0, 9999, 0), mp: zahl(u.mp, 0, 999, 0), st, honig: zahl(u.honig, 0, 9, 0), schutz: 0, ...(u.weg ? { weg: 1 } : {}) }); }
-  return { typ: ['wild', 'boss', 'cup', 'duell', 'trainer'].includes(S.typ) ? S.typ : 'wild', runde: Math.round(zahl(S.runde, 1, 999, 1)), E, bund: [zahl(S.bund?.[0], 0, 100, 0), zahl(S.bund?.[1], 0, 100, 0)], neu: (Array.isArray(S.neu) ? S.neu : []).slice(0, 4).map(RG.sauberMonster).filter(Boolean), erg: ['sieg', 'niederlage', 'flucht', 'sieg0', 'sieg1'].includes(S.erg) ? S.erg : null, koop: !!S.koop };
+  return { typ: ['wild', 'boss', 'cup', 'duell', 'trainer'].includes(S.typ) ? S.typ : 'wild', runde: Math.round(zahl(S.runde, 1, 999, 1)), E, bund: [zahl(S.bund?.[0], 0, 100, 0), zahl(S.bund?.[1], 0, 100, 0)], neu: (Array.isArray(S.neu) ? S.neu : []).slice(0, 4).map(RG.sauberMonster).filter(Boolean), erg: ['sieg', 'niederlage', 'flucht', 'sieg0', 'sieg1'].includes(S.erg) ? S.erg : null, koop: !!S.koop, ...(Object.hasOwn(RG.PLATZ, S.ort || '') ? { ort: S.ort } : {}), ...(S.kipp ? { kipp: 1 } : {}) };
 };
 RG.sauberTeam = T => (Array.isArray(T) ? T : []).slice(0, 3).map(RG.sauberMonster).filter(Boolean);
 })();
