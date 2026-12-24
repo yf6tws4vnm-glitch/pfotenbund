@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/schacht9.js  (im Projektordner) – Stärke der Kämpfe in Schlackenheim
-load('js/daten.js'); load('js/sammlung.js'); load('js/legenden.js'); load('js/stollen.js'); load('js/regeln.js');
+load('js/daten.js'); load('js/sammlung.js'); load('js/legenden.js'); load('js/stollen.js'); load('js/reaktion.js'); load('js/regeln.js');
 const RG = PB.regeln, paar = lv => [PB.neu('Mondpfote', lv, { rezept: PB.KATZE1, bonus: Math.min(.36, Math.floor(lv / 6) * .12) }), PB.neu('Sternpfote', lv, { rezept: PB.KATZE2, bonus: Math.min(.36, Math.floor(lv / 7) * .12) })];
 const spiel = (team, gegner, klug) => { const S = RG.neuerKampf({ typ: 'cup', gruppen: [team, []], gegner }); S.ort = 'schlacke'; let n = 0; while (!S.erg && n++ < 60) { const w = klug && RG.warnung(S), B = {}; if (S.bund[0] >= 100) B[0] = { art: 'bund' }; else if (w) B[0] = { art: 'kampf', b: Object.fromEntries(S.E.filter(u => u.bes === 0).map(u => [u.u, u.m.faeh.includes('schnurren') && u.kp < u.m.max.kp * .5 ? RG.auto(S, u) : { art: 'schutz' }])) }; RG.runde(S, B); } return [S.erg === 'sieg', n]; };
 const quote = (f, N = 400) => { let s = 0, r = 0; for (let i = 0; i < N; i++) { const [g, n] = f(); s += g; r += n; } return `${Math.round(100 * s / N)}% (${(r / N).toFixed(1)} R.)`; };

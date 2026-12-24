@@ -27,6 +27,10 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 
 Ton, Grafik, Kampftempo, Blut und Kamera stehen im Menü unter „Einstellungen“.
 
+## Reaktionen
+
+Ein Elementangriff hinterlässt für zwei Runden eine Spur (nass, angesengt, eiskalt …). Trifft danach ein anderes Element dasselbe Ziel, löst das eine von 14 Reaktionen aus: Wasser und Eis frieren fest, Feuer und Natur ergeben einen Scheiterhaufen. Im Kampf sind passende Fähigkeiten golden umrandet. Fehlt ein Element, hilft ein Spurglas von Doktor Moder am Hafen. Zu zweit ausgelöst wirken Reaktionen stärker. Vorsicht: Gegner können es auch.
+
 ## Technik
 
 Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (MIT, liegt in `vendor/`). Alle Figuren, Pflanzen, Klänge und Melodien entstehen im Code.
@@ -35,6 +39,8 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 |---|---|
 | `js/daten.js` | Monster, Fähigkeiten, Inseln, Texte |
 | `js/regeln.js` | Kampfregeln ohne Darstellung, Prüfung fremder Daten |
+| `js/reaktion.js`, `js/reakschau.js` | 14 Elementreaktionen: Daten und ihr Schauspiel |
+| `js/leichenschau.js` | Doktor Moder, Sterbebuch, Spurgläser |
 | `js/form.js`, `js/arten.js` | Figuren aus Rezepten (weiche Formen → Netz → Skelett) |
 | `js/welt.js` | Inseln, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |

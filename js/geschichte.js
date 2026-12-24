@@ -74,7 +74,7 @@ const FRAGE = {
   Frostmaehne: ['Sechzig Jahre sind eine lange Zeit, um auf jemanden zu warten, der nicht kommt.', 'Du sagst ihr, dass niemand mehr kommt. Sie wusste es. Sie hat nur jemanden gebraucht, der es ausspricht.', 'Du sagst ihr, dass sie bestimmt bald kommt. Sie stellt sich wieder auf ihren Platz. Du bist jetzt also so jemand.']
 };
 GE.nachWaechter = async a => {
-  const s = st(); if (a === 'Umbraxis') return GE.finale(); const F = FRAGE[a], n = ARTEN[a].n; if (!F || s.wahl[a]) return;
+  const s = st(); if (a === 'Umbraxis') return GE.finale(); if (!ARTEN[a]) return; const F = FRAGE[a], n = ARTEN[a].n; if (!F || s.wahl[a]) return;
   for (;;) { const i = await UI.wahl({ titel: `Was wird aus ${n}?`, breit: true, zurueck: '', text: `<p>${F[0]}</p>`, opt: [{ t: 'Erlösen', info: 'Er stirbt, und seine Seele ist frei. Dein Team erholt sich nach jedem Kampf etwas. Die Insel sinkt ein Stück.' }, { t: 'Wieder anketten', info: 'Er lebt und vergisst. Nana zahlt dir für jeden Kampf 10 % mehr Taler. Der Vertrag hält.' }, { t: 'Das kann ich nicht entscheiden', info: 'Vielleicht nimmt es dir jemand ab.' }] });
     if (i === 2) { await UI.hinweis('Niemand', '<p>Du drehst dich um. Da ist niemand. Genau dafür haben sie dich geholt.</p>'); continue; } if (i < 0) continue;
     s.wahl[a] = i ? 'b' : 'e'; SP().sichere(); PB.ton.fx(i ? 'amboss' : 'fern'); await UI.hinweis(i ? 'Angekettet' : 'Erlöst', `<p>${F[i ? 2 : 1]}</p>`); return; }
