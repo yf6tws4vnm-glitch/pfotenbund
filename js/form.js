@@ -45,7 +45,7 @@ const NASS = `
 BLANK = `
       { float bk=max(uBlank,uNass*.3)*smoothstep(.93,.985,nW.y); if(bk>.01){ vec3 bl=normalize(cameraPosition-vPW); float fr=.25+.75*pow(1.-max(bl.y,0.),2.2); vec2 kr=(texture2D(uRausch,vPW.xz*.4).rg-.5)*.02; outgoingLight=mix(outgoingLight,spB(vPW,kr),bk*fr*uSpY.y*smoothstep(1.7,.9,abs(vPW.y-uSpY.x)))+dGl(vPW,bl,normalize(vec3(kr.x*3.,1.,kr.y*3.)),40.)*bk*.8; } }`;
 PB.toon = (o = {}) => {
-  const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, blank = 0, ...rest } = o, fest = !laub && !figur;
+  const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, blank = 0, haar = 0, ...rest } = o, fest = !laub && !figur;
   const m = new T.MeshToonMaterial({ gradientMap: stufen, ...rest });
   m.onBeforeCompile = s => {
     s.uniforms.uRim = { value: rim }; s.uniforms.uWind = { value: wind }; s.uniforms.uMal = { value: malen }; s.uniforms.uGlanz = { value: glanz }; s.uniforms.uBlank = { value: blank }; Object.assign(s.uniforms, U); if (figur) s.uniforms.uSch = m.userData.sch ||= { value: 0 };
@@ -105,8 +105,9 @@ PB.toon = (o = {}) => {
         outgoingLight+=(diffuseColor.rgb*.92+.035)*lk*lh${laub ? '' : '*lSch'}; }${boden ? NASS : fest ? BLANK : ''}${figur ? '' : `
       if(uGlitz>.01){ vec3 bv=normalize(cameraPosition-vPW); float gz=texture2D(uRausch,vPW.xz*1.3+bv.xz*.4+vPW.y).g*texture2D(uRausch,vPW.zx*1.1-bv.zx*.35).g; outgoingLight+=vec3(.9,1.,1.25)*smoothstep(.47,.55,gz)*uGlitz*${boden ? '1.' : 'smoothstep(.3,.7,dot(diffuseColor.rgb,vec3(.33)))'}*(1.-smoothstep(16.,34.,distance(cameraPosition,vPW)))*dot(outgoingLight,vec3(.6)); }`}
       #include <opaque_fragment>`);
+    if (haar) { const h = PB.haare.glsl; s.vertexShader = h.v0 + s.vertexShader.replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>' + h.v1); s.fragmentShader = h.f0 + s.fragmentShader.replace('#include <opaque_fragment>', h.f1 + '#include <opaque_fragment>'); }
   };
-  m.customProgramCacheKey = () => `pb-toon${boden ? 'b' + boden : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}`;
+  m.customProgramCacheKey = () => `pb-toon${boden ? 'b' + boden : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}${haar ? 'h' : ''}`;
   return m;
 };
 PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0, figur = 0) => {
@@ -450,7 +451,7 @@ function spreizen(R, map) {
   const prims = R.prims.map(p => { const a = A[p.bn]; if (!a) return p; const q = { ...p }; [q.x, q.y] = raus(a, p.x, p.y); if (p.t === 0) { q.dc = c; q.ds = a.s; } else [q.x2, q.y2] = raus(a, p.x2, p.y2); return q; });
   const arm = Object.fromEntries(Object.keys(A).map(n => [n, prims.filter(p => p.bn === n)])), rest = prims.filter(p => !A[p.bn]), nah = (L, x, y, z) => { let d = 9; for (const p of L) d = Math.min(d, primD(p, x, y, z)); return d; };
   /* Zu welchem Arm gehört ein Punkt der abgespreizten Haut? */
-  const wo = (x, y, z) => { const n = x > 0 ? 'armL' : 'armR', a = A[n]; if (!a || Math.abs(x) < Math.abs(a.x) * .6) return null; return nah(arm[n], x, y, z) < nah(rest, x, y, z) ? a : null; };
+  const wo = (x, y, z) => { const n = x > 0 ? 'armL' : 'armR', a = A[n]; if (!a || Math.abs(x) < Math.abs(a.x) * .6) return null; /* schnell verwerfen: liegt der Punkt überhaupt in der Nähe des Arms? */ const [u, v] = rein(a, x, y); if (v > a.y + .12 || Math.abs(u - a.x) > .17) return null; return nah(arm[n], x, y, z) < nah(rest, x, y, z) ? a : null; };
   return { prims,
     male: m => { const f = (F, x, y, z, dom, ny, pr) => { const a = A[R.kn[dom][0]]; if (a) [x, y] = rein(a, x, y); return m(F, x, y, z, dom, ny, pr); }; f.kanten = m.kanten?.map(k => (x, y, z) => { const a = wo(x, y, z); if (a) [x, y] = rein(a, x, y); return k(x, y, z); }); return f; },
     fertig: G => { const P = G.attributes.position.array, N = G.attributes.normal.array, I = G.attributes.skinIndex.array, W = G.attributes.skinWeight.array; for (let i = 0; i < P.length / 3; i++) for (const n in A) { const a = A[n]; let g = 0; for (let k = 0; k < 4; k++) if (I[i * 4 + k] === a.i) g += W[i * 4 + k]; if (g < .001) continue; const e = i * 3, [x, y] = rein(a, P[e], P[e + 1]), nx = N[e] * c + N[e + 1] * a.s, ny = -N[e] * a.s + N[e + 1] * c; P[e] = lerp(P[e], x, g); P[e + 1] = lerp(P[e + 1], y, g); N[e] = lerp(N[e], nx, g); N[e + 1] = lerp(N[e + 1], ny, g); const l = Math.hypot(N[e], N[e + 1], N[e + 2]) || 1; N[e] /= l; N[e + 1] /= l; N[e + 2] /= l; } G.boundingBox = G.boundingSphere = null; return G; }
@@ -458,7 +459,7 @@ function spreizen(R, map) {
 }
 
 /* ---------- Figur ---------- */
-const geoCache = new Map();
+const geoCache = new Map(), gemeinsam = m => { m.userData.alle = 1; return m; }; let haarMat, haarRand;
 PB.Figur = class {
   constructor(R, key) {
     this.R = R; PB.gang?.gelenke(R); const map = this.map = {}; R.kn.forEach((k, i) => map[k[0]] = i);
@@ -476,6 +477,7 @@ PB.Figur = class {
         }
       };
       const SP = R.spreiz && spreizen(R, map); male.kanten = R.kanten; c = { geo: SP ? SP.fertig(PB.netz(SP.prims, R.h * (PB.grob || 1), SP.male(male), R.kn.length, R.tau, R.fein || 0)) : PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau, R.fein || 0), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
+      if (R.straehnen?.length) c.haar = PB.haare.geo(R, map);
       c.teile = (R.teile || []).map(q => zierGeo(R, q, R.kn[map[q.b]])); if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (PB.gang) { PB.gang.beuge(c.geo, R, map); if (c.fell !== c.geo) PB.gang.beuge(c.fell, R, map); c.teile.forEach((q, i) => { const g = q.fest || q.glut; if (g) q.an = PB.gang.halter(R, map, R.teile[i].b, g); }); } if (key) geoCache.set(key, c);
     }
     this.bones = R.kn.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; const q = p ? R.kn[map[p]] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); return b; });
@@ -486,9 +488,10 @@ PB.Figur = class {
     const sk = new T.Skeleton(this.bones); this.mat = PB.toon({ vertexColors: true, figur: 1, rim: .26, malen: .05 });
     const m = new T.SkinnedMesh(c.fell, this.mat), k = new T.SkinnedMesh(c.geo, PB.kontur(R.dicke || .011, R.linie || '#2b1d2e', 0, 1));
     m.castShadow = m.receiveShadow = true;
-    for (const q of [m, k]) { q.frustumCulled = false; this.innen.add(q); q.bind(sk, new T.Matrix4()); q.bindMode = 'attached'; }
+    const HM = c.haar ? [new T.SkinnedMesh(c.haar, haarMat ||= gemeinsam(PB.toon({ vertexColors: true, figur: 1, haar: 1, malen: 0, rim: .3 }))), new T.SkinnedMesh(c.haar, haarRand ||= gemeinsam(PB.kontur(.0046, '#140e10', 0, 1)))] : []; if (HM.length) HM[0].castShadow = HM[0].receiveShadow = true;
+    for (const q of [m, k, ...HM]) { q.frustumCulled = false; this.innen.add(q); q.bind(sk, new T.Matrix4()); q.bindMode = 'attached'; }
     // Netz liegt im selben Raum wie das Skelett → Bindung über die Gruppenmatrix
-    m.updateMatrixWorld(true); k.updateMatrixWorld(true); sk.calculateInverses(); m.bind(sk, m.matrixWorld); k.bind(sk, k.matrixWorld);
+    m.updateMatrixWorld(true); k.updateMatrixWorld(true); sk.calculateInverses(); m.bind(sk, m.matrixWorld); k.bind(sk, k.matrixWorld); for (const q of HM) { q.updateMatrixWorld(true); q.bind(sk, q.matrixWorld); }
     this.augen = [];
     R.bilder.forEach((d, i) => {
       if (d.art === 'mantel') { const e = new T.Mesh(c.dec[i], PB.toon({ map: d.maler ? d.maler() : d.schlips ? anzug(d.f, d.schlips, d.nadel, d.orden) : mantel(d.f, d.hemd, d.metall), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, figur: 1, malen: 0, rim: .1 })); e.renderOrder = 2; this.k(d.b).add(e); return; }
@@ -506,7 +509,7 @@ PB.Figur = class {
     this.t = Math.random() * 9; this.zust = 'ruhe'; this.zt = 0; this.tempo = 0; this.blinz = 1 + Math.random() * 3; this.blitz = 0; this.auge('');
   }
   auge(z) { if (this.az === z) return; this.az = z; for (const { e, d } of this.augen) e.material.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', d.stil || ''); }
-  weg() { this.g.removeFromParent(); this.mat.dispose(); this.innen.children.forEach(m => m.material?.dispose()); }
+  weg() { this.g.removeFromParent(); this.mat.dispose(); this.innen.children.forEach(m => m.material?.userData.alle || m.material?.dispose()); }
   schiller(v) { (this.mat.userData.sch ||= { value: 0 }).value = v ? 1 : 0; return this; }
   setze(z) { if (this.zust !== z || z === 'treffer' && this.zt > .09) { this.schnapp?.(); this.zust = z; this.zt = 0; } }
   dreh(n, x = 0, y = 0, z = 0) { const i = this.map[n]; if (i !== undefined) this.bones[i].rotation.set(x, y, z); }

@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.15.0';
-PB.NEU = 'Alle Tiere, Leute und Bosse bewegen sich neu: eigene Hiebe, Treffer, Stürze, Jubel und Gesten. Gespräche haben jetzt eine eigene Kamera.';
+PB.VERSION = '2.16.0';
+PB.NEU = 'Neue Haare: echte Strähnen mit Glanz, die beim Laufen mitschwingen. Dazu zwei neue Frisuren, Pferdeschwanz und Seitenscheitel.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
@@ -225,6 +225,6 @@ PB.CUPS = [
 PB.KATZE1 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: 1, statur: .86, krause: 1.15, grund: '#d9ccb8', abz: '#30221f', bauch: '#f7f1e6', nase: '#0f0909', auge: '#9ccbee' };
 PB.KATZE2 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: .84, statur: 1.2, krause: .72, grund: '#e6ddd0', abz: '#463630', bauch: '#fbf8f2', nase: '#1c1210', auge: '#aed6f2' };
 /* Jede Frisur passt zu jedem Körper */
-PB.FRISUREN = { wild: 'Wild', kurz: 'Kurz', bob: 'Bob', lang: 'Lang', zopf: 'Zöpfe', dutt: 'Dutt' };
+PB.FRISUREN = { wild: 'Wild', kurz: 'Kurz', bob: 'Bob', lang: 'Lang', zopf: 'Zöpfe', dutt: 'Dutt', pferd: 'Pferdeschwanz', scheitel: 'Seitenscheitel' };
 PB.AVATAR = { haut: '#ffd9bd', haar: '#2f2430', frisur: 'wild', jacke: '#2a2830', akzent: '#8a1a26', hose: '#1e1c22', auge: '#d9713f', koerper: 'm', kopf: 'ohne', mal: 'ohne' };
 })();

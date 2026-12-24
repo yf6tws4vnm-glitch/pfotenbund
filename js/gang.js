@@ -171,7 +171,7 @@ PB.Figur.prototype.tick = function (dt) {
       stelle(this, s, zz, yy + st * zz, n - Math.atan(st), r, zwei ? (s.rechts ? 1 : -1) * .035 * k * f - rz * .8 : -rz * .8);
     }
   }
-  if (PO) { GB.lege(this, PO, true); GB.heb(this, PO, dt); } GB?.weich(this, dt);
+  if (PO) { GB.lege(this, PO, true); GB.heb(this, PO, dt); } GB?.weich(this, dt); PB.haare?.schwung(this, dt);
 };
 /* Neigung beim Hinsetzen: so weit, dass der Hintern den Boden erreicht. Langbeinige Tiere bleiben stehen */
 PB.Figur.prototype.hockt = function () { if (this.hw === undefined) { const h = this.R.gelenke?.bein.find(q => q.hinten); this.hw = h ? h.L * .5 / Math.max(.05, Math.abs(h.h[1])) : 0; if (this.hw > .8) this.hw = 0; } return this.hw; };

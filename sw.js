@@ -1,22 +1,22 @@
 /* Pawbound offline und immer frisch: Jede Version liegt vollständig in einem eigenen Lager.
    Erst wenn alle Dateien da sind und ihre Prüfsummen stimmen, darf js/frisch.js auf die neue Version wechseln.
    So mischen sich nie zwei Versionen, auch nicht bei schlechtem Netz. Die Liste schreibt pruefung/lager.py */
-const LAGER = 'pfotenbund-0b082531b4', DATEIEN = {
-  'index.html': '6b20928d85f689f5',
+const LAGER = 'pfotenbund-45bdca8d6a', DATEIEN = {
+  'index.html': 'd902656c8d259fb3',
   'stil.css': '31f7145eabf3bb2a',
   'manifest.webmanifest': 'a4facede8d09070f',
   'js/start.js': '5f7c5ef147e24ec2',
   'js/frisch.js': '9c558e6932b9bf41',
   'vendor/three-r186.global.js': '2afcdd90a49f6be0',
-  'js/daten.js': '1fae72e3bcadf152',
+  'js/daten.js': '49283443eb059cc2',
   'js/sammlung.js': '30cc901145946de5',
   'js/legenden.js': '610c08fe121f4e8f',
   'js/stollen.js': '55e975e7c427e2da',
   'js/reaktion.js': 'bd6526094ab3c6dd',
   'js/regeln.js': 'e21c3ee5bd93c587',
   'js/lagen.js': '4605d34c7d71c419',
-  'js/form.js': '833c5a44f0f553c9',
-  'js/gang.js': 'a0abb010a54c03f5',
+  'js/form.js': '0ed7e73527eac43b',
+  'js/gang.js': 'a6f747275ebea3ce',
   'js/gebaerden.js': '26ef32feb090d78f',
   'js/optik.js': '57f520de392a070b',
   'js/arten.js': '868c6fc50ea60941',
@@ -29,7 +29,8 @@ const LAGER = 'pfotenbund-0b082531b4', DATEIEN = {
   'js/schurken.js': '781db297530d4416',
   'js/attacken.js': '97dcee09f5f126eb',
   'js/beute.js': '143ef5aa51a92fcc',
-  'js/mensch.js': '59497f5b833ea4b1',
+  'js/mensch.js': '0304b6beb94a946a',
+  'js/haar.js': '64d1cb0baba50599',
   'js/kleidung.js': 'c57e882d7c5fe1f0',
   'js/natur.js': '6350bdba3546a1c1',
   'js/unterholz.js': 'de96eb20eb30e445',
