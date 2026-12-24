@@ -96,6 +96,25 @@ RG.lohn = S => { let xp = 0, taler = 0; for (const u of S.E) if (u.seite === 1) 
 const farbe = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, zahl = (v, a, b, d) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d, text = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
 RG.text = text; RG.zahl = zahl;
 RG.sauberAvatar = a => { const D = PB.AVATAR, o = {}; for (const k of ['haut', 'haar', 'jacke', 'akzent', 'hose', 'auge']) o[k] = farbe(a?.[k], D[k]); o.frisur = ['wild', 'kurz', 'lang', 'zopf', 'dutt'].includes(a?.frisur) ? a.frisur : D.frisur; return o; };
+/* ---------- Handelspaket: { m: Monster oder null, taler, d: { Ding: Anzahl }, b: { Halsband: Anzahl } } ---------- */
+RG.leeresPaket = () => ({ m: null, taler: 0, d: {}, b: {} });
+RG.paketLeer = p => !p.m && !p.taler && !Object.keys(p.d).length && !Object.keys(p.b).length;
+/* Was vom anderen Gerät kommt, wird nie einfach geglaubt: nur bekannte Dinge, ganze Zahlen, feste Grenzen. null = ungültig */
+RG.sauberPaket = p => {
+  if (!p || typeof p !== 'object') return null; const o = RG.leeresPaket(), zahl = (v, max) => Number.isInteger(v) && v > 0 && v <= max ? v : 0;
+  if (p.m) { const m = RG.sauberMonster(p.m); if (!m || !PB.tauschbar(m)) return null; o.m = m; }
+  if (p.taler) { if (!(o.taler = zahl(p.taler, 999999))) return null; }
+  for (const [q, z, L] of [[p.d, o.d, PB.DINGE], [p.b, o.b, PB.BAENDER]]) if (q) { if (typeof q !== 'object' || Object.keys(q).length > 60) return null; for (const k of Object.keys(q)) { if (!Object.hasOwn(L, k) || !(z[k] = zahl(q[k], 999))) return null; } }
+  return o;
+};
+/* Hat dieser Spielstand alles, was im Paket liegt? Getragene Halsbänder zählen nicht, das letzte Monster bleibt. */
+RG.paketDa = (s, p) => {
+  const A = [...s.team, ...s.lager]; if ((s.taler || 0) < p.taler) return false; for (const k in p.d) if ((s.beutel[k] || 0) < p.d[k]) return false;
+  for (const k in p.b) if ((s.baender[k] || 0) - A.filter(m => m.band === k && m.id !== p.m?.id).length < p.b[k]) return false;
+  return !p.m || A.length > 1 && A.some(m => m.id === p.m.id && PB.tauschbar(m));
+};
+/* Waren und Taler abziehen oder gutschreiben. Das Monster tauscht der Aufrufer selbst aus. */
+RG.paketWaren = (s, p, v) => { s.taler = Math.max(0, (s.taler || 0) + v * p.taler); for (const [q, z] of [[p.d, s.beutel], [p.b, s.baender]]) for (const k in q) z[k] = Math.max(0, (z[k] || 0) + v * q[k]); };
 RG.sauberMonster = m => {
   if (!m || !Object.hasOwn(ARTEN, m.art) || ARTEN[m.art].boss) return null; const A = ARTEN[m.art], o = { id: /^[a-z0-9]{1,12}$/.test(m.id) ? m.id : neueId(), art: m.art, name: text(m.name, 14) || A.n, lv: Math.round(zahl(m.lv, 1, 50, 1)), xp: 0, el: Object.hasOwn(PB.ELEMENTE, m.el) ? m.el : A.el, bonus: zahl(m.bonus, 0, .6, 0), plus: Math.round(zahl(m.plus, 0, 99, 0)) };
   o.faeh = (Array.isArray(m.faeh) ? m.faeh : []).filter(f => Object.hasOwn(FAEH, f) && !(FAEH[f].mp === 0)).slice(0, 6); o.gelernt = (Array.isArray(m.gelernt) ? m.gelernt : []).filter(f => Object.hasOwn(FAEH, f)).slice(0, 12); if (Object.hasOwn(BAENDER, m.band || '')) o.band = m.band; if (m.f1) o.f1 = farbe(m.f1, '#6fcf8a'); if (m.f2) o.f2 = farbe(m.f2, '#ffb24a'); if (Object.hasOwn(PB.ELEMENTE, m.aspekt || '')) o.aspekt = m.aspekt;
