@@ -4,12 +4,13 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 
 **Ton:** schwarzer, derber Humor, Tod und Blut. Blut lässt sich im Menü abschalten.
 
-- **Ein zusammenhängendes, schwebendes Land hinter Mauern und Grenztoren:** Aschenhafen, sieben Regionen, das Dorf Lindental, darunter die Totenstadt Unterlinden, draußen im Nebel Kielholm und unter dem Vulkan Schlackenheim**, sieben Wächter, drei Enden: Erlösen oder anketten, und am Schluss die Rechnung
+- **Ein zusammenhängendes, schwebendes Land hinter Mauern und Grenztoren:** Aschenhafen, sieben Regionen, das Dorf Lindental, darunter die Totenstadt Unterlinden, draußen im Nebel Kielholm und unter dem Vulkan Schlackenheim, sieben Wächter, drei Enden: Erlösen oder anketten, und am Schluss die Rechnung
 - **Rostmark:** eine Steampunk-Region aus Kesseln, Sargfließband und Räderturm. Der Generaldirektor hat das Sterben in Schichten eingeteilt.
 - **Letzte Glut:** eine Frostpunk-Region um den letzten großen Ofen. Suppe ist aus, Gräber sind auf Vorrat ausgehoben, und Mutter Winter deckt die Kinder zu.
 - **Überfälle:** 21 feindliche Menschen lauern auf den Wegen. Ihre Sichtfläche ist rot, wer sich anschleicht, überrumpelt sie, wer verliert, wird ausgeraubt
 - **Einführung** in zehn Schritten, überspringbar und im Menü unter „Anleitung“ nachlesbar
 - **Karte mit Zielen:** Regionskarte und Weltkarte, eigenes Ziel setzen, Wegweiser und Lichtsäule, Schnellreise
+- **Hügel, Kuppen und Ausgucke:** gewelltes Gelände in allen sieben Regionen. Auf den Kuppen stehen je zwei Ausgucke. Wer hinaufsteigt, sieht weit und findet danach die Truhen auf der Karte
 - **Bewegtes Licht:** Laterne am Gürtel, Fackeln, leuchtende Monster und Angriffe beleuchten Boden und Figuren, die darin Schatten werfen. Bei starkem Regen blitzt und donnert es
 - **Himmel und Oberflächen:** beleuchtete Wolkendecke, Bodennebel, der zur Sonne hin leuchtet, Polarlicht, behauene Felsen, Boden mit Relief; Schnee, Asche oder Moos liegt je nach Region auf allem
 - **Echte Spiegelungen** auf Wasser, Eis, Öl und in Pfützen, abgestuft oder abschaltbar unter „Einstellungen“
@@ -18,6 +19,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Unterlinden:** Kneipe, Amt für Abgänge, Würfeltisch, Briefe der Toten an ihre Familien und „Der Abstieg“: Kämpfe ohne Heilung, aufhören oder alles verlieren
 - **Kielholm:** eine Stadt aus gestrandeten Schiffen. Alle halbe Stunde geschieht ein neuer Mord: Tatort untersuchen, sieben Verdächtige befragen, richtig anklagen. Dazu Krabbenrennen, Strandgut und ein Leuchtfeuer, über das du entscheidest. Zu zweit führt ihr ein gemeinsames Notizbuch.
 - **Schlackenheim:** eine Bergbaustadt, die nie die Sonne gesehen hat. Unter Tage schürfst du nach Erz, während Grubengas und eine mürbe Decke warten. Die Schmiedin macht daraus elf Anhänger, das Lohnbüro zieht dir die Luft ab, und in Schacht 9 klopft es seit vierzig Jahren.
+- **Absicht und Deckung:** Jeder Gegner zeigt vor der Runde, was er vorhat und wen es trifft. Schwächen, Reaktionen und kritische Treffer schlagen seine Deckung weg. Ohne Deckung taumelt er, setzt aus und nimmt mehr Schaden. Wer sich schützt, lässt gezielte Angriffe abprallen
 - **Der Platz kämpft mit:** elf gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
 - **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) in allen Regionen, Totenmarken und dauerhafte Verträge beim Amt
 - **Beute und Inventar:** Waffe, Rüstung und Talisman für jedes Tier, fünf Seltenheiten, sechs Sets, 14 legendäre Einzelstücke. Vergleichen, anlegen, aufwerten, zerlegen, verkaufen, an der Werkbank herstellen. Dazu Elitemonster, Bündel am Wegrand und Pips Ware „Unterm Ladentisch“
@@ -64,6 +66,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/form.js`, `js/arten.js` | Figuren aus Rezepten (weiche Formen → Netz → Skelett) |
 | `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
 | `js/glanz.js` | bewegtes Licht mit Schatten, Nässe, Spiegelbild, Gewitter |
+| `js/gelaende.js`, `js/ausguck.js` | Hügel und Kuppen; Ausgucke mit Rundblick |
 | `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |
 | `js/netz.js` | Direktverbindung zweier Geräte (WebRTC) |

@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.5.0';
+PB.VERSION = '2.6.0';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
@@ -106,7 +106,7 @@ PB.ARTEN = {
   Glutpanzer: { n: 'Glutpanzer', el: 'Feuer', boss: 1, lv: 12, w: [840, 99, 46, 33, 14, 37], z: [0, 0, 0, 0, 0, 0], f: { 1: 'panzerstoss' }, plan: ['panzerstoss', '', 'magmaregen'], warn: 'beginnt zu glühen', info: 'Wollte den verschütteten Bergleuten den Weg freigraben. Hat nie aufgehört.', rate: 0 },
   Korallkrake: { n: 'Korallkrake', el: 'Wasser', boss: 1, lv: 17, w: [1240, 99, 65, 41, 28, 55], z: [0, 0, 0, 0, 0, 0], f: { 1: 'tentakel' }, plan: ['tentakel', '', 'strudel'], warn: 'zieht das Wasser zusammen', info: 'Acht Arme, elf Matrosen. Er hat nachgezählt. Er lässt niemanden mehr los.', rate: 0 },
   Frostmaehne: { n: 'Frostmähne', el: 'Eis', boss: 1, lv: 22, w: [1650, 99, 81, 51, 45, 67], z: [0, 0, 0, 0, 0, 0], f: { 1: 'eisgebruell' }, plan: ['eisgebruell', '', 'lawine'], warn: 'holt tief Luft', info: 'Ihre Reiterin sagte: Warte hier. Also wartet sie hier.', rate: 0 },
-  Umbraxis: { n: 'Umbraxis', el: 'Schatten', boss: 1, lv: 28, w: [2000, 99, 86, 57, 52, 69], z: [0, 0, 0, 0, 0, 0], f: { 1: 'vergessen' }, plan: ['vergessen', 'geweihsturm', 'weltennacht'], warn: 'löscht die Sterne aus', info: 'Frisst Erinnerungen, damit niemand trauern muss. Er hieß einmal Krümel.', rate: 0 }
+  Umbraxis: { n: 'Umbraxis', el: 'Schatten', boss: 1, deck: 5, lv: 28, w: [2150, 99, 90, 57, 52, 69], z: [0, 0, 0, 0, 0, 0], f: { 1: 'vergessen' }, plan: ['vergessen', 'geweihsturm', 'weltennacht'], warn: 'löscht die Sterne aus', info: 'Frisst Erinnerungen, damit niemand trauern muss. Er hieß einmal Krümel.', rate: 0 }
 };
 for (const k in PB.ARTEN) PB.ARTEN[k].id = k;
 PB.artName = a => PB.ARTEN[a]?.n || a;

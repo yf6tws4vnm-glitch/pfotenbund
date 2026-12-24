@@ -244,3 +244,15 @@ input,select{background:#120e10;color:var(--tinte)}#mini{border-color:#3a302c;bo
 .einmalig { color: #f0c860; font-weight: 800; }
 /* Meldungen rutschen nach oben, solange ein Fenster offen ist */
 #fenster[style*="flex"] ~ #meldungen { top: calc(8px + env(safe-area-inset-top)); }
+
+/* Kampf: Deckung und geplanter Zug der Gegner */
+#gegner .g b small s{text-decoration:none}
+#gegner .g .vorhat{display:flex;width:max-content;max-width:190px;margin:4px 0 0;align-items:center;gap:7px;padding:2px 9px 2px 8px;background:rgba(18,13,14,.86);border:1.5px solid #5a4a40;border-radius:11px;text-shadow:none;position:relative;left:50%;transform:translateX(-50%)}
+#gegner .g .deck{display:flex;gap:4px;align-items:center;min-height:17px}.deck i{width:9px;height:9px;background:#f0c44e;border:1.5px solid #6b4a12;transform:rotate(45deg)}.deck i.weg{background:none;border-color:#6a5c54}
+#gegner .g .deck.bruch{color:#ffe08a;font-weight:900;font-size:13px;animation:taumel .5s infinite alternate ease-in-out}@keyframes taumel{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.absicht{display:flex;align-items:center;gap:5px;font-style:normal;font-weight:800;font-size:13px;line-height:17px;color:#f0e6d6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.absicht svg{width:15px;height:15px;fill:#e6dcc8;flex:none}.absicht.zauber svg{fill:#a9b8ff}.absicht.heil svg{fill:#8fe08a}.absicht.zustand svg{fill:#c59be8}.absicht.staerkung svg{fill:#ffcb6a}.absicht.aus{color:#ffe08a}.absicht.aus svg{fill:#ffe08a}
+.absicht.stark{color:#ff9a8a}.absicht.stark svg{fill:#ff5a4a;animation:droht .7s infinite alternate}@keyframes droht{from{transform:scale(1)}to{transform:scale(1.25)}}
+#team .karte{position:relative}.droht{position:absolute;left:-7px;top:-9px;min-width:22px;height:22px;border-radius:50%;background:#8a6a2a;color:#fff;border:2px solid var(--rand);font-style:normal;font-size:12px;font-weight:900;line-height:18px;text-align:center;z-index:2}.droht.stark{background:#b3202c;animation:droht .7s infinite alternate}
+.zahl.bruch{color:#ffe08a;font-size:28px}
+@media (prefers-reduced-motion:reduce){#gegner .g .deck.bruch,.absicht svg,.droht{animation:none!important}}
+@media(max-width:620px),(max-height:480px){#gegner .g{width:122px}#gegner .g b{margin:0;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}#gegner .g b small s{display:none}#gegner .g b i{width:16px;height:16px;line-height:12px;font-size:9px;margin-right:3px}#gegner .g .bal{margin:2px 9px}#gegner .g .vorhat{margin-top:3px;gap:5px;padding:1px 7px;max-width:120px}#gegner .g .deck{gap:3px;min-height:15px;flex:none}.deck i{width:7px;height:7px}.absicht{font-size:12px;line-height:15px;gap:4px;min-width:0}.absicht svg{width:13px;height:13px}}

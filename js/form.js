@@ -35,7 +35,7 @@ const DURCH = `if(uDurch>.01){ vec3 ax=uLampe.xyz-cameraPosition; float al=lengt
 PB.DURCH = DURCH;
 /* Nasser Boden: alles dunkelt nach und glänzt, in Mulden stehen Pfützen mit Spiegelbild. Öl schillert, Eis bleibt hell und matt */
 const NASS = `
-      if(uNass>.01){ vec3 bl=normalize(cameraPosition-vPW); float fr=pow(1.-max(bl.y,0.),2.2),pf=pfuetze(vPW.xz)*smoothstep(.955,.985,nW.y),eis=step(1.5,uSpY.w),oel=step(.5,uSpY.w)*(1.-eis);
+      if(uNass>.01){ vec3 bl=normalize(cameraPosition-vPW); float fr=pow(1.-max(bl.y,0.),2.2),pf=pfuetze(vPW.xz)*smoothstep(.965,.99,nW.y)*smoothstep(2.6,1.7,vPW.y),eis=step(1.5,uSpY.w),oel=step(.5,uSpY.w)*(1.-eis);
         vec2 kr=vec2(texture2D(uRausch,vPW.xz*.19+uZeit*.004).r,texture2D(uRausch,vPW.zx*.17-uZeit*.003).r)-.5,wo=kr*.05*(1.-pf)+kr.yx*(.012+eis*.03)*pf; if(uSpY.z>.02) wo+=ringe(vPW.xz)*.013*uSpY.z*pf;
         vec3 sp=mix(uHim*.85,spB(vPW,wo),uSpY.y)*mix(1.,.86,oel); sp=mix(vec3(dot(sp,vec3(.33)))*vec3(1.06,1.,.9),sp,mix(1.,.62,oel)); vec3 na=normalize(vec3(kr.x*.5*(1.-pf)+wo.x*4.,1.,kr.y*.5*(1.-pf)+wo.y*4.)),un=outgoingLight*mix(1.,.8,uNass*(1.-eis));
         un+=(sp*.1*fr+dGl(vPW,bl,na,16.)*.3)*uNass; vec3 gr=mix(un*mix(.42,.2,oel),mix(un,vec3(dot(un,vec3(.33)))*vec3(.86,1.04,1.24),.75),eis);
