@@ -50,7 +50,7 @@ function mensch(name, x, z) { const f = PB.mensch(PB.LEUTE[name]); f.g.position.
 /* ---------- Reisen ---------- */
 function raeume() { if (W?.innen) wechsle(); [...folge, ...wild.map(w => w.f), ...leute.map(l => l.f), waechter, ...schau].forEach(f => f?.weg()); folge = []; wild = []; leute = []; schau = []; waechter = null; folgeKey = ''; AB.raeume(); KO.raeume(); W?.leben?.weg(); PB.fx.L.forEach(q => q.m.removeFromParent()); PB.fx.L = []; held?.g.removeFromParent(); if (W) PB.entsorge(W.s); W = null; }
 /* Häuser von innen: Die Welt draußen wartet, bis man wieder vor der Tür steht */
-let draussen = null;
+let draussen = null, schonDa = .7; /* beim ersten Start hat start.js den Balken schon so weit gefüllt */
 function wechsle(R) {
   PB.fx.L.forEach(q => q.m.removeFromParent()); PB.fx.L = []; blasen.forEach(b => b.e.remove()); blasen = []; KO.raeume(); PB.schleichen.fest = false; const alt = W; if (R) { draussen = { W, wild, leute, waechter, yaw, pitch, p: held.g.position.clone(), r: held.g.rotation.y }; W = R; wild = []; leute = []; waechter = null; } else { ({ W, wild, leute, waechter, yaw, pitch } = draussen); held.g.position.copy(draussen.p); held.g.rotation.y = draussen.r; draussen = null; }
   W.s.add(held.g); for (const f of folge) { W.s.add(f.g); f.g.visible = true; } if (alt.innen) alt.ab(); PB.gang.welt = W.s; spur = []; nahe = null; held.tempo = 0; document.body.classList.toggle('innen', !!W.innen);
@@ -236,7 +236,7 @@ let raumWunsch = N.sauberCode((location.hash.match(/raum=([a-z0-9]+)/i) || [])[1
 /* Titel = Charakterhalle: Kapelle, gewählter Charakter mit Tieren, daneben die Liste */
 let titelZ = 1.2, titelDreh = 0, zieh = null; cv.addEventListener('pointerdown', e => { if (modus === 'titel') zieh = e.clientX; }); cv.addEventListener('pointermove', e => { if (modus === 'titel' && zieh !== null) { titelDreh += (e.clientX - zieh) * .011; zieh = e.clientX; } }); addEventListener('pointerup', () => zieh = null);
 async function titel() {
-  modus = 'laden'; document.body.classList.remove('welt'); $('#titel').style.display = 'none'; UI.laden(0, 'Pawbound'); await warte(30); try { FA.umzug(); } catch {} st = PB.stand = null; held?.weg(); held = null; raeume(); W = await PB.baueInsel('halle', guete(), p => UI.laden(p));
+  modus = 'laden'; document.body.classList.remove('welt'); $('#titel').style.display = 'none'; const ab = schonDa; schonDa = 0; UI.laden(ab, 'Pawbound'); await warte(30); try { FA.umzug(); } catch {} st = PB.stand = null; held?.weg(); held = null; raeume(); W = await PB.baueInsel('halle', guete(), p => UI.laden(ab + (1 - ab) * p));
   const L = faecher(); PB.halle.wahl = L.some(q => q.s.id === PB.halle.wahl) ? PB.halle.wahl : L[0]?.s.id || null; schau = []; stelleAuf(L.find(q => q.s.id === PB.halle.wahl)?.s); modus = 'titel'; $('#titel').style.display = 'flex'; knoepfe(); PB.ton.musik('halle'); UI.laden(false); UI.blende(false);
 }
 function stelleAuf(s) {

@@ -74,6 +74,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
 | `js/glanz.js` | bewegtes Licht mit Schatten, Nässe, Spiegelbild, Gewitter |
 | `js/gelaende.js`, `js/ausguck.js` | Hügel und Kuppen; Ausgucke mit Rundblick |
+| `js/start.js` | Läuft als Erstes: Ladebalken, Neuversuch bei fehlender Datei |
 | `js/zimmer.js` | Häuser von innen: Räume, Möbel, Schlafende, Lärm, Loszettel |
 | `js/kleidung.js`, `js/schrank.js` | Kleidungsstücke und Garnituren; Kleiderschrank, Wirkung, Schneidereien |
 | `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
