@@ -16,7 +16,7 @@ const kam = z => camZ = z || total();
 const karten = dran => UI.team(E.links.map(u => ({ ...u.m, kp: u.kp, mp: u.mp, st: u.st, fremd: E.koop && !u.mein ? E.partner : null })), E.links.indexOf(dran), true);
 
 function sicht(e, links, i, n) {
-  const A = ARTEN[e.m.art], g = !!A.boss, f = PB.figurVon(e.m), s = links ? 1 : -1, z = n === 1 ? 0 : (i - (n - 1) / 2) * (n > 3 ? 1.42 : 1.75), u = { id: e.u, m: { ...e.m, foto: E.fotos[e.m.id] }, kp: e.kp, mp: e.mp, st: { ...e.st }, f, s, mein: e.bes === E.ich, hoch: g ? 1.45 * f.R.gr : 1.25, gross: g, basis: V(-s * (g ? 3.1 : 2.4 + (i % 2) * (n > 3 ? 1.15 : .75)), 0, z) };
+  const A = ARTEN[e.m.art], g = !!A.boss || !!A.legende && !links, f = PB.figurVon(e.m), geo = f.innen.children[1].geometry, oben = (geo.boundingBox || (geo.computeBoundingBox(), geo.boundingBox)).max.y * f.R.gr, s = links ? 1 : -1, z = n === 1 ? 0 : (i - (n - 1) / 2) * (n > 3 ? 1.42 : 1.75), u = { id: e.u, m: { ...e.m, foto: E.fotos[e.m.id] }, kp: e.kp, mp: e.mp, st: { ...e.st }, f, s, mein: e.bes === E.ich, hoch: A.boss ? 1.45 * f.R.gr : g ? oben * .86 : Math.min(2.2, Math.max(1.2, oben * .86)), gross: g, basis: V(-s * (g ? 3.1 : 2.4 + (i % 2) * (n > 3 ? 1.15 : .75)), 0, z) };
   f.g.position.copy(u.basis); f.g.rotation.y = s * (Math.PI / 2) - s * (links ? .5 : g ? .6 : .85); if (u.kp <= 0) f.setze('ko'); E.s.add(f.g);
   if (E.koop && links) { const r = new T.Mesh(new T.RingGeometry(.62, .74, 40), new T.MeshBasicMaterial({ color: u.mein ? '#ffcb45' : '#5fe08a', transparent: true, opacity: .85, depthWrite: false })); r.rotation.x = -Math.PI / 2; r.position.y = .03; f.g.add(r); } return u;
 }
@@ -77,6 +77,7 @@ function heilt(e) { const q = stand(e); if (!q) return; if (e.auf) steht(q); zah
 const SPIEL = {
   async sag(e) { sag(e.text); await warte(800); }, async flucht() { sag('Ihr lauft davon!'); PB.ton.fx('zu'); E.links.forEach(u => { u.f.g.rotation.y = -Math.PI / 2; u.f.tempo = 6; }); await tween(700, k => E.links.forEach(u => u.f.g.position.x = u.basis.x - k * 5)); },
   async item(e) { const D = DINGE[e.was]; if (!D) return; if (e.b === E.ich) { const b = PB.stand.beutel; b[e.was] = Math.max(0, (b[e.was] || 0) - 1); } sag(`${e.b === E.ich ? 'Du benutzt' : E.partner + ' benutzt'} ${D.n}.`); kam(); PB.ton.fx('heil'); e.L.forEach(heilt); karten(); await warte(950); },
+  async eigen(e) { const u = U(e.u), g = PB.EIGEN[e.e]; if (!u || !g) return; if (!e.L.length) { sag(`${u.m.name} · ${g.n}: ${g.info}`); kam(nah(u, 5)); fx.welle(E.s, u.f.g.position, ELEMENTE[u.m.el].f, 4.5); fx.stoss(E.s, mitte(u), ELEMENTE[u.m.el].f, fx.element(u.m.el), 16, { kraft: 2, hoch: 1.6, schwer: -.6, dauer: 1.1, gr: .4 }); PB.ton.fx('zauber'); await warte(1500); kam(); return; } sag(`${g.n} von ${u.m.name}`); fx.stoss(E.s, mitte(u), ELEMENTE[u.m.el].f, fx.element(u.m.el), 10, { kraft: 1.4, hoch: 1.4, schwer: -.5, dauer: .9 }); PB.ton.fx('heil'); e.L.forEach(heilt); karten(); await warte(560); },
   async schutz(e) { const u = U(e.u); if (!u) return; sag(`${u.m.name} geht in Deckung.`); fx.welle(E.s, u.f.g.position, '#8fd0ff', 1.8); await warte(330); },
   async schlaf(e) { const u = stand(e); if (!u) return; sag(e.wach ? `${u.m.name} wacht auf!` : `${u.m.name} schläft tief und fest.`); await warte(650); },
   async gift(e) { const u = stand(e); if (!u) return; sag(`${u.m.name} leidet unter dem Gift.`); fx.stoss(E.s, mitte(u), '#b06ad8', 'tropfen', 10, { kraft: 1.4, hoch: 1 }); zahl(u, e.d); u.f.setze('treffer'); karten(); await warte(420); if (e.ko) await faellt(u); },
@@ -94,7 +95,7 @@ const SPIEL = {
       else { e.L.length > 1 ? kam() : kam(nah(z, 4.4)); const f = { schlaf: ['#b9a4ff', 'ring'], gift: ['#b06ad8', 'tropfen'], mut: ['#ffb84a', 'flamme'], panzer: ['#8fd0ff', 'ring'], schwach: ['#8a7ab0', 'bogen'] }[F.st]; e.L.forEach(l => { const q = stand(l); if (!q) return; fx.stoss(E.s, mitte(q), f[0], f[1], 9, { kraft: 1, hoch: 1.3, schwer: -.2, dauer: .9 }); zahl(q, l.ok ? PB.STATUS[F.st] : 'Widersteht', 'wort'); }); }
       karten(); await warte(430);
     }
-    await warte(120); kam(); karten();
+    if (e.nach) { const q = stand(e.nach); if (q) { zahl(q, 'Geschwächt', 'wort'); fx.stoss(E.s, mitte(q), '#9fe4ff', 'kristall', 8, { kraft: 1.4, hoch: 1, dauer: .8 }); } await warte(260); } await warte(120); kam(); karten();
   },
   async stand(e) { const u = stand(e); if (u && u.kp > 0 && u.f.zust === 'ko') steht(u); }, async ende() {}
 };

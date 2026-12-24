@@ -17,6 +17,15 @@ UI.portraet = m => {
   }
   return bilder.get(k);
 };
+/* Drehbare Figur für das Pfotenbuch: zeichnet mit demselben kleinen Renderer auf eine eigene Fläche */
+UI.buehne = (c, m, d, farbig = true) => {
+  atelier(); const f = PB.figurVon(m), x = c.getContext('2d'), n = c.width; f.g.rotation.y = .42; const g = f.innen.children[1].geometry; if (!g.boundingBox) g.computeBoundingBox(); const q = f.R.gr, b = g.boundingBox.clone(), h = (b.max.y - b.min.y) * q, r = Math.max(Math.abs(b.min.x), b.max.x, Math.abs(b.min.z), b.max.z) * q, y = b.min.y * q + h / 2, w = Math.max(h * .56, r * 1.02) / Math.tan(13 * Math.PI / 180) * 1.05 + r * .7; let F_ = f, zieh = null, dreh = .5, an = true, t0 = performance.now(), pose = 0;
+  const bild = t => { if (!an) return; requestAnimationFrame(bild); if (!c.isConnected) return aus(); const dt = Math.min(.05, (t - t0) / 1e3); t0 = t; if (pose > 0 && (pose -= dt) <= 0) F_.setze('ruhe'); if (!zieh) { F_.g.rotation.y += dreh * dt; dreh += (.5 - dreh) * dt; } F_.tick(dt); S.add(F_.g); R.setPixelRatio(1); R.setSize(n, n, false); C.position.set(0, y + h * .1, w); C.lookAt(0, y, 0); const wo = PB.U.uWolk.value; PB.U.uWolk.value = 0; R.render(S, C); PB.U.uWolk.value = wo; F_.g.removeFromParent(); x.clearRect(0, 0, n, n); x.drawImage(R.domElement, 0, 0); if (!farbig) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#3a2f4a'; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'source-over'; } };
+  const aus = () => { if (!an) return; an = false; F_.weg(); }; requestAnimationFrame(bild);
+  c.onpointerdown = e => { zieh = e.clientX; dreh = 0; c.setPointerCapture?.(e.pointerId); }; c.onpointermove = e => { if (zieh === null) return; const v = e.clientX - zieh; zieh = e.clientX; F_.g.rotation.y += v * .012; dreh = Math.max(-6, Math.min(6, v * .6)); }; c.onpointerup = c.onpointercancel = () => zieh = null;
+  d.querySelectorAll('[data-pose]').forEach(b => b.onclick = () => { F_.setze('ruhe'); F_.setze(b.dataset.pose); pose = b.dataset.pose === 'schlaf' ? 4 : 1.6; PB.ton.fx(b.dataset.pose === 'angriff' ? 'hieb' : b.dataset.pose === 'sieg' ? 'wahl' : 'schlaf'); }); const gl = d.querySelector('[data-glanz]'); let schein = false; if (gl) gl.onclick = () => { schein = !schein; const a = F_.g.rotation.y; F_.weg(); F_ = PB.figurVon({ ...m, glanz: schein ? 1 : 0 }); F_.g.rotation.y = a; F_.blitz = 1; gl.classList.toggle('rot', schein); PB.ton.fx('splitter'); };
+  return aus;
+};
 UI.elem = e => PB.ELEMENTE[e] ? `<span class="elem" style="background:${PB.ELEMENTE[e].f}">${PB.ELEMENTE[e].i} ${e}</span>` : '';
 UI.bal = (a, b, k = '') => { const q = Math.max(0, Math.min(1, a / b)) || 0; return `<div class="bal ${k}"><i class="${k ? '' : q < .25 ? 'knapp' : q < .5 ? 'halb' : ''}" style="width:${q * 100}%"></i></div>`; };
 /* Teamkarten; im Kampf mit Statusanzeige und Name des Mitspielers */
