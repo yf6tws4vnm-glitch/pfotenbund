@@ -79,13 +79,16 @@ GE.nachWaechter = async a => {
     if (i === 2) { await UI.hinweis('Niemand', '<p>Du drehst dich um. Da ist niemand. Genau dafür haben sie dich geholt.</p>'); continue; } if (i < 0) continue;
     s.wahl[a] = i ? 'b' : 'e'; SP().sichere(); PB.ton.fx(i ? 'amboss' : 'fern'); await UI.hinweis(i ? 'Angekettet' : 'Erlöst', `<p>${F[i ? 2 : 1]}</p>`); return; }
 };
+/* Wächter, die vor Version 1.1 oder ohne Entscheidung besiegt wurden: Nana fragt nach */
+const ungefragt = () => REIHE.map(i => INSELN[i].bossArt).filter(a => FRAGE[a] && st().besiegt[a] && !st().wahl[a]);
+GE.nachholen = async () => { const L = ungefragt(); if (!L.length) return; await UI.rede('Nana Wolke', [L.length > 1 ? `${L.map(a => ARTEN[a].n).join(', ')}. Alle besiegt, und dann bist du einfach gegangen.` : `${ARTEN[L[0]].n}. Besiegt, und dann bist du einfach gegangen.`, 'Die liegen da immer noch. Irgendjemand muss sagen, was aus ihnen wird. Rate mal, wer.']); for (const a of L) await GE.nachWaechter(a); };
 const ENDE = {
   vertrag: ['Der Vertrag hält', 'Nana hat längst jemanden ausgesucht. Den Namen sagt sie dir nicht. Du fragst auch nicht. In der Nacht läutet in Lindental einmal die Glocke, und am Morgen liegen die Inseln eine Handbreit höher. Auf deinem Bett liegt ein Beutel Taler. Er ist schwerer, als er sein dürfte.', { taler: 3000 }],
   bruch: ['Der Vertrag ist gebrochen', 'Kasimir reißt die letzte Seite aus dem Buch und isst sie auf. „Trocken“, sagt er. Dann lacht er, zum ersten Mal seit hundertvierzig Jahren, und ist weg. Die Inseln sinken. Langsam. Einen Fingerbreit im Monat. Es ist genug Zeit, um Schiffe zu bauen. Oder um sich zu betrinken. Die meisten machen beides.', { sternenherz: 1 }],
   nana: ['Nana geht', '„Hundertvierzig Jahre“, sagt sie. „Ich hätte wenigstens einmal fragen können.“ Sie stellt den Herd aus und bindet sich die Schürze ab. Kasimir hält das Seil. Diesmal lässt keiner von beiden los. Als die Sonne aufgeht, liegen die Inseln ruhig. Der Eintopf ist noch warm. Niemand isst ihn.', { sternenherz: 1, gelee: 1 }]
 };
 GE.finale = async () => {
-  const s = st(); if (s.ende) return; const n = s.name, e = zahl('e'), tier = s.team.find(m => ARTEN[m.art].tier) || s.team[0];
+  const s = st(); if (s.ende) return; await GE.nachholen(); const n = s.name, e = zahl('e'), tier = s.team.find(m => ARTEN[m.art].tier) || s.team[0];
   await UI.rede('Kasimir', ['Vierhundertdreizehn.', 'So heißt du in meinem Buch. Nimm es nicht persönlich.', 'Er war mein Hund, weißt du. Bevor er ein Drache war. Er hieß Krümel und hatte Angst vor Gänsen.', 'Er hat sie alle vergessen lassen, damit es nicht so wehtut. Jetzt erinnern sie sich wieder. Hör mal hin. Das da unten sind sie.']);
   await UI.rede('Nana Wolke', ['Kasimir. Du siehst schrecklich aus.']); await UI.rede('Kasimir', ['Ich bin seit hundertvierzig Jahren tot, Nana. Was ist deine Ausrede?']);
   await UI.rede('Nana Wolke', [`Einer muss hinunter, ${n}. Sonst fallen fünf Inseln und alle, die darauf wohnen.`, 'Vierhundert für Zehntausende. Ich habe gerechnet. Ich rechne jede Nacht. Es geht immer auf, und ich schlafe trotzdem nicht.']);
@@ -97,7 +100,7 @@ GE.finale = async () => {
 GE.amHafen = () => st().ende === 'nana' ? 'Kasimir' : 'Nana Wolke';
 GE.hafenRede = async name => {
   const s = st(); if (name === 'Kasimir') return UI.rede('Kasimir', [['Ich koche jetzt. Schmecke ja nichts, also keine Beschwerden, bitte.'], ['Krümel war heute Nacht hier. Hat mir einen Stock gebracht. War ein Mast.'], ['Ich habe aufgehört zu zählen. Ich weiß gar nicht, wohin mit den Händen.'], ['Sie fehlt mir. Erzähl das niemandem. Wem auch.']][Math.random() * 4 | 0]);
-  if (SP().sterne() >= 5 && !s.ende) return GE.finale(); if (s.ende === 'vertrag') return UI.rede(name, ['Die Inseln stehen so fest wie nie. Man gewöhnt sich daran.', 'Nach den ersten fünfzig schläft man wieder durch. Eintopf?']); if (s.ende === 'bruch') return UI.rede(name, ['Ein Fingerbreit im Monat. So schnell sinken wir jetzt. Ich habe nachgemessen.', 'Weißt du, was das Schlimmste ist? Die Leute sind glücklicher. Undankbares Pack.']);
+  if (SP().sterne() >= 5 && !s.ende) return GE.finale(); await GE.nachholen(); if (s.ende === 'vertrag') return UI.rede(name, ['Die Inseln stehen so fest wie nie. Man gewöhnt sich daran.', 'Nach den ersten fünfzig schläft man wieder durch. Eintopf?']); if (s.ende === 'bruch') return UI.rede(name, ['Ein Fingerbreit im Monat. So schnell sinken wir jetzt. Ich habe nachgemessen.', 'Weißt du, was das Schlimmste ist? Die Leute sind glücklicher. Undankbares Pack.']);
   const z = [...TEXTE.hafen[SP().sterne()]], e = zahl('e'); if (e && SP().sterne() < 5) z.unshift(e > 1 ? `Du hast ${['', '', 'zwei', 'drei', 'vier'][e]} von ihnen sterben lassen. Ich sage ja nichts. Ich sage nur: Der Boden war mal höher.` : 'Du hast ihn sterben lassen. Hm. Das macht man nicht, wenn man auf seinem Rücken wohnt.'); return UI.rede(name, z);
 };
 GE.nach = q => q.nach[GE.erloest(SP().W.c.bossArt) ? 'e' : 'b'];

@@ -138,7 +138,7 @@ async function nach(e, o) {
 async function danach(e, o) {
   if (e.erg === 'niederlage' && o.typ !== 'cup') { const [x, z] = W.c.schrein; held.g.position.set(x + 5.4, 0, z + 2.5); W.schieb(held.g.position); spur = []; UI.meld('Am Schrein seid ihr wieder zu Kräften gekommen.'); } if (o.typ === 'duell') UI.meld(e.gew ? `Gewonnen! Duellsiege: ${st.duelle}` : 'Verloren. Revanche?');
   for (const m of e.neu || []) await UI.vorstellung(m, `${m.name} ist jetzt dein Freund!`, `<p class="mitte">${UI.elem(m.el)} ${st.team.includes(m) ? 'Kämpft ab sofort im Team.' : 'Wartet im Lager.'}<br>${esc(ARTEN[m.art].info)}</p>`);
-  if (e.erst) { PB.ton.fx('stern'); const a = W.c.bossArt, n = REIHE[W.c.nr]; await UI.hinweis(a === 'Umbraxis' ? 'Der letzte Stern' : `Stern ${sterne()} von 5`, `<p class="mitte sterne">${'★'.repeat(sterne())}<span>${'★'.repeat(5 - sterne())}</span></p><p>${esc(TEXTE.sieg[a])}</p>${n ? `<p>Das Tor hinter dem Wächter führt weiter: <b>${INSELN[n].n}</b>.</p>` : ''}`); await PB.geschichte.nachWaechter(a); ziel(); }
+  if (e.erst) { PB.ton.fx('stern'); const a = W.c.bossArt, n = REIHE[W.c.nr]; await UI.hinweis(a === 'Umbraxis' ? 'Der letzte Stern' : `Stern ${sterne()} von 5`, `<p class="mitte sterne">${'★'.repeat(sterne())}<span>${'★'.repeat(5 - sterne())}</span></p><p>${esc(TEXTE.sieg[a])}</p>${n ? `<p>Das Tor hinter dem Wächter führt weiter: <b>${INSELN[n].n}</b>.</p>` : ''}`); await PB.geschichte.nachWaechter(a); ziel(); } else if (e.gew && o.boss) await PB.geschichte.nachWaechter(W.c.bossArt);
   if (o.typ !== 'duell' && o.typ !== 'cup') await AB.nachKampf();
 }
 
