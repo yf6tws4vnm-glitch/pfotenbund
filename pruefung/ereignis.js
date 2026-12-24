@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/ereignis.js – Weltereignisse: Plan, Uhr, gleicher Ablauf auf zwei Geräten, Zählung, Spielstand
-globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'lagen', 'schrecken', 'neuland']) load('js/' + f + '.js');
+globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'taktik', 'lagen', 'schrecken', 'neuland']) load('js/' + f + '.js');
 let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } }, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* Nur der Regelteil der Datei: Alles danach zeichnet */
 const teil = (d, a, b) => { const q = readFile(d), i = a ? q.indexOf(a) : 0, j = q.indexOf(b, i); if (i < 0 || j < 0) throw Error('Stelle fehlt in ' + d); return q.slice(i, j); };

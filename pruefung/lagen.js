@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/lagen.js – Kampflagen (Hinterhalt, Rudel, Hilferuf, Grabräuber, Fluch) und Wächter in Not
-globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'reaktion', 'regeln', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'attacken', 'beute', 'schurken']) load('js/' + f + '.js');
+globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'reaktion', 'regeln', 'taktik', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'attacken', 'beute', 'schurken']) load('js/' + f + '.js');
 let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } }, RG = PB.regeln, A = PB.ARTEN;
 const wir = (lv, k = 3) => ['Glutfuchs', 'Moosling', 'Brummsel'].slice(0, k).map(a => PB.neu(a, lv)), feind = (lv, k, art = 'Pilzwicht') => Array.from({ length: k }, () => PB.neu(art, lv));
 const neu = (lage, k = 1, lv = 10, elv = lv) => { const G = feind(elv, k); G.lage = lage; return RG.neuerKampf({ typ: 'wild', gruppen: [wir(lv), []], gegner: G }); };

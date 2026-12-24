@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/wohnung.js – Eigene Wohnung: Katalog, Stellregeln, Werte, Spielstand
-globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'moebel']) load('js/' + f + '.js');
+globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'taktik', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'moebel']) load('js/' + f + '.js');
 const WO = PB.wohnung, M = WO.MOEBEL; let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } };
 for (const [id, q] of Object.entries(M)) { ok(q.n && q.info && WO.GRUPPEN[q.gr] && ['boden', 'flach', 'klein', 'wand'].includes(q.art), 'Eintrag ' + id); ok(q.w > 0 && q.t > 0 && q.w <= 2.6 && q.t <= 2.6, 'Maß ' + id); ok(q.gr === 'trophae' ? q.p === 0 && q.wie && typeof q.da === 'function' : id === 'strohsack' || q.p > 0, 'Preis ' + id); if (q.art === 'klein') ok(q.w <= .4 && q.t <= .4, 'klein ' + id); ok(!q.el || PB.ELEMENTE?.[q.el] || ['Feuer', 'Wasser', 'Natur'].includes(q.el), 'Element ' + id); }
 ok(new Set(Object.values(M).map(q => q.n)).size === Object.keys(M).length, 'Namen doppelt'); for (const g in WO.GRUPPEN) ok(Object.values(M).some(q => q.gr === g), 'Gruppe leer ' + g);

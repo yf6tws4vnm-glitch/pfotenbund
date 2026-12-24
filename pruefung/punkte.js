@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/punkte.js – Punkte verteilen, Grenzen, Kampfwirkung, und ob die Kämpfe im Gleichgewicht bleiben
-var window = globalThis; load('js/daten.js'); load('js/sammlung.js'); load('js/legenden.js'); load('js/reaktion.js'); load('js/regeln.js'); load('js/lagen.js'); load('js/schrecken.js'); load('js/neuland.js'); load('js/kleintiere.js'); load('js/attacken.js'); load('js/beute.js'); load('js/punkte.js');
+var window = globalThis; load('js/daten.js'); load('js/sammlung.js'); load('js/legenden.js'); load('js/reaktion.js'); load('js/regeln.js'); load('js/taktik.js'); load('js/lagen.js'); load('js/schrecken.js'); load('js/neuland.js'); load('js/kleintiere.js'); load('js/attacken.js'); load('js/beute.js'); load('js/punkte.js');
 const PU = PB.punkte, RG = PB.regeln; let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } }, W = m => [m.max.kp, m.max.mp, m.ang, m.abw, m.tem, m.wei], ART = Object.keys(PB.ARTEN).filter(k => !PB.ARTEN[k].boss);
 for (const [lv, w, s] of [[1, 0, 0], [4, 0, 0], [5, 1, 1], [9, 5, 1], [10, 6, 2], [50, 46, 10]]) { const q = PU.frei(PB.neu(ART[0], lv)); ok(q.w === w && q.s === s, `Stufe ${lv}: ${q.w}/${q.s}`); }
 /* Jeder Punkt wirkt bei jeder Art sofort sichtbar, und Zurücknehmen stellt alles genau wieder her */

@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/kleidung.js – Kleidung: Listen vollständig, alles erreichbar, Spielstand sauber, Rabatt ohne Gewinn beim Wiederverkauf
-globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'attacken', 'beute']) load('js/' + f + '.js');
+globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'taktik', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'attacken', 'beute']) load('js/' + f + '.js');
 let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } }, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* Attrappen für alles, was zeichnet: Hier zählen nur Daten und Regeln */
 const stumm = () => new Proxy(function () {}, { get: (_, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? function* () {} : stumm(), apply: () => stumm(), construct: () => stumm() });

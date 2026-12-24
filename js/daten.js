@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.19.0';
-PB.NEU = 'Fell aus echten Haaren, feiner Regen mit Aufschlägen und wuchtigere Angriffe: Katzen steigen auf die Hinterbeine, Getroffene prallen zurück.';
+PB.VERSION = '2.20.0';
+PB.NEU = 'Kämpfe mit mehr Taktik: Siegel auf großen Angriffen brechen, Bundkraft mit drei Wirkungen, Schützen sammelt Kraft. Zu zweit seht ihr, was der andere vorhat.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

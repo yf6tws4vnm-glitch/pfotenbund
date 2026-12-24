@@ -442,3 +442,11 @@ body.kampf:not(.fenster) #meldungen{top:calc(var(--o) + 56px)}@media(min-width:6
 @media(orientation:portrait) and (max-width:600px){body.kampf #lehrkarte{top:auto;bottom:calc(var(--u0) + 4px);left:var(--l0);right:var(--r0);width:auto;z-index:42}}
 .liste .hk b{max-width:100%;font-size:clamp(11.5px,min(1.55vw,15px),15px)}@media(max-width:700px){.liste .hk b{font-size:12.5px}}
 body:has(.ortsname) .blase{opacity:0}
+/* Siegel, Pläne des Mitspielers und Hinweise an den Attacken */
+#gegner .g .siegel,#gegner .g .mitziel{display:flex;gap:4px;align-items:center;justify-content:center;flex:0 0 auto}#gegner .g .siegel{flex-basis:100%}.siegel i,.mitziel i{display:grid;place-items:center;width:18px;height:18px;border-radius:4px;background:color-mix(in srgb,var(--e) 26%,#140e10);border:1.5px solid var(--e);color:var(--e);transform:rotate(0)}.siegel i svg,.mitziel i svg{width:12px;height:12px;fill:currentColor}.siegel i.weg{border-color:#5a4e48;background:none;opacity:.7}.siegel i:not(.weg){animation:siegel 1s infinite alternate ease-in-out}@keyframes siegel{from{box-shadow:0 0 0 0 transparent}to{box-shadow:0 0 7px 1px color-mix(in srgb,var(--e) 60%,transparent)}}
+.mitziel i{border-radius:50%;box-shadow:0 0 0 1.5px #5fe08a;border-color:transparent}
+#gegner .g .vorhat{flex-wrap:wrap;justify-content:center;row-gap:3px}
+#befehle .kn.bricht{box-shadow:0 0 0 2.5px #efe4d0,0 0 14px 2px rgba(239,228,208,.45)}#befehle .kn.zuletzt:not(.bricht):not(.reakt){opacity:.72}
+#partnerplan{position:absolute;left:var(--l);top:var(--o);max-width:min(270px,27vw);display:grid;gap:3px;padding:6px 11px;background:rgba(16,13,14,.86);border:1.5px solid #3f8f5c;border-radius:9px;font-size:13px;pointer-events:none;color:#e8f4ea}#partnerplan b{color:#7fe8a2;font-size:12.5px}#partnerplan span{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#partnerplan svg{width:15px;height:15px;color:var(--e,#efe4d0);flex:none}#partnerplan.fertig{border-color:#5fe08a}
+.karte .hub{font-style:normal;color:#7fe8a2;font-weight:900}
+@media(max-width:620px){#partnerplan{top:calc(var(--o) + 98px);max-width:46vw}}@media(max-height:480px){#partnerplan{font-size:12px;padding:4px 9px}}@media(prefers-reduced-motion:reduce){.siegel i{animation:none!important}}

@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/schauer.js – Schauergestalten, Nachtlisten, Unterholz und Gesichter
-globalThis.window = globalThis; for (const f of ['daten', 'stimmung', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'schauer', 'schurken', 'attacken']) try { load('js/' + f + '.js'); } catch (e) { if (f !== 'stimmung') throw e; }
+globalThis.window = globalThis; for (const f of ['daten', 'stimmung', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'taktik', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'schauer', 'schurken', 'attacken']) try { load('js/' + f + '.js'); } catch (e) { if (f !== 'stimmung') throw e; }
 let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } }, RG = PB.regeln, A = PB.ARTEN, I = PB.INSELN, lies = p => read(p);
 ok(PB.SCHAUER.length === 8, 'acht Schauergestalten');
 const EL = {}; for (const a of PB.SCHAUER) {
