@@ -98,7 +98,7 @@ WO.ganz = s => {
   const o = WO.leer(); s = ob(s); o.da = s.da ? 1 : 0; o.gr = ganz(s.gr, 0, WO.GROESSE.length - 1, 0); o.wand = ganz(s.wand, 0, WO.WAENDE.length - 1, 0); o.boden = ganz(s.boden, 0, WO.BOEDEN.length - 1, 0); o.stoff = ganz(s.stoff, 0, WO.STOFFE.length - 1, 0);
   for (const [k, L] of [['w', WO.WAENDE], ['b', WO.BOEDEN], ['s', WO.STOFFE]]) o.frei[k] = [...new Set([0, ...(Array.isArray(ob(s.frei)[k]) ? s.frei[k] : []).filter(i => Number.isInteger(i) && i >= 0 && i < L.length)])];
   o.m = WO.sauberM(s.m); for (const [id, n] of Object.entries(ob(s.l))) if (hat(id) && n > 0) o.l[id] = ganz(n, 1, 99, 1); o.u = ganz(s.u, 0, 9, 0); for (const k of ['ut', 'miete', 'ruhe', 'besuch', 'lern']) o[k] = Math.floor(z(s[k], -1, 1e9, -1)); o.frisch = ganz(s.frisch, 0, 50, 0); o.ep = z(s.ep, 0, .6, 0); o.tal = z(s.tal, 0, .6, 0); o.ende = ['bleibt', 'geht', 'verraten'].includes(s.ende) ? s.ende : '';
-  o.gb = (Array.isArray(s.gb) ? s.gb : []).filter(q => Array.isArray(q) && typeof q[0] === 'string' && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < WO.GAST.length).slice(-12).map(q => [q[0].slice(0, 12), q[1], Math.floor(z(q[2], 0, 1e15, 0))]); return o;
+  o.gb = (Array.isArray(s.gb) ? s.gb : []).filter(q => Array.isArray(q) && typeof q[0] === 'string' && Number.isInteger(q[1]) && q[1] >= 0 && q[1] < WO.GAST.length).slice(-12).map(q => [/* hieß bis 2.12 anders */ q[0] === 'Veit' && s.ende === 'bleibt' ? 'Thies' : q[0].slice(0, 12), q[1], Math.floor(z(q[2], 0, 1e15, 0))]); return o;
 };
 
 /* ---------- Stellregeln ---------- */

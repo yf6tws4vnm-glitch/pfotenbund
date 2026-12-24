@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.12.1';
-PB.NEU = 'Ab Stufe 5 verteilst du Wertpunkte und Skills selbst. Neu ist auch dein eigenes Haus in Lindental.';
+PB.VERSION = '2.13.0';
+PB.NEU = 'Auch in Unterlinden, Kielholm und Schlackenheim stehen jetzt Häuser offen. In jeder Stadt steckt eine Geschichte, die niemand am Tresen erzählt.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
