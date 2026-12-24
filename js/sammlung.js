@@ -90,7 +90,7 @@ PB.TRAINER = {
 };
 /* Kai taucht nach jedem Stern wieder am Nordtor auf */
 PB.KAI = [
-  { team: [['Glutfuchs', 7], ['Eulalei', 7]], ruf: ['Du hast den Hirsch geweckt? Das wollte ICH machen. Ich bin Kai, und ich werde der größte Bändiger aller Inseln!', 'Zeig mir, was deine Tiere können!'], nach: 'Hmpf. Das war nur zum Aufwärmen. Wir sehen uns nach dem nächsten Stern!', lohn: { taler: 90, honig: 2 } },
+  { team: [['Glutfuchs', 7], ['Eulalei', 7]], ruf: ['Du hast den Hirsch geweckt? Das wollte ICH machen. Ich bin Kai, und ich werde der größte Bändiger im ganzen Land!', 'Zeig mir, was deine Tiere können!'], nach: 'Hmpf. Das war nur zum Aufwärmen. Wir sehen uns nach dem nächsten Stern!', lohn: { taler: 90, honig: 2 } },
   { team: [['Glutfuchs', 13], ['Eulalei', 13], ['Krabbold', 13]], ruf: ['Zwei Sterne, nicht schlecht. Ich habe trainiert. Die ganze Nacht!'], nach: 'Mein Glutfuchs schaut deine Tiere so freundlich an … Verräter.', lohn: { taler: 180, nektar: 1 } },
   { team: [['Lohenfuchs', 18], ['Sturmeule', 18], ['Krabbold', 18]], ruf: ['Schau mal: Mein Glutfuchs ist jetzt ein Lohenfuchs! Das kommt davon, wenn man sich gut kümmert.', 'Also los. Diesmal wird es ernst.'], nach: 'Wie machst du das? Ehrlich gemeint. Erzähl mal.', lohn: { taler: 320, gelee: 1 } },
   { team: [['Lohenfuchs', 23], ['Sturmeule', 23], ['Korallkrabb', 23]], ruf: ['Vier Sterne. Ich glaube, ich bin gar nicht mehr sauer. Ich will es einfach wissen.'], nach: 'Falls du den Drachen besuchst … pass auf dich auf, ja?', lohn: { taler: 480, feder: 3 } },

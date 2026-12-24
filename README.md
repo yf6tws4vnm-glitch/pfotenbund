@@ -4,14 +4,19 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 
 **Ton:** schwarzer, derber Humor, Tod und Blut. Blut lässt sich im Menü abschalten.
 
-- **Sechs Inseln, das Dorf Lindental, darunter die Totenstadt Unterlinden, draußen im Nebel Kielholm und unter dem Vulkan Schlackenheim**, fünf Wächter, drei Enden: Erlösen oder anketten, und am Schluss die Rechnung
-- **62 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare
-- **Dorfleben:** Bewohner mit Tagesablauf, Aufträge, Angeln, Reiten, Läden, Händler auf jeder Insel und ein Wanderhändler
+- **Ein zusammenhängendes, schwebendes Land hinter Mauern und Grenztoren:** Aschenhafen, sieben Regionen, das Dorf Lindental, darunter die Totenstadt Unterlinden, draußen im Nebel Kielholm und unter dem Vulkan Schlackenheim**, sieben Wächter, drei Enden: Erlösen oder anketten, und am Schluss die Rechnung
+- **Rostmark:** eine Steampunk-Region aus Kesseln, Sargfließband und Räderturm. Der Generaldirektor hat das Sterben in Schichten eingeteilt.
+- **Letzte Glut:** eine Frostpunk-Region um den letzten großen Ofen. Suppe ist aus, Gräber sind auf Vorrat ausgehoben, und Mutter Winter deckt die Kinder zu.
+- **Überfälle:** 21 feindliche Menschen lauern auf den Wegen. Ihre Sichtfläche ist rot, wer sich anschleicht, überrumpelt sie, wer verliert, wird ausgeraubt
+- **Einführung** in zehn Schritten, überspringbar und im Menü unter „Anleitung“ nachlesbar
+- **Karte mit Zielen:** Regionskarte und Weltkarte, eigenes Ziel setzen, Wegweiser und Lichtsäule, Schnellreise
+- **77 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare
+- **Dorfleben:** Bewohner mit Tagesablauf, Aufträge, Angeln, Reiten, Läden, Händler in jeder Region und ein Wanderhändler
 - **Unterlinden:** Kneipe, Amt für Abgänge, Würfeltisch, Briefe der Toten an ihre Familien und „Der Abstieg“: Kämpfe ohne Heilung, aufhören oder alles verlieren
 - **Kielholm:** eine Stadt aus gestrandeten Schiffen. Alle halbe Stunde geschieht ein neuer Mord: Tatort untersuchen, sieben Verdächtige befragen, richtig anklagen. Dazu Krabbenrennen, Strandgut und ein Leuchtfeuer, über das du entscheidest. Zu zweit führt ihr ein gemeinsames Notizbuch.
 - **Schlackenheim:** eine Bergbaustadt, die nie die Sonne gesehen hat. Unter Tage schürfst du nach Erz, während Grubengas und eine mürbe Decke warten. Die Schmiedin macht daraus elf Anhänger, das Lohnbüro zieht dir die Luft ab, und in Schacht 9 klopft es seit vierzig Jahren.
-- **Der Platz kämpft mit:** neun gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
-- **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) auf allen Inseln, Totenmarken und dauerhafte Verträge beim Amt
+- **Der Platz kämpft mit:** elf gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
+- **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) in allen Regionen, Totenmarken und dauerhafte Verträge beim Amt
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
 - **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
 - **Ein Tier zu Beginn:** du wählst eine der beiden Katzen oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Mit jedem besiegten Wächter darf ein weiteres dazukommen
@@ -38,12 +43,18 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 
 | Datei | Aufgabe |
 |---|---|
-| `js/daten.js` | Monster, Fähigkeiten, Inseln, Texte |
+| `js/daten.js` | Monster, Fähigkeiten, Regionen, Texte |
+| `js/neuland.js`, `js/schrecken.js` | Rostmark und Letzte Glut: Daten, Leute, Monster |
+| `js/rostmark.js`, `js/letzteglut.js` | Bauten und Kampfplätze der beiden neuen Regionen |
+| `js/kleintiere.js` | fünf scheue Monster, die früher nur Kleintiere waren |
+| `js/grenzen.js`, `js/karte.js` | Mauern und Tore am Rand, Karten, Ziele, Reisen |
+| `js/feinde.js` | feindliche Menschen auf den Wegen |
+| `js/lehrgang.js` | Einführung, Kampfhinweise, Anleitung |
 | `js/regeln.js` | Kampfregeln ohne Darstellung, Prüfung fremder Daten |
 | `js/reaktion.js`, `js/reakschau.js` | 14 Elementreaktionen: Daten und ihr Schauspiel |
 | `js/leichenschau.js` | Doktor Moder, Sterbebuch, Spurgläser |
 | `js/form.js`, `js/arten.js` | Figuren aus Rezepten (weiche Formen → Netz → Skelett) |
-| `js/welt.js` | Inseln, Himmel, Pflanzen, Effekte |
+| `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |
 | `js/netz.js` | Direktverbindung zweier Geräte (WebRTC) |
 | `js/koop.js` | gemeinsames Spielen, Tausch, Duell, Verschmelzung |

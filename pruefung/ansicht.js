@@ -3,7 +3,7 @@
 /* await kampfbild('glut', .8): startet eine Begegnung auf der Insel und wartet auf das Befehlsfeld */
 window.kampfbild = async (id, tag) => { const G = __spiel; PB.tagFest = tag; if (G.modus === 'kampf') await kampfDurch(); if (PB.ui.offen()) await zuMachen(); if (G.W.id !== id) await G.reise(id); await bis(() => G.modus === 'welt'); await new Promise(r => setTimeout(r, 2500)); const w = G.wild.find(w => w.da); if (w && G.modus === 'welt') { G.held.g.position.copy(w.f.g.position); } await bis(() => G.modus === 'kampf' && document.querySelector('#befehle').children.length, 20000); await new Promise(r => setTimeout(r, 2500)); return __err.length; };
 
-/* await platz('dorf', false, .15): beliebigen Kampfplatz ansehen (die Begegnung selbst kommt von der Wolkenwiese) */
+/* await platz('dorf', false, .15): beliebigen Kampfplatz ansehen (die Begegnung selbst kommt von der Galgenwiese) */
 window.platz = async (id, boss, tag) => { const o = PB.baueArena; PB.baueArena = (_, b, q) => o(id, boss ?? b, q); try { await kampfbild('wiese', tag); } finally { PB.baueArena = o; } await new Promise(r => setTimeout(r, 1800)); return JSON.stringify(__err.slice(-3)); };
 
 /* await regelbild('frost', .15): Übungskampf auf dem Platz, hält kurz vor dem Eingreifen des Platzes in Zeitlupe an. Danach regelEnde() */

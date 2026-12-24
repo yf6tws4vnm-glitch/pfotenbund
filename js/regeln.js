@@ -79,7 +79,9 @@ RG.PLATZ = {
   dorf: { n: 'Das Publikum', vor: 'Das Publikum greift in die Taschen.', tut: 'Das Publikum mischt sich ein!', info: 'Die unterlegene Seite bekommt Wurst, die überlegene einen Kohlkopf.' },
   unterlinden: { n: 'Kalte Hände', vor: 'Zwischen den Steinen kratzt es.', tut: 'Die Liegenden wollen auch mal gewinnen.', info: 'Hände halten auf jeder Seite das stärkste Tier fest: Angriff −.' },
   kielholm: { n: 'Schlagseite', vor: 'Das Deck knarrt. Gleich kippt es.', tut: 'Schlagseite! Alles rutscht!', info: 'In der nächsten Runde handeln die Langsamsten zuerst.' },
-  schlacke: { n: 'Akkord', vor: 'Die Werkssirene holt Luft. Gleich wird im Akkord gearbeitet.', tut: 'Akkord! Wer jetzt trödelt, zahlt drauf.', info: 'In der nächsten Runde kosten Fähigkeiten keine MP.' }
+  schlacke: { n: 'Akkord', vor: 'Die Werkssirene holt Luft. Gleich wird im Akkord gearbeitet.', tut: 'Akkord! Wer jetzt trödelt, zahlt drauf.', info: 'In der nächsten Runde kosten Fähigkeiten keine MP.' },
+  rost: { n: 'Überdruck', vor: 'Der Kessel pfeift. Der Zeiger steht auf Rot.', tut: 'Die Ventile fliegen!', info: 'Verbrüht auf jeder Seite das Tier mit den meisten KP. Schützen hilft. Feuer-Tiere erholen sich.' },
+  ofen: { n: 'Die Kälte', vor: 'Das Feuer im großen Ofen wird kleiner.', tut: 'Die Kälte kommt herein.', info: 'Alle verlieren KP und MP, nur Eis- und Feuer-Tiere nicht. Schützen hilft.' }
 };
 RG.platzDran = S => !S.erg && Object.hasOwn(RG.PLATZ, S.ort || '') && S.runde % 3 === 2 && !S.E.some(u => u.m.art === 'Umbraxis') ? RG.PLATZ[S.ort] : null;
 const platzWirkt = (S, stand) => {
@@ -94,6 +96,8 @@ const platzWirkt = (S, stand) => {
     case 'unterlinden': for (const u of je(T => T.sort((x, y) => Math.max(y.m.ang, y.m.wei) - Math.max(x.m.ang, x.m.wei))[0])) { const ok = !u.eig?.includes('stern'); if (ok) u.st.schwach = 3; L.push({ ...stand(u), wort: ok ? PB.STATUS.schwach : 'Widersteht' }); } break;
     case 'kielholm': S.kipp = 1; for (const u of alle) L.push(stand(u)); break;
     case 'schlacke': S.frei = 1; for (const u of alle) L.push({ ...stand(u), wort: 'Akkord' }); break;
+    case 'rost': for (const u of je(T => T.sort((x, y) => y.kp - x.kp)[0])) u.m.el === 'Feuer' ? gut(u, .12) : weh(u, .16); break;
+    case 'ofen': for (const u of alle) { if (u.m.el === 'Eis' || u.m.el === 'Feuer') { L.push({ ...stand(u), wort: 'Spürt nichts' }); continue; } u.mp = Math.max(0, u.mp - 2 - Math.round(u.m.max.mp * .05)); weh(u, .06); } break;
   } return L;
 };
 

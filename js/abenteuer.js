@@ -118,6 +118,7 @@ AB.baue = (W, id) => {
   const A = PB.ALPHA[id]; if (A && schonAlt(s.alpha[id], 30)) { const w = PB.los(PB.fach(30) * 7 + c.nr) * 6.283, [x, z] = stelle(W, Math.sin(w) * c.grenze * .62, Math.cos(w) * c.grenze * .62, 0, 2.6), f = PB.figurVon({ art: A[0] }); f.g.scale.setScalar(1.42); f.g.position.set(x, W.boden(x, z), z); W.s.add(f.g); D.alpha = { f, x0: x, z0: z, t: 0, dir: 0, art: A[0], lv: A[1], da: true }; }
 };
 const schonAlt = (t, min = 20) => !t || Date.now() - t > min * 6e4;
+AB.anfuehrer = () => { const a = D?.alpha; return a?.da ? { x: a.f.g.position.x, z: a.f.g.position.z, n: ARTEN[a.art].n } : null; };
 AB.raeume = () => { D?.alpha?.f.weg(); D = null; buehne.forEach(f => f.weg()); buehne = []; };
 AB.orte = (W, L) => {
   const S = SP(), s = st(); if (s.dorf.angel) for (const o of plaetze(W)) L.push({ x: o.x, z: o.z, r: 2.2, t: () => angelt ? null : 'Angeln', tu: () => angeln(o) }); else for (const o of plaetze(W)) L.push({ x: o.x, z: o.z, r: 1.9, t: () => 'Angelplatz', tu: () => UI.meld('Ein guter Platz zum Angeln! Ole in Lindental hat bestimmt eine Angel für dich.', 3600) });
@@ -176,7 +177,7 @@ AB.tick = (dt, p, v, stehen) => {
   if (stehen) return;
   /* Herausforderer rufen, sobald man vorbeikommt */
   for (const l of S.leute) { const d = Math.hypot(p.x - l.x, p.z - l.z); if ((l.trainer && schonAlt(s.trainer[l.trainer.n]) || l.kai && s.kai < sterne() && PB.KAI[s.kai]) && d < 6 && !l.rief) { l.rief = 1; S.blase(l.f, l.kai ? 'Hey, du! Kampf!' : 'Kämpf mit mir!'); PB.ton.fx('wahl'); l.f.setze('sieg'); setTimeout(() => l.f.setze('ruhe'), 1200); } }
-  const sw = PB.schwarm(), nr = PB.fach(20); if (sw.insel === W.id && schwarmGesagt !== nr) { schwarmGesagt = nr; UI.meld(`Schwarm auf dieser Insel: überall ${ARTEN[sw.art].n}! In Schwärmen schillert es öfter.`, 5200); }
+  const sw = PB.schwarm(), nr = PB.fach(20); if (sw.insel === W.id && schwarmGesagt !== nr) { schwarmGesagt = nr; UI.meld(`Schwarm in dieser Gegend: überall ${ARTEN[sw.art].n}! In Schwärmen schillert es öfter.`, 5200); }
   /* Abends Feuerwerk über dem Hafen */
   if (W.id === 'hafen') { const h = PB.stunde(); if (h > 19 && h < 21 && (fw -= dt) < 0) { fw = .9 + R() * 1.6; const w = R() * 6.283, x = Math.sin(w) * (24 + R() * 14), z = Math.cos(w) * (24 + R() * 14), y = 13 + R() * 9, f = aus(['#ff7a9c', '#ffe066', '#6fe0ff', '#9ae86a', '#d8a8ff', '#ffb04a']); PB.ton.fx('feuerwerk'); setTimeout(() => { if (S.W !== W || S.modus !== 'welt') return; const q = V(x, y, z); PB.fx.stoss(W.s, q, f, aus(['stern', 'rund', 'stern', 'herz']), PB.grob > 1 ? 22 : 40, { kraft: 8, schwer: 2.4, dauer: 1.7, gr: .95 }); PB.fx.stoss(W.s, q, '#ffffff', 'stern', 6, { kraft: 2.5, schwer: 0, dauer: .5, gr: 1.6 }); }, 480); } }
 };

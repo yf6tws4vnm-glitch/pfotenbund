@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '1.8.0';
+PB.VERSION = '2.0.0';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
@@ -139,14 +139,14 @@ PB.BAENDER = {
 const B = (haut, haar, frisur, jacke, akzent, hose, auge) => ({ haut, haar, frisur, jacke, akzent, hose, auge });
 PB.INSELN = {
   hafen: {
-    n: 'Wolkenhafen', nr: 0, musik: 'hafen', rand: 'leere', R: 33, grenze: 31, amp: .25, start: [0, 22], schrein: [0, -4], fluessig: [], saat: 5,
+    n: 'Aschenhafen', nr: 0, musik: 'hafen', rand: 'leere', R: 33, grenze: 31, amp: .25, start: [0, 22], schrein: [0, -4], fluessig: [], saat: 5,
     himmel: ['#4a9ff0', '#aee0fb', '#fff3da'], nebel: ['#d4ecfa', 60, 210], wolken: '#ffffff', berge: null, licht: ['#e2ecff', '#c4a8c8', 1.75, '#fff0d4', 2.3],
     boden: ['#84cb5c', '#9bdc6e', '#6ab85a', '#c0e88a'], weg: ['#bda983', '#e6d5ae', '#f6ebcf'], fels: '#a08a7c', gras: ['#5aa84c', '#b2e873'], grasN: 7000,
-    wege: [[[0, 27], [0, 10]], [[-24, -8], [-13, -17], [0, -21], [13, -17], [24, -8]], [[0, -21], [0, -8]], [[-20, 8], [-9, 5], [0, 10], [9, 5], [20, 8]], [[-4, 4], [-6, -5], [0, -10], [6, -5], [4, 4]]],
+    wege: [[[0, 27], [0, 10]], [[-24, -8], [-13, -17], [0, -21], [13, -17], [24, -8]], [[0, -21], [0, -8]], [[-20, 8], [-9, 5], [0, 10], [9, 5], [20, 8]], [[0, 15.6], [8, 17.4], [15, 17.2], [21, 21]], [[-4, 4], [-6, -5], [0, -10], [6, -5], [4, 4]]],
     baum: { rund: ['#7ccf58', '#94da66'], breit: ['#ffb0cb', '#ffc6d8'] }, baumN: 13, busch: ['#8ad860', '#6cc24e'], buschN: 16, teilchen: ['#ffc4d8', .5, -.5], blumen: 260, feste: [], truhen: [], splitter: [], wild: []
   },
   wiese: {
-    n: 'Wolkenwiese', nr: 1, musik: 'feld', rand: 'huegel', R: 58, grenze: 57, amp: 1, start: [0, 46], schrein: [30, 3], boss: [0, -45], bossArt: 'Daemmerhirsch', fluessig: [['wasser', -28, 3, 12.5]], saat: 11,
+    n: 'Galgenwiese', nr: 1, musik: 'feld', rand: 'huegel', R: 58, grenze: 57, amp: 1, start: [0, 46], schrein: [30, 3], boss: [0, -45], bossArt: 'Daemmerhirsch', fluessig: [['wasser', -28, 3, 12.5]], saat: 11,
     himmel: ['#3f9be8', '#a5dcf8', '#fdf3dc'], nebel: ['#c5e6f6', 55, 190], wolken: '#ffffff', berge: ['#a9cdea', '#8fbfd8', '#7db99a'], licht: ['#dfeaff', '#b9a4c8', 1.75, '#fff1d8', 2.3], bossH: ['#3d3f8f', '#e58fa8', '#ffd9a0', '#ffc9a0'],
     boden: ['#79c653', '#96de62', '#50a850', '#c4ea78'], weg: ['#d3b57f', '#ecd6a3', '#fff0cd'], fels: '#a9b0c4', gras: ['#4f9f45', '#a6e067'], grasN: 26000,
     wege: [[[0, 52], [0, 44], [5, 30], [-1, 14], [3, 0], [-2, -16], [2, -30], [0, -53]], [[1, 6], [12, 7], [22, 3], [30, 3]], [[-1, 14], [-10, 12], [-15, 8]]],
@@ -199,8 +199,8 @@ PB.LEUTE = {
   Finn: B('#ffd9bd', '#e8b84a', 'wild', '#6fbf5a', '#e2506a', '#7a5a3c', '#4a8ad0'), Tara: B('#a8704c', '#2f2430', 'zopf', '#e8703a', '#ffd76a', '#6a3a34', '#d98a2f'), 'Kapitän Lio': B('#c98f68', '#3f6fa8', 'kurz', '#f4f0e6', '#2f6fc8', '#2f3f6a', '#2f8fae'), Skadi: B('#ffe4d6', '#dff0ff', 'lang', '#4f7fc4', '#ffffff', '#3a4a78', '#5ab4e8'), Echo: B('#d8c8f4', '#a48cf0', 'lang', '#2f2a5e', '#ffd76a', '#1f1c40', '#ffcf6a')
 };
 PB.TEXTE = {
-  prolog: ['Da bist du ja! Ich bin Nana Wolke. Über den Wolken hält ein altes Versprechen fünf Inseln zusammen: der Sternenbund.', 'Aber etwas frisst die Erinnerungen der Wächter. Sie wissen nicht mehr, wer Freund ist, und versperren die Wege.', 'Nur wer wirklich verbunden ist, kann sie wecken. Du und deine Tiere zum Beispiel.', 'Geh durch das grüne Tor zur Wolkenwiese. Sammle dort drei Sternsplitter, dann öffnet sich das Siegel des Wächters.'],
-  hafen: { 0: ['Die Wolkenwiese liegt hinter dem grünen Tor. Drei Sternsplitter öffnen das Siegel des Dämmerhirschs.'], 1: ['Der Hirsch erinnert sich wieder! Das orange Tor führt zu den Glutklippen. Zieh dich warm an. Oder besser: gar nicht warm.'], 2: ['Zwei Sterne leuchten. In der Korallenbucht wartet Kapitän Lio auf jemanden wie dich.'], 3: ['Drei Sterne! Die Frostgipfel sind hart. Nimm Freunde mit, die Eis aushalten: Erde schlägt Eis.'], 4: ['Nur noch ein Stern. Hinter den Ruinen schläft Umbraxis, der Drache des Vergessens. Licht ist seine Schwäche.'], 5: ['Alle fünf Sterne leuchten, und der Bund hält. Danke. Im Turnierhof warten jetzt die stärksten Gegner auf dich.'] },
+  prolog: ['Da bist du ja! Ich bin Nana Wolke. Über den Wolken hält ein altes Versprechen fünf Inseln zusammen: der Sternenbund.', 'Aber etwas frisst die Erinnerungen der Wächter. Sie wissen nicht mehr, wer Freund ist, und versperren die Wege.', 'Nur wer wirklich verbunden ist, kann sie wecken. Du und deine Tiere zum Beispiel.', 'Geh durch das grüne Tor zur Galgenwiese. Sammle dort drei Sternsplitter, dann öffnet sich das Siegel des Wächters.'],
+  hafen: { 0: ['Die Galgenwiese liegt hinter dem grünen Tor. Drei Sternsplitter öffnen das Siegel des Dämmerhirschs.'], 1: ['Der Hirsch erinnert sich wieder! Das orange Tor führt zu den Glutklippen. Zieh dich warm an. Oder besser: gar nicht warm.'], 2: ['Zwei Sterne leuchten. In der Korallenbucht wartet Kapitän Lio auf jemanden wie dich.'], 3: ['Drei Sterne! Die Frostgipfel sind hart. Nimm Freunde mit, die Eis aushalten: Erde schlägt Eis.'], 4: ['Nur noch ein Stern. Hinter den Ruinen schläft Umbraxis, der Drache des Vergessens. Licht ist seine Schwäche.'], 5: ['Alle fünf Sterne leuchten, und der Bund hält. Danke. Im Turnierhof warten jetzt die stärksten Gegner auf dich.'] },
   insel: {
     wiese: { hallo: ['Hi, ich bin Finn! Der Dämmerhirsch lässt niemanden mehr durch.', 'Drei Sternsplitter liegen auf der Wiese verstreut. Auf deiner Karte sind sie als goldene Punkte eingezeichnet.', 'Und noch was: Ich hätte so gern mal einen Quallino gesehen. Freundest du dich mit einem an?'], wunsch: 'Quallino', lohn: { taler: 80, honig: 2 }, dank: ['Ein echter Quallino! Der glibbert ja sogar freundlich. Hier, das ist für dich.'], nach: ['Der Hirsch hat mich heute gegrüßt. Mit Namen!'] },
     glut: { hallo: ['Tara, Kletterin. Vorsicht, die Lava ist frisch.', 'Der Glutpanzer hält uns alle für Kieselsteine. Drei Splitter brechen sein Siegel.', 'Zeig mir einen Kieselkröt als Freund, dann bekommst du etwas Gutes.'], wunsch: 'Kieselkroet', lohn: { taler: 160, band: 'stein' }, dank: ['Ha! Der hat sich sogar bewegt. Nimm das Steinband.'], nach: ['Der Glutpanzer wärmt jetzt unsere heißen Quellen. Herrlich.'] },

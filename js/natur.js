@@ -62,6 +62,9 @@ PB.teppich = (s, o) => { // o: { karte, bild, S, n, L, gr, spitze, art:'gras'|'b
 /* ---------- Wasser, Lava, Eis, Sternennebel ---------- */
 const kopfF = 'uniform float uZeit,uS,uY;uniform sampler2D uRausch,uKH;uniform vec3 uLicht,uHim;uniform vec4 uStoer[8];varying vec3 vP;\n#include <fog_pars_fragment>\nfloat R(vec2 p){return texture2D(uRausch,p).r;}float Z(vec2 p){return texture2D(uRausch,p).b;}\n';
 const FLUSS = {
+  /* Altöl: schwarz, zäh, schillert im Gegenlicht */
+  oel: `vec2 p=vP.xz,k=vec2(p.x/uS+.5,.5-p.y/uS);float t=uY-texture2D(uKH,k).r,z=uZeit*.4;vec3 bl=normalize(cameraPosition-vP);float n=R(p*.04+z*vec2(.008,.005))+R(p.yx*.07-z*vec2(.006,.009)),f=pow(1.-max(bl.y,0.),2.);
+    vec3 c=mix(vec3(.018,.014,.018),vec3(.07,.05,.04),smoothstep(.8,1.2,n));vec3 ir=.5+.5*cos(6.283*(vec3(0.,.33,.67)+n*2.4+f*1.6));ir=mix(vec3(dot(ir,vec3(.33))),ir,.55);c+=ir*(.015+.1*f)*smoothstep(.8,1.2,n);c=mix(c,uHim*.55,f*.3);float s1=1.-smoothstep(0.,.05,t-.04);c=mix(c,vec3(.16,.11,.07),s1*.7);gl_FragColor=vec4(c*uLicht,.97);`,
   wasser: `vec2 p=vP.xz,k=vec2(p.x/uS+.5,.5-p.y/uS);float t=uY-texture2D(uKH,k).r,z=uZeit;vec3 bl=normalize(cameraPosition-vP);
     float n=R(p*.05+z*vec2(.012,.007))+R(p.yx*.083-z*vec2(.009,.013));vec3 c=mix(vec3(.30,.80,.80),vec3(.035,.30,.58),smoothstep(.02,.6,t+n*.12-.12));
     float ka=smoothstep(.5,.82,Z(p*.085+z*vec2(.011,.006)+n*.05))*smoothstep(.42,.75,Z(p.yx*.07-z*vec2(.008,.01)));c+=ka*vec3(.35,.5,.45)*(1.-smoothstep(.1,.9,t)*.6);

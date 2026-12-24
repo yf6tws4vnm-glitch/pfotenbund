@@ -1,4 +1,4 @@
-/* Pfotenbund – Doktor Moder: Leichenschau am Wolkenhafen, Sterbebuch der Reaktionen, Spurgläser und wechselnde Wünsche */
+/* Pfotenbund – Doktor Moder: Leichenschau am Aschenhafen, Sterbebuch der Reaktionen, Spurgläser und wechselnde Wünsche */
 (() => {
 'use strict';
 const PB = window.PB, UI = PB.ui, AB = PB.abenteuer, { DINGE, REAKTION, ELEMENTE } = PB, Bau = PB.Bau, { stell } = PB.bh, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, aus = L => L[Math.random() * L.length | 0], WER = 'Doktor Moder', K = Object.keys(REAKTION), FACH = 30, LS = PB.leichenschau = {};
