@@ -22,6 +22,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) in allen Regionen, Totenmarken und dauerhafte Verträge beim Amt
 - **Beute und Inventar:** Waffe, Rüstung und Talisman für jedes Tier, fünf Seltenheiten, sechs Sets, 14 legendäre Einzelstücke. Vergleichen, anlegen, aufwerten, zerlegen, verkaufen, an der Werkbank herstellen. Dazu Elitemonster, Bündel am Wegrand und Pips Ware „Unterm Ladentisch“
 - **Eigene Attacken je Monster:** über 300 Attacken passend zu Art und Element, Meisterattacken nach der Entwicklung, 20 Lehrseiten, sechs frei wählbare Plätze
+- **Kampfeffekte:** 24 eigene Schauspiele, von der brechenden Flutwelle über Dornenranken und Klagegeister bis zum Meteorhagel, in den Farben des Elements und mit der Stärke der Attacke wachsend. Dazu Kamerafahrten, Zeitlupe beim letzten Treffer, Auftritte der Wächter und eine Siegszene. Wem das zu viel ist, stellt unter „Einstellungen“ auf „Ruhig“
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
 - **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
 - **Ein Tier zu Beginn:** du wählst eine der beiden Katzen oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Mit jedem besiegten Wächter darf ein weiteres dazukommen

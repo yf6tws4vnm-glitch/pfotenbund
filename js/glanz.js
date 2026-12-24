@@ -91,7 +91,7 @@ const wettern = (s, cam, dt, re) => { if (re > .55 && (naechster -= dt) < 0) { n
 /* ---------- vor jedem Bild ---------- */
 PB.glanz = (R, SP, cam, dt, modus) => {
   const kampf = modus === 'kampf', s = kampf ? PB.kampf.szene : SP.W?.s; if (!s) return; const id = kampf ? PB.kampf.ort || SP.st?.insel : SP.W.id, re = naesse(id, dt, kampf); if (kampf) LI.kampf(dt); else LI.welt(dt, SP);
-  if (O.richtung) { U.uSoR.value.copy(O.richtung); const l = s.userData.sonne ||= s.children.find(o => o.isDirectionalLight); if (l) U.uSoF.value.set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * .55 * (1 - re * .85)); }
-  wettern(s, cam, dt, re); if (!O.an || !O.kann(R)) { SPI.aus(); return; } const m = kampf ? mitte : SP.held?.g.position || mitte, sch = !kampf && SP.W.c.schrein; s.userData.blank = SPI.an > 1 && sch && Math.hypot(m.x - sch[0], m.z - sch[1]) < 15; const h = kampf ? 0 : SP.W.hoehe ? SP.W.hoehe(m.x, m.z) : 0; SPI.vor(R, s, cam, m, h, dt);
+  const so = s.userData.sonne ||= s.children.find(o => o.isDirectionalLight); if (O.richtung) { U.uSoR.value.copy(O.richtung); const l = so; if (l) U.uSoF.value.set(l.color.r, l.color.g, l.color.b).multiplyScalar(l.intensity * .55 * (1 - re * .85)); }
+  wettern(s, cam, dt, re); if (!O.an || !O.kann(R) || so?.castShadow && !so.shadow.map) { SPI.aus(); return; } /* ohne fertigen Sonnenschatten lehnt WebGL die Spiegelung ab: ein Bild warten */ const m = kampf ? mitte : SP.held?.g.position || mitte, sch = !kampf && SP.W.c.schrein; s.userData.blank = SPI.an > 1 && sch && Math.hypot(m.x - sch[0], m.z - sch[1]) < 15; const h = kampf ? 0 : SP.W.hoehe ? SP.W.hoehe(m.x, m.z) : 0; SPI.vor(R, s, cam, m, h, dt);
 };
 })();
