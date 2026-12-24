@@ -71,6 +71,7 @@ function fund(i, art, n, von) {
 /* ---------- Ziele ---------- */
 function zielText() {
   const i = REIHE.findIndex(q => !st.besiegt[wart(q)]), id = st.insel; if (!st.npc.Nana) return ['Geschichte', 'Sprich mit Nana Wolke.']; { const z = W?.stadt?.ziel?.(); if (z) return z; } if (id === 'dorf') { const o = PB.dorf.bittenOffen(); return ['Lindental', !st.dorf.angel ? 'Besuch Ole am Teich. Er hat etwas für dich.' : o ? `Am Dorfbrett ${o === 1 ? 'wartet eine Bitte' : `warten ${o} Bitten`}.` : 'Alle Bitten erfüllt. Bald hängen neue am Brett.']; } if (id !== 'hafen' && !st.besiegt[wart(id)]) { const c = INSELN[id], z = splitterZahl(id), g = c.splitter.length; return z < g ? [`Sternsplitter ${z} von ${g}`, 'Folge den Lichtsäulen und sammle Splitter.'] : [`Empfohlen: Stufe ${ARTEN[c.bossArt].lv}`, `Stell dich im Norden dem Wächter: ${ARTEN[c.bossArt].n}.`]; }
+  if (PB.kiel?.offen() && !st.kiel.war) { if (id === 'koralle') return ['Ein grünes Licht', 'Weit draußen blinkt etwas im Nebel. Lios Beiboot liegt am Südstrand.']; if (i < 0) return ['Ein Gerücht', 'Vor der Korallenbucht blinkt nachts ein grünes Licht. Lio weiß mehr.']; }
   if (i < 0) return ['Alle fünf Sterne', Object.keys(st.cups).length < PB.CUPS.length ? 'Gewinne alle Pokale im Turnierhof.' : 'Alles geschafft! Finde noch alle Monster.']; return [`Stern ${i + 1} von 5`, id === 'hafen' ? `Geh durch das Tor: ${INSELN[REIHE[i]].n}.` : `Reise weiter: ${INSELN[REIHE[i]].n}.`];
 }
 function ziel() { const [a, b] = zielText(); $('#ziel').innerHTML = `<small>${esc(a)}</small>${esc(b)}`; }

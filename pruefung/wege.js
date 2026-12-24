@@ -1,0 +1,8 @@
+/* Prüfhilfe Wege: await wege('kielholm') füllt die Insel vom Startpunkt aus und nennt alles, was man zu Fuß nicht erreicht */
+window.wege = async id => {
+  const G = __spiel; if (G.W.id !== id) await G.reise(id, { still: true }); await bis(() => G.modus === 'welt', 20000); await new Promise(r => setTimeout(r, 900)); const W = G.W, S = .5, R = Math.ceil(W.c.R / S) + 2, frei = new Map(), V = new THREE.Vector3(), key = (i, j) => i * 1000 + j;
+  const ok = (i, j) => { const k = key(i, j); if (frei.has(k)) return frei.get(k); const x = i * S, z = j * S; V.set(x, 0, z); W.schieb(V); const g = Math.hypot(V.x - x, V.z - z) < .3 && !(W.nass?.(x, z, .1) && !W.aufSteg?.(x, z)); frei.set(k, g); return g; };
+  const [sx, sz] = W.c.start, Q = [[Math.round(sx / S), Math.round(sz / S)]], da = new Set(Q.map(q => key(...q))); for (let n = 0; n < Q.length; n++) { const [i, j] = Q[n]; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b, k = key(u, v); if (Math.abs(u) > R || Math.abs(v) > R || da.has(k) || !ok(u, v)) continue; da.add(k); Q.push([u, v]); } }
+  const nah = (x, z, r) => Q.some(([i, j]) => Math.hypot(i * S - x, j * S - z) < r), fehlt = [], Z = [...G.orte.map(o => ['Ort ' + o.t(), o.x, o.z, o.r || 2]), ...W.splitter.filter(q => q.da).map((q, i) => ['Splitter ' + i, q.x, q.z, 1.7]), ...(id === 'kielholm' ? PB.mord.TATORT.map(t => ['Tatort ' + t[0], t[1], t[2], 2.2]) : []), ...(W.stadt ? Object.entries(W.stadt.O).map(([n, o]) => ['Platz ' + n, o[0], o[1], 1.2]) : [])];
+  for (const [n, x, z, r] of Z) if (!nah(x, z, r)) fehlt.push(`${n} (${x.toFixed(1)}, ${z.toFixed(1)})`); return JSON.stringify({ felder: Q.length, ziele: Z.length, fehlt });
+};
