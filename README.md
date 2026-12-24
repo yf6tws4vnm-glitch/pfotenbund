@@ -20,6 +20,8 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Schlackenheim:** eine Bergbaustadt, die nie die Sonne gesehen hat. Unter Tage schürfst du nach Erz, während Grubengas und eine mürbe Decke warten. Die Schmiedin macht daraus elf Anhänger, das Lohnbüro zieht dir die Luft ab, und in Schacht 9 klopft es seit vierzig Jahren.
 - **Der Platz kämpft mit:** elf gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
 - **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) in allen Regionen, Totenmarken und dauerhafte Verträge beim Amt
+- **Beute und Inventar:** Waffe, Rüstung und Talisman für jedes Tier, fünf Seltenheiten, sechs Sets, 14 legendäre Einzelstücke. Vergleichen, anlegen, aufwerten, zerlegen, verkaufen, an der Werkbank herstellen. Dazu Elitemonster, Bündel am Wegrand und Pips Ware „Unterm Ladentisch“
+- **Eigene Attacken je Monster:** über 300 Attacken passend zu Art und Element, Meisterattacken nach der Entwicklung, 20 Lehrseiten, sechs frei wählbare Plätze
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
 - **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
 - **Ein Tier zu Beginn:** du wählst eine der beiden Katzen oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Mit jedem besiegten Wächter darf ein weiteres dazukommen
