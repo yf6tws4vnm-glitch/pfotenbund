@@ -88,7 +88,7 @@ const steigung = (f, dt, b) => {
 PB.Figur.prototype.tick = function (dt) {
   const t = this.t += dt, zt = this.zt += dt, R = this.R, W = this.bones[0], z = this.zust, Q = R.gelenke || { bein: [], arm: [], L: 0 }, gang = R.gang, vier = gang === 'vier', zwei = gang === 'zwei';
   if (this.rein) { this.rein = 0; for (let i = 1; i < this.bones.length; i++) this.bones[i].rotation.set(0, 0, 0); }
-  this.blinz -= dt; const zu = z === 'ko' ? 'ko' : z === 'sieg' ? 'froh' : z === 'schlaf' || this.blinz < .13 || this.gst && (this.gst.n === 'gaehnen' || this.gst.n === 'putzen') ? 'zu' : ''; if (this.blinz < 0) this.blinz = 1.6 + Math.random() * 3.4; this.auge(zu);
+  this.blinz -= dt; const zu = z === 'ko' ? 'ko' : z === 'sieg' ? 'froh' : z === 'schlaf' || this.blinz < .13 || this.gst && (this.gst.n === 'gaehnen' || this.gst.n === 'putzen') ? 'zu' : ''; if (this.blinz < 0) this.blinz = 1.6 + Math.random() * 3.4; this.auge(zu || (PB.miene && this.gst?.n === 'lachen' ? 'froh' : ''), PB.miene?.blick(this)); PB.miene?.tick(this, dt);
   this.blitz = Math.max(0, this.blitz - dt * 4); this.mat.emissive.setRGB(this.blitz, this.blitz, this.blitz);
 
   /* Wie schnell geht es wirklich voran, wie stark wird gedreht und beschleunigt? */

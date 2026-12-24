@@ -74,6 +74,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/gang.js` | Laufanimation: Knie, Ellbogen, Knöchel, Gangarten, feste Füße am Boden, Sitzen, Liegen |
 | `js/gebaerden.js` | Bewegungen: Angriffe je Körperbau, Treffer, Umfallen, Jubel, Kampfhaltung, Gesten der Leute, Launen der Tiere, Gesprächskamera |
 | `js/haar.js` | Haare: Strähnen, acht Frisuren, Glanz, Schwung beim Laufen |
+| `js/miene.js` | Mienen: Mund folgt dem Text, Augen und Brauen folgen der Stimmung |
 | `js/spuren.js`, `js/schleichen.js` | Abdrücke, Schrittgeräusche, Laufstaub; Schleichen, Hörweite, Überrumpeln |
 | `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
 | `js/glanz.js` | bewegtes Licht mit Schatten, Nässe, Spiegelbild, Gewitter |

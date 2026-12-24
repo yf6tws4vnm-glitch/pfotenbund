@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.16.0';
-PB.NEU = 'Neue Haare: echte Strähnen mit Glanz, die beim Laufen mitschwingen. Dazu zwei neue Frisuren, Pferdeschwanz und Seitenscheitel.';
+PB.VERSION = '2.17.0';
+PB.NEU = 'Neue Gesichter: Leute bewegen beim Reden den Mund, zeigen Wut, Trauer und Freude. Kleidung hat scharfe Kanten, und das Spiel baut Figuren schneller auf.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

@@ -261,15 +261,15 @@ GB.zuSatz = (name, s, i) => { const E = EIGENE[name]; if (E && R() < .75) return
 /* Kamera im Gespräch: Halbtotale über die Schulter, Gesicht oberhalb des Textfelds */
 const GS = PB.gespraech = { f: null, k: 0, p: new THREE.Vector3(), b: new THREE.Vector3() };
 GS.an = (name) => { const S = PB.spiel; if (!S || S.modus !== 'welt' || !S.held) return; const l = S.leute.find(q => q.name === name && q.f?.g.visible), h = S.held.g.position; if (!l || l.f.g.position.distanceTo(h) > 6.5) return; GS.f = l.f; GS.s = 0; l.f.redet = 1; };
-GS.satz = (name, s, i) => { const f = GS.f; if (!f) return; if (f.zust === 'ruhe' || f.zust === 'halt') { f.gst = null; f.geste(GB.zuSatz(name, s, i)); if (f.gst) f.gst.s = 1; } if (i && R() < .4) { const h = PB.spiel.held; if (h.zust === 'ruhe') h.geste(/\?/.test(s) ? 'achsel' : 'nicken'); } };
-GS.aus = () => { if (GS.f) GS.f.redet = 0; GS.f = null; };
+GS.satz = (name, s, i) => { const f = GS.f; if (!f) return; const gn = GB.zuSatz(name, s, i); PB.miene?.sprich(f, s, PB.miene.zuGeste(gn)); if (f.zust === 'ruhe' || f.zust === 'halt') { f.gst = null; f.geste(gn); if (f.gst) f.gst.s = 1; } if (i && R() < .4) { const h = PB.spiel.held; if (h.zust === 'ruhe') h.geste(/\?/.test(s) ? 'achsel' : 'nicken'); } };
+GS.aus = () => { if (GS.f) { GS.f.redet = 0; PB.miene?.still(GS.f); } GS.f = null; };
 /* p Ort der Spielfigur, z übliche Kameralage, blick übliches Ziel: beide werden verschoben */
 GS.sicht = (W, h, cam, z, blick, dt) => {
   GS.k += ((GS.f ? 1 : 0) - GS.k) * Math.min(1, dt * (GS.f ? 3.4 : 5)); if (GS.f && !GS.f.g.parent) GS.aus(); if (GS.k < .004) { GS.k = 0; return; }
   if (GS.f) {
     const a = GS.f.g.position, p = h.g.position, dx = p.x - a.x, dz = p.z - a.z, d = Math.max(.6, Math.hypot(dx, dz)), ux = dx / d, uz = dz / d, H = mass(GS.f).h * GS.f.innen.scale.y * GS.f.g.scale.y, eng = cam.aspect < .8;
     if (!GS.s) { const q = s => { const x = a.x + ux * 2.6 - uz * s * 2, y = a.z + uz * 2.6 + ux * s * 2; return Math.hypot(x - cam.position.x, y - cam.position.z) + Math.max(0, W.hoehe(x, y) - a.y) * 4; }; GS.s = q(1) < q(-1) ? 1 : -1; }
-    const s = GS.s, w = eng ? 3.5 : 3, q = eng ? 1.35 : 1.7; GS.p.set(a.x + ux * w - uz * s * q, a.y + H * .92, a.z + uz * w + ux * s * q); GS.p.y = Math.max(GS.p.y, W.hoehe(GS.p.x, GS.p.z) + .7); if (W.innen) { GS.p.x = lerp(a.x, GS.p.x, .92); GS.p.z = lerp(a.z, GS.p.z, .92); } GS.b.set(a.x + ux * .3, a.y + H * (eng ? .52 : .62), a.z + uz * .3);
+    const s = GS.s, w = eng ? 2.75 : 2.3, q = eng ? 1.05 : 1.45; GS.p.set(a.x + ux * w - uz * s * q, a.y + H * .92, a.z + uz * w + ux * s * q); GS.p.y = Math.max(GS.p.y, W.hoehe(GS.p.x, GS.p.z) + .7); if (W.innen) { GS.p.x = lerp(a.x, GS.p.x, .92); GS.p.z = lerp(a.z, GS.p.z, .92); } GS.b.set(a.x + ux * .3, a.y + H * (eng ? .58 : .7), a.z + uz * .3);
   }
   const e = GS.k * GS.k * (3 - 2 * GS.k); z.lerp(GS.p, e); blick.lerp(GS.b, e); return e;
 };

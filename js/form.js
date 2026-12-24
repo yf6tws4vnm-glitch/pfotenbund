@@ -163,6 +163,25 @@ function feld(prims, x, y, z) {
   }
   return d;
 }
+/* Dieselben Formen als flaches Zahlenfeld: Das Netz fragt sie millionenfach ab, so geht es rund doppelt so schnell */
+const FL = 13;
+function flach(L) {
+  const A = new Float64Array(L.length * FL);
+  for (let i = 0, o = 0; i < L.length; i++, o += FL) { const p = L[i]; A[o + 1] = p.x; A[o + 2] = p.y; A[o + 3] = p.z; A[o + 12] = p.k;
+    if (p.t === 0) { A[o] = p.dc ? 2 : 0; A[o + 4] = 1 / p.sx; A[o + 5] = 1 / p.sy; A[o + 6] = 1 / p.sz; A[o + 7] = p.dc || 1; A[o + 8] = p.ds || 0; A[o + 9] = Math.min(p.sx, p.sy, p.sz); }
+    else { const ex = p.x2 - p.x, ey = p.y2 - p.y, ez = (p.z2 - p.z) / p.f; A[o] = 1; A[o + 4] = ex; A[o + 5] = ey; A[o + 6] = ez; A[o + 7] = 1 / (ex * ex + ey * ey + ez * ez); A[o + 8] = p.r; A[o + 9] = p.r2 - p.r; A[o + 10] = 1 / p.f; A[o + 11] = Math.min(1, p.f); } }
+  return A;
+}
+function primF(A, o, x, y, z) {
+  const t = A[o]; let u = x - A[o + 1], w = y - A[o + 2]; const q = z - A[o + 3];
+  if (t !== 1) {
+    if (t === 2) { const v = u * A[o + 7] + w * A[o + 8]; w = w * A[o + 7] - u * A[o + 8]; u = v; } const a = u * A[o + 4], b = w * A[o + 5], c = q * A[o + 6], k0 = Math.sqrt(a * a + b * b + c * c); if (k0 < 1e-5) return -A[o + 9];
+    const d = a * A[o + 4], e = b * A[o + 5], f = c * A[o + 6]; return k0 * (k0 - 1) / Math.sqrt(d * d + e * e + f * f);
+  }
+  const g = q * A[o + 10], ex = A[o + 4], ey = A[o + 5], ez = A[o + 6]; let h = (u * ex + w * ey + g * ez) * A[o + 7]; h = h < 0 ? 0 : h > 1 ? 1 : h; const a = u - ex * h, b = w - ey * h, c = g - ez * h;
+  return (Math.sqrt(a * a + b * b + c * c) - A[o + 8] - A[o + 9] * h) * A[o + 11];
+}
+function feldF(A, x, y, z) { let d = 1e9; for (let o = 0; o < A.length; o += FL) { const e = primF(A, o, x, y, z), k = A[o + 12], h = k - Math.abs(d - e); d = d < e ? d : e; if (h > 0) d -= h * h / k * .25; } return d; }
 PB.netz = (prims, h, farbeAn, knochen, tau = .009, fein = 0) => {
   if (!knochen) h *= PB.grobBaum || 1;
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
@@ -170,42 +189,46 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009, fein = 0) => {
   for (const p of prims) p.t === 0 ? inc(p.x, p.y, p.z, p.dc ? Math.max(p.sx, p.sy) : p.sx, p.dc ? Math.max(p.sx, p.sy) : p.sy, p.sz) : (inc(p.x, p.y, p.z, p.r, p.r, p.r * p.f), inc(p.x2, p.y2, p.z2, p.r2, p.r2, p.r2 * p.f));
   const m = .07 + 2 * h; for (let i = 0; i < 3; i++) { lo[i] -= m; hi[i] += m; }
   const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1;
-  const v = new Float32Array(nx * ny * nz), I = (x, y, z) => x + nx * (y + ny * z), B = 4, rad = B * h * .87 * 1.5 + .05, bnx = Math.ceil(nx / B), bny = Math.ceil(ny / B), Lnah = new Map(); let LP = prims;
+  const v = new Float32Array(nx * ny * nz), I = (x, y, z) => x + nx * (y + ny * z), B = 4, rad = B * h * .87 * 1.5 + .05, bnx = Math.ceil(nx / B), bny = Math.ceil(ny / B), Lnah = new Map(), ALL = flach(prims), D = new Float64Array(prims.length), voll = { L: prims, A: ALL }, aktiv = []; let LP = voll;
   /* Nur Grundformen, die in diesem Würfel überhaupt mitreden können – Reihenfolge bleibt erhalten */
-  const nahe = (i, j, l, x, y, z) => { const D = prims.map(p => primD(p, x, y, z)), m = Math.min(...D), g = Math.max(m, 0) + B * h * 2.2 + .16; LP = prims.filter((p, q) => D[q] < g + p.k); Lnah.set(i + bnx * (j + bny * l), LP); };
+  const nahe = (i, j, l, x, y, z) => { let m = 1e9; for (let q = 0; q < D.length; q++) { D[q] = primF(ALL, q * FL, x, y, z); if (D[q] < m) m = D[q]; } const g = Math.max(m, 0) + B * h * 2.2 + .16, L = prims.filter((p, q) => D[q] < g + p.k); LP = { L, A: flach(L) }; Lnah.set(i + bnx * (j + bny * l), LP); aktiv.push(i * B, j * B, l * B); };
   for (let bz = 0; bz < nz; bz += B) for (let by = 0; by < ny; by += B) for (let bx = 0; bx < nx; bx += B) {
-    const mx = lo[0] + (bx + 1.5) * h, my = lo[1] + (by + 1.5) * h, mz = lo[2] + (bz + 1.5) * h, c = feld(prims, mx, my, mz), weit = Math.abs(c) > rad;
+    const mx = lo[0] + (bx + 1.5) * h, my = lo[1] + (by + 1.5) * h, mz = lo[2] + (bz + 1.5) * h, c = feldF(ALL, mx, my, mz), weit = Math.abs(c) > rad;
     if (!weit) nahe(bx / B, by / B, bz / B, mx, my, mz);
     for (let z = bz; z < Math.min(nz, bz + B); z++) for (let y = by; y < Math.min(ny, by + B); y++) for (let x = bx; x < Math.min(nx, bx + B); x++)
-      v[I(x, y, z)] = weit ? c : feld(LP, lo[0] + x * h, lo[1] + y * h, lo[2] + z * h);
+      v[I(x, y, z)] = weit ? c : feldF(LP.A, lo[0] + x * h, lo[1] + y * h, lo[2] + z * h);
   }
   const idx = new Int32Array(v.length).fill(-1), pos = [], ind = [];
   const E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], c = new Float32Array(8);
-  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-    let mask = 0; for (let i = 0; i < 8; i++) { c[i] = v[I(x + (i & 1), y + (i >> 1 & 1), z + (i >> 2))]; if (c[i] < 0) mask |= 1 << i; }
-    if (mask === 0 || mask === 255) continue;
+  /* Nur Blöcke, in deren Nähe die Oberfläche verläuft */
+  const zellen = (u, f) => { for (let q = 0; q < aktiv.length; q += 3) { const X = aktiv[q], Y = aktiv[q + 1], Z = aktiv[q + 2], xe = Math.min(nx - 1, X + B), ye = Math.min(ny - 1, Y + B), ze = Math.min(nz - 1, Z + B); for (let z = Math.max(u, Z); z < ze; z++) for (let y = Math.max(u, Y); y < ye; y++) for (let x = Math.max(u, X), i = I(x, y, z); x < xe; x++, i++) f(x, y, z, i); } }, ECK = [0, 1, nx, nx + 1, nx * ny, nx * ny + 1, nx * ny + nx, nx * ny + nx + 1];
+  zellen(0, (x, y, z, o) => {
+    let mask = 0; for (let i = 0; i < 8; i++) if ((c[i] = v[o + ECK[i]]) < 0) mask |= 1 << i;
+    if (mask === 0 || mask === 255) return;
     let sx = 0, sy = 0, sz = 0, n = 0;
     for (const [a, b] of E) if (c[a] < 0 !== c[b] < 0) {
       const t = c[a] / (c[a] - c[b]);
       sx += lerp(a & 1, b & 1, t); sy += lerp(a >> 1 & 1, b >> 1 & 1, t); sz += lerp(a >> 2, b >> 2, t); n++;
     }
-    idx[I(x, y, z)] = pos.length / 3; pos.push(lo[0] + (x + sx / n) * h, lo[1] + (y + sy / n) * h, lo[2] + (z + sz / n) * h);
-  }
+    idx[o] = pos.length / 3; pos.push(lo[0] + (x + sx / n) * h, lo[1] + (y + sy / n) * h, lo[2] + (z + sz / n) * h);
+  });
   const quad = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; f ? ind.push(a, b, c, a, c, d) : ind.push(a, c, b, a, d, c); };
-  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
-    const s = v[I(x, y, z)] < 0;
-    if (s !== v[I(x + 1, y, z)] < 0) quad(idx[I(x, y - 1, z - 1)], idx[I(x, y, z - 1)], idx[I(x, y, z)], idx[I(x, y - 1, z)], s);
-    if (s !== v[I(x, y + 1, z)] < 0) quad(idx[I(x - 1, y, z - 1)], idx[I(x - 1, y, z)], idx[I(x, y, z)], idx[I(x, y, z - 1)], s);
-    if (s !== v[I(x, y, z + 1)] < 0) quad(idx[I(x - 1, y - 1, z)], idx[I(x, y - 1, z)], idx[I(x, y, z)], idx[I(x - 1, y, z)], s);
-  }
+  const YY = nx, ZZ = nx * ny; zellen(1, (x, y, z, o) => {
+    const s = v[o] < 0;
+    if (s !== v[o + 1] < 0) quad(idx[o - YY - ZZ], idx[o - ZZ], idx[o], idx[o - YY], s);
+    if (s !== v[o + YY] < 0) quad(idx[o - 1 - ZZ], idx[o - 1], idx[o], idx[o - ZZ], s);
+    if (s !== v[o + ZZ] < 0) quad(idx[o - 1 - YY], idx[o - YY], idx[o], idx[o - 1], s);
+  });
   const nor = [], col = [], si = [], sw = [], e = h * .6, ds = new Float32Array(prims.length), bw = new Float32Array(knochen || 1);
   /* Normale, Farbe und Knochen eines Punkts. ran: Der Punkt liegt noch neben der Oberfläche und rückt erst heran */
-  const punkt = (i, ran) => {
-    let x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; const PN = Lnah.get(((x - lo[0]) / h / B | 0) + bnx * (((y - lo[1]) / h / B | 0) + bny * ((z - lo[2]) / h / B | 0))) || prims;
-    let a = feld(PN, x + e, y, z) - feld(PN, x - e, y, z), b = feld(PN, x, y + e, z) - feld(PN, x, y - e, z), g = feld(PN, x, y, z + e) - feld(PN, x, y, z - e);
-    const l = Math.hypot(a, b, g) || 1; nor[i * 3] = a / l; nor[i * 3 + 1] = b / l; nor[i * 3 + 2] = g / l; if (ran) { const d = Math.max(-h * .3, Math.min(h * .3, feld(PN, x, y, z))); x = pos[i * 3] -= d * a / l; y = pos[i * 3 + 1] -= d * b / l; z = pos[i * 3 + 2] -= d * g / l; }
-    let dm = 1e9, nah = 0; const pn = PN.length; for (let j = 0; j < pn; j++) { ds[j] = primD(PN[j], x, y, z); if (ds[j] < dm) { dm = ds[j]; nah = j; } }
-    let r = 0, gg = 0, bb = 0, s = 0; bw.fill(0);
+  /* satt: die Grundform, deren Farbe allein gilt (an Nähten) */
+  const PR = [], fk = p => p.fk ??= (p.c.r * 255 + .5 | 0) << 16 | (p.c.g * 255 + .5 | 0) << 8 | (p.c.b * 255 + .5 | 0);
+  const punkt = (i, ran, satt) => {
+    let x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; const { L: PN, A: PA } = Lnah.get(((x - lo[0]) / h / B | 0) + bnx * (((y - lo[1]) / h / B | 0) + bny * ((z - lo[2]) / h / B | 0))) || voll;
+    let a = feldF(PA, x + e, y, z) - feldF(PA, x - e, y, z), b = feldF(PA, x, y + e, z) - feldF(PA, x, y - e, z), g = feldF(PA, x, y, z + e) - feldF(PA, x, y, z - e);
+    const l = Math.hypot(a, b, g) || 1; nor[i * 3] = a / l; nor[i * 3 + 1] = b / l; nor[i * 3 + 2] = g / l; if (ran) { const d = Math.max(-h * .3, Math.min(h * .3, feldF(PA, x, y, z))); x = pos[i * 3] -= d * a / l; y = pos[i * 3 + 1] -= d * b / l; z = pos[i * 3 + 2] -= d * g / l; }
+    let dm = 1e9, nah = 0; const pn = PN.length; for (let j = 0; j < pn; j++) { ds[j] = primF(PA, j * FL, x, y, z); if (ds[j] < dm) { dm = ds[j]; nah = j; } }
+    PR[i] = satt || PN[nah]; let r = 0, gg = 0, bb = 0, s = 0; bw.fill(0);
     for (let j = 0; j < pn; j++) {
       const q = ds[j] - dm, w = Math.exp(-q / tau), c = PN[j].c; r += c.r * w; gg += c.g * w; bb += c.b * w; s += w;
       if (knochen) bw[PN[j].b] += Math.exp(-q / .035);
@@ -217,9 +240,9 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009, fein = 0) => {
       ord.forEach((o, k) => { best[k] = bw.length > k ? bw[o] : 0; sum += best[k]; });
       ord.forEach((o, k) => { si[i * 4 + k] = o; sw[i * 4 + k] = best[k] / sum; }); dom = ord[0];
     }
-    const f = [r / s, gg / s, bb / s]; farbeAn && farbeAn(f, x, y, z, dom, nor[i * 3 + 1], PN[nah]); col[i * 3] = f[0]; col[i * 3 + 1] = f[1]; col[i * 3 + 2] = f[2];
+    const f = fein ? [PR[i].c.r, PR[i].c.g, PR[i].c.b] : [r / s, gg / s, bb / s]; farbeAn && farbeAn(f, x, y, z, dom, nor[i * 3 + 1], PR[i]); col[i * 3] = f[0]; col[i * 3 + 1] = f[1]; col[i * 3 + 2] = f[2];
   };
-  for (let i = 0, N = pos.length / 3; i < N; i++) punkt(i);
+  for (let i = 0, N = pos.length / 3; i < N; i++) punkt(i, fein); /* feine Netze rücken an die wahre Oberfläche, sonst schrumpfen Nase und Finger */
   /* Schnittlinien von Stoff: kante(x, y, z) wechselt dort das Vorzeichen. Das Netz wird genau auf der Null geteilt,
      jede Seite bekommt eigene Punkte mit eigener Farbe. So entsteht eine messerscharfe Kante */
   for (const kante of farbeAn?.kanten || []) {
@@ -234,7 +257,19 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009, fein = 0) => {
       const p = neu(a, b), q = neu(a, c); ind.push(a, p[a], q[a], p[b], b, c, p[b], c, q[c]);
     }
   }
-  /* Wo zwei Farben aneinanderstoßen, wird das Netz feiner. So bekommen Säume und Kragen eine klare Kante */
+  /* Wo zwei verschiedenfarbige Grundformen aneinanderstoßen, wird das Netz genau auf der Naht geteilt: links die eine Farbe, rechts die andere, nichts verläuft */
+  const saum = []; if (fein) {
+    const alt = ind.splice(0), M = new Map(), ab = (p, i) => primD(p, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+    const kopie = (i, p) => { const j = pos.length / 3; for (let q = 0; q < 3; q++) pos.push(pos[i * 3 + q]); punkt(j, 0, p); saum.push(j); return j; };
+    const naht = (a, b) => { const k = a < b ? a * 1e6 + b : b * 1e6 + a; let m = M.get(k); if (m) return m; const A = PR[a], D = PR[b], x = ab(A, a) - ab(D, a), y = ab(A, b) - ab(D, b), t = Math.max(.04, Math.min(.96, x === y ? .5 : x / (x - y))), i = pos.length / 3; for (let q = 0; q < 3; q++) pos.push(pos[a * 3 + q] + (pos[b * 3 + q] - pos[a * 3 + q]) * t); punkt(i, 1, A); saum.push(i); m = { [a]: i, [b]: kopie(i, D) }; M.set(k, m); return m; };
+    for (let i = 0; i < alt.length; i += 3) {
+      let a = alt[i], b = alt[i + 1], c = alt[i + 2]; const A = fk(PR[a]), D = fk(PR[b]), E = fk(PR[c]), n = (A !== D) + (D !== E) + (E !== A); if (!n) { ind.push(a, b, c); continue; }
+      if (n === 3) { const p = naht(a, b), q = naht(b, c), r = naht(c, a), m = pos.length / 3; for (let w = 0; w < 3; w++) pos.push((pos[a * 3 + w] + pos[b * 3 + w] + pos[c * 3 + w]) / 3); punkt(m, 1, PR[a]); saum.push(m); const v = kopie(m, PR[b]), u = kopie(m, PR[c]); ind.push(a, p[a], m, a, m, r[a], b, q[b], v, b, v, p[b], c, r[c], u, c, u, q[c]); continue; }
+      if (A === E) [a, b, c] = [b, c, a]; else if (A === D) [a, b, c] = [c, a, b];   // a hat die andere Farbe
+      const p = naht(a, b), q = naht(a, c); ind.push(a, p[a], q[a], p[b], b, c, p[b], c, q[c]);
+    }
+  }
+  /* Wo ein aufgemaltes Muster die Farbe wechselt, wird das Netz feiner */
   for (let r = 0; r < fein; r++) {
     const M = new Map(), alt = ind.splice(0), W = Math.sqrt, naht = (a, b) => { a *= 3; b *= 3; return Math.abs(W(Math.max(0, col[a])) - W(Math.max(0, col[b]))) + Math.abs(W(Math.max(0, col[a + 1])) - W(Math.max(0, col[b + 1]))) + Math.abs(W(Math.max(0, col[a + 2])) - W(Math.max(0, col[b + 2]))) > .17; };
     const mitte = (a, b) => { if (a > b) [a, b] = [b, a]; const k = a * 1e6 + b; let m = M.get(k); if (m === undefined) { m = -1; if (naht(a, b)) { m = pos.length / 3; for (let q = 0; q < 3; q++) pos.push((pos[a * 3 + q] + pos[b * 3 + q]) / 2); punkt(m, 1); } M.set(k, m); } return m; };
@@ -245,6 +280,7 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009, fein = 0) => {
       else p < 0 ? ind.push(c, s, q, s, a, q, a, b, q) : q < 0 ? ind.push(a, p, s, p, b, s, b, c, s) : ind.push(b, q, p, q, c, p, c, a, p);
     }
   }
+  for (const i of saum) for (let q = 0; q < 3; q++) col[i * 3 + q] *= .8; /* ein Hauch Schatten in der Naht */
   const G = new T.BufferGeometry();
   G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new T.Float32BufferAttribute(col, 3));
   if (knochen) { G.setAttribute('skinIndex', new T.Uint16BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.Float32BufferAttribute(sw, 4)); }
@@ -285,13 +321,15 @@ PB.bild = bild;
 const misch = (a, b, t) => '#' + F(a).lerp(F(b), t).getHexString();
 /* Augenformen: i/o = innerer und äußerer Winkel, t/u = Bogen oben und unten, r = Iris (breit, hoch, Mitte), b = Braue innen, Mitte, außen */
 const BLICK = { klar: { i: 150, o: 132, t: [80, 66], u: [214, 236], r: [54, 74, 146], b: [38, 6, 40] }, sanft: { i: 144, o: 150, t: [70, 62], u: [226, 238], r: [58, 76, 146], b: [24, 2, 48] }, scharf: { i: 168, o: 108, t: [116, 70], u: [196, 230], r: [50, 66, 148], b: [62, 26, 18] }, muede: { i: 152, o: 144, t: [104, 100], u: [216, 234], r: [52, 70, 150], b: [36, 20, 44], lid: 10, ring: 1 }, gross: { i: 148, o: 134, t: [54, 44], u: [230, 250], r: [66, 88, 142], b: [22, -8, 30] }, schmal: { i: 158, o: 132, t: [106, 96], u: [198, 212], r: [48, 58, 150], b: [48, 24, 38] } };
+/* Stimmung verschiebt Brauen, Lid und Iris der eigenen Augenform */
+const MIENE = { wut: B => ({ b: [B.b[0] + 30, B.b[1] + 20, B.b[2] - 8], t: [B.t[0] + 16, B.t[1] + 2], r: [B.r[0] * .92, B.r[1] * .92, B.r[2]] }), trauer: B => ({ b: [Math.max(12, B.b[0] - 26), B.b[1] + 10, B.b[2] + 26], t: [B.t[0] + 4, B.t[1] + 18] }), staunen: B => ({ b: [Math.max(12, B.b[0] - 16), Math.max(-10, B.b[1] - 14), B.b[2] - 10], t: [B.t[0] - 16, B.t[1] - 14], u: [B.u[0] + 6, B.u[1] + 6], r: [B.r[0] * .84, B.r[1] * .86, B.r[2] - 2], lid: 0 }), freude: B => ({ b: [B.b[0] - 6, Math.max(-8, B.b[1] - 8), B.b[2]], u: [B.u[0] - 14, B.u[1] - 14] }) };
 const auge = (f, zu, lid, stil) => bild('a' + f + zu + lid + stil, 256, 256, g => {
   g.lineCap = g.lineJoin = 'round';
   if (zu) {
     g.strokeStyle = lid; g.lineWidth = 17; g.beginPath();
     if (zu === 'froh' && (stil === 'finster' || stil === 'hohl')) { g.strokeStyle = '#120a0e'; g.lineWidth = 58; g.moveTo(44, 120); g.lineTo(212, 136); g.stroke(); g.strokeStyle = f; g.lineWidth = 17; g.beginPath(); g.moveTo(60, 124); g.lineTo(196, 134); g.stroke(); return; }
-    if (zu === 'froh' && stil.startsWith('ernst')) { g.moveTo(44, 126); g.quadraticCurveTo(128, 104, 212, 126); }
-    else if (zu === 'froh') { g.moveTo(42, 160); g.quadraticCurveTo(128, 62, 214, 160); }
+    if (stil.startsWith('ernst')) { /* Menschen: Lidbogen mit Wimpern, die Braue bleibt stehen */ const [, bl, bf = '#2a1a1c', dick] = stil.split(':'), b = (Object.hasOwn(BLICK, bl) ? BLICK[bl] : BLICK.klar).b, w = dick ? 11 : 7.5, h = zu === 'froh' ? -8 : 4; g.fillStyle = bf; g.beginPath(); g.moveTo(36, b[0] + h - w * .7); g.quadraticCurveTo(140, b[1] + h - w, 240, b[2] + h); g.quadraticCurveTo(140, b[1] + h + w * 1.3, 36, b[0] + h + w); g.closePath(); g.fill(); g.strokeStyle = '#160e14'; g.lineWidth = 14; g.beginPath(); if (zu === 'ko') { g.moveTo(60, 100); g.lineTo(196, 186); g.moveTo(196, 100); g.lineTo(60, 186); } else if (zu === 'froh') { g.moveTo(38, 166); g.quadraticCurveTo(128, 74, 222, 158); } else { g.moveTo(34, 158); g.quadraticCurveTo(128, 214, 224, 152); } g.stroke(); if (!dick && zu !== 'ko') { g.lineWidth = 7; g.beginPath(); g.moveTo(222, zu === 'froh' ? 158 : 152); g.lineTo(246, zu === 'froh' ? 150 : 164); g.stroke(); } return; }
+    if (zu === 'froh') { g.moveTo(42, 160); g.quadraticCurveTo(128, 62, 214, 160); }
     else if (zu === 'ko') { g.moveTo(60, 80); g.lineTo(196, 176); g.moveTo(196, 80); g.lineTo(60, 176); }
     else { g.moveTo(40, 130); g.quadraticCurveTo(128, 196, 216, 130); }
     g.stroke(); return;
@@ -317,7 +355,7 @@ const auge = (f, zu, lid, stil) => bild('a' + f + zu + lid + stil, 256, 256, g =
   }
   /* Anime-Auge für Menschen: stil = ernst:Blick:Brauenfarbe:kräftig. Hohe Iris mit Strahlen, Wimpernbogen, Lidfalte, Braue in Haarfarbe */
   if (stil.startsWith('ernst')) {
-    const [, blick = 'klar', braue = '#2a1a1c', dick = ''] = stil.split(':'), B = Object.hasOwn(BLICK, blick) ? BLICK[blick] : BLICK.klar, { i, o, t, u, r, b } = B, lid2 = B.lid || 0;
+    const [, blick = 'klar', braue = '#2a1a1c', dick = ''] = stil.split(':'), [bl, mi] = blick.split('+'), B0 = Object.hasOwn(BLICK, bl) ? BLICK[bl] : BLICK.klar, B = MIENE[mi] ? { ...B0, ...MIENE[mi](B0) } : B0, { i, o, t, u, r, b } = B, lid2 = B.lid || 0;
     const fo = () => { g.beginPath(); g.moveTo(34, i); g.bezierCurveTo(56, t[0], 170, t[1], 226, o); g.bezierCurveTo(214, u[0], 96, u[1], 34, i); g.closePath(); }, cy = r[2]; fo(); g.save(); g.clip(); g.fillStyle = '#f3eeea'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(120,70,80,.2)'; g.beginPath(); g.ellipse(34, i, 26, 30, 0, 0, 7); g.fill();
     const v = g.createLinearGradient(0, cy - r[1], 0, cy + r[1]); v.addColorStop(0, misch(f, '#0a0618', .84)); v.addColorStop(.42, misch(f, '#0a0618', .18)); v.addColorStop(.7, f); v.addColorStop(1, misch(f, '#ffffff', .62)); g.fillStyle = v; g.beginPath(); g.ellipse(132, cy, r[0], r[1], 0, 0, 7); g.fill();
     /* Strahlen in der Iris und ein heller Halbmond unten */ g.save(); g.clip(); g.strokeStyle = misch(f, '#ffffff', .55); g.globalAlpha = .34; g.lineWidth = 4; for (let n = 0; n < 15; n++) { const a = .35 + n / 14 * 2.45; g.beginPath(); g.moveTo(132 + Math.cos(a) * r[0] * .45, cy + Math.sin(a) * r[1] * .5); g.lineTo(132 + Math.cos(a) * r[0] * .88, cy + Math.sin(a) * r[1] * .88); g.stroke(); } g.globalAlpha = .5; g.lineWidth = 11; g.beginPath(); g.ellipse(132, cy, r[0] * .74, r[1] * .78, 0, .55, 2.6); g.stroke(); g.restore();
@@ -353,7 +391,11 @@ const schnauze = (nase, strich, art) => bild('s' + nase + strich + art, 256, 200
   if (art === 'mensch' || art === 'frau') {
     const w = art === 'frau'; g.fillStyle = strich; g.globalAlpha = .5; g.beginPath(); g.moveTo(134, 4); g.quadraticCurveTo(146, 34, 164, 56); g.quadraticCurveTo(150, 70, 130, 68); g.quadraticCurveTo(138, 38, 134, 4); g.fill(); g.globalAlpha = .9; g.strokeStyle = strich; g.lineWidth = 6; g.beginPath(); g.moveTo(104, 64); g.quadraticCurveTo(128, 78, 154, 64); g.stroke(); g.globalAlpha = .75; g.fillStyle = '#fff4ea'; g.beginPath(); g.ellipse(122, 46, 7, 10, .15, 0, 7); g.fill();
     const L = misch(nase, '#1c0c10', .62), li = (al, ...P) => { g.globalAlpha = al; g.beginPath(); g.moveTo(P[0], P[1]); for (let q = 2; q < P.length; q += 4) g.quadraticCurveTo(P[q], P[q + 1], P[q + 2], P[q + 3]); }, strichen = (d, ...P) => { li(1, ...P); g.strokeStyle = L; g.lineWidth = d; g.stroke(); }, lippe = P => { li(w ? .72 : .36, ...P); g.closePath(); g.fillStyle = nase; g.fill(); };
-    if (mund === 'laecheln') { lippe([80, 142, 104, 140, 128, 146, 152, 140, 176, 142, 156, 184, 128, 184, 100, 184, 80, 142]); strichen(7, 72, 138, 98, 162, 128, 162, 158, 162, 184, 138); strichen(5, 66, 132, 70, 142, 78, 142); strichen(5, 190, 132, 186, 142, 178, 142); }
+    /* Offene Formen zum Sprechen: b halbe Breite, h Höhe, y Oberlippe */
+    const mundauf = (b, h, y, zahn, zunge) => { const um = () => li(1, 128 - b, y, 128, y - h * .28, 128 + b, y, 128 + b * .82, y + h, 128, y + h, 128 - b * .82, y + h, 128 - b, y); um(); g.closePath(); g.fillStyle = '#4a1420'; g.fill(); g.save(); g.clip(); if (zahn) { g.fillStyle = '#f6efe2'; g.fillRect(128 - b, y - h * .3, b * 2, h * zahn + h * .3); } if (zunge) { g.fillStyle = '#c8606c'; g.beginPath(); g.ellipse(128, y + h * 1.02, b * .62, h * .36, 0, 0, 7); g.fill(); } g.restore(); um(); g.closePath(); g.strokeStyle = L; g.lineWidth = 5.5; g.stroke(); };
+    if (mund === 'auf') mundauf(34, 34, 144, .24, 1); else if (mund === 'breit') mundauf(40, 18, 148, .42, 0); else if (mund === 'gross') mundauf(32, 48, 138, .16, 1); else if (mund === 'lach') mundauf(52, 42, 140, .3, 1);
+    else if (mund === 'rund') { g.globalAlpha = 1; g.fillStyle = '#4a1420'; g.strokeStyle = L; g.lineWidth = 6; g.beginPath(); g.ellipse(128, 156, 17, 16, 0, 0, 7); g.fill(); g.stroke(); }
+    else if (mund === 'laecheln') { lippe([80, 142, 104, 140, 128, 146, 152, 140, 176, 142, 156, 184, 128, 184, 100, 184, 80, 142]); strichen(7, 72, 138, 98, 162, 128, 162, 158, 162, 184, 138); strichen(5, 66, 132, 70, 142, 78, 142); strichen(5, 190, 132, 186, 142, 178, 142); }
     else if (mund === 'schief') { lippe([86, 152, 112, 142, 130, 146, 150, 138, 176, 134, 160, 172, 128, 176, 100, 172, 86, 152]); strichen(7, 78, 154, 110, 160, 136, 152, 164, 144, 186, 128); strichen(5, 184, 118, 194, 126, 190, 138); }
     else if (mund === 'streng') { lippe([88, 154, 112, 138, 128, 144, 144, 138, 168, 154, 150, 174, 128, 174, 106, 174, 88, 154]); strichen(7, 78, 162, 104, 146, 128, 148, 152, 146, 178, 162); }
     else if (mund === 'zahn') { li(1, 76, 138, 128, 150, 180, 138, 172, 184, 128, 186, 84, 184, 76, 138); g.closePath(); g.fillStyle = '#4a1420'; g.fill(); g.save(); g.clip(); g.fillStyle = '#f6efe2'; g.beginPath(); g.rect(80, 130, 96, 28); g.fill(); g.fillStyle = '#2a0a12'; g.beginPath(); g.rect(130, 136, 15, 24); g.fill(); g.fillStyle = '#c8606c'; g.beginPath(); g.ellipse(126, 190, 32, 16, 0, 0, 7); g.fill(); g.restore(); strichen(6, 72, 136, 128, 150, 184, 136); li(1, 78, 142, 84, 184, 128, 186, 172, 184, 178, 142); g.lineWidth = 5; g.stroke(); }
@@ -421,7 +463,10 @@ function decalGeo(R, d, kp) {
     const o = d.off || .008; P.push(x + sn * o - kp[0], ry - kp[1], z + cs * o - kp[2]); U.push(d.flip ? 1 - i / n : i / n, j / n);
   }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1; ind.push(a, b, c + 1, a, c + 1, c); }
-  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(ind); if (d.art === 'mantel') G.computeVertexNormals(); return G;
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(ind); if (d.art === 'mantel' || d.haut) G.computeVertexNormals();
+  /* Gemaltes auf der Haut übernimmt ihre geglätteten Normalen und liegt so immer im selben Licht */
+  if (d.haut && R.nor) { const N = G.attributes.normal.array, v = new T.Vector3(), w = new T.Vector3(), h = F(d.haut); for (let i = 0; i < P.length; i += 3) { const e = R.nor(P[i] + kp[0], P[i + 1] + kp[1], P[i + 2] + kp[2], d.b, h.r, h.g, h.b); if (!e) continue; w.set(e[0], e[1], e[2]).normalize(); v.set(N[i], N[i + 1], N[i + 2]).lerp(w, e[3]).normalize(); N[i] = v.x; N[i + 1] = v.y; N[i + 2] = v.z; } }
+  return G;
 }
 /* Anime-Trick: Gesichter bekommen Normalen einer glatten Kugel, damit Nase und Wangen keine Schattenflecken werfen */
 function glaette(G, R) { const A = G.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, I = A.skinIndex.array, v = new T.Vector3(), w = new T.Vector3(); for (let i = 0; i < P.length; i += 3) { const e = R.nor(P[i], P[i + 1], P[i + 2], R.kn[I[i / 3 * 4]][0], C[i], C[i + 1], C[i + 2]); if (!e) continue; w.set(e[0], e[1], e[2]).normalize(); v.set(N[i], N[i + 1], N[i + 2]).lerp(w, e[3]).normalize(); N[i] = v.x; N[i + 1] = v.y; N[i + 2] = v.z; } }
@@ -496,8 +541,8 @@ PB.Figur = class {
     R.bilder.forEach((d, i) => {
       if (d.art === 'mantel') { const e = new T.Mesh(c.dec[i], PB.toon({ map: d.maler ? d.maler() : d.schlips ? anzug(d.f, d.schlips, d.nadel, d.orden) : mantel(d.f, d.hemd, d.metall), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, figur: 1, malen: 0, rim: .1 })); e.renderOrder = 2; this.k(d.b).add(e); return; }
       const map = d.art === 'auge' ? auge(d.f, '', d.lid || '#1a1020', d.stil || '') : d.art === 'rot' ? roete : d.art === 'zeichen' ? zeichen(d.f) : schnauze(d.f || '#d9848a', d.strich || '#2b1d2e', d.form || 'nase');
-      const e = new T.Mesh(c.dec[i], new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: T.DoubleSide }));
-      e.renderOrder = 2; this.k(d.b).add(e);
+      const LAGE = { map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, e = new T.Mesh(c.dec[i], d.haut ? PB.toon({ ...LAGE, polygonOffsetUnits: -8, figur: 1, malen: 0, rim: 0, ...(d.art === 'auge' ? { color: '#a8a4a8', emissive: '#6e6a70', emissiveMap: map } : {}) }) /* Augen nehmen Licht und Schatten an, bleiben aber etwas heller als die Haut */ : new T.MeshBasicMaterial({ ...LAGE, side: T.DoubleSide }));
+      e.renderOrder = 2; e.receiveShadow = !!d.haut; this.k(d.b).add(e); if (/^(mensch|frau):/.test(d.form || '')) this.mundbild = { e, d, m: '' };
       if (d.art === 'auge') this.augen.push({ e, d });
     });
     for (const h of R.haare) { // Schnurrhaare
@@ -508,7 +553,9 @@ PB.Figur = class {
     c.teile.forEach((q, i) => { let k = this.k(q.an ? q.an[0] : R.teile[i].b); if (q.an && q.an[0] !== R.teile[i].b) { const v = new T.Group(); v.position.set(q.an[1], q.an[2], q.an[3]); k.add(v); k = v; } if (q.fest) { const e = new T.Mesh(q.fest, zierMat ||= PB.toon({ vertexColors: true, figur: 1, malen: 0, rim: .3 })); e.castShadow = true; k.add(e, new T.Mesh(q.fest, zierRand ||= PB.kontur(.0035, '#140e10', 0, 1))); } if (q.glut) k.add(new T.Mesh(q.glut, zierGlut ||= new T.MeshBasicMaterial({ vertexColors: true }))); });
     this.t = Math.random() * 9; this.zust = 'ruhe'; this.zt = 0; this.tempo = 0; this.blinz = 1 + Math.random() * 3; this.blitz = 0; this.auge('');
   }
-  auge(z) { if (this.az === z) return; this.az = z; for (const { e, d } of this.augen) e.material.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', d.stil || ''); }
+  auge(z, mi = '') { if (z) mi = ''; if (this.az === z + mi) return; this.az = z + mi; for (const { e, d } of this.augen) { const s = d.stil || '', M = e.material; M.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', mi && s.startsWith('ernst') ? s.replace(/^(ernst:[^:]*)/, '$1+' + mi) : s); if (M.emissiveMap) M.emissiveMap = M.map; } }
+  /* Mundform beim Sprechen; '' ist der eigene Ruhemund */
+  mund(m) { const q = this.mundbild; if (!q || q.m === m) return; q.m = m; q.e.material.map = schnauze(q.d.f, q.d.strich, m ? q.d.form.split(':')[0] + ':' + m : q.d.form); }
   weg() { this.g.removeFromParent(); this.mat.dispose(); this.innen.children.forEach(m => m.material?.userData.alle || m.material?.dispose()); }
   schiller(v) { (this.mat.userData.sch ||= { value: 0 }).value = v ? 1 : 0; return this; }
   setze(z) { if (this.zust !== z || z === 'treffer' && this.zt > .09) { this.schnapp?.(); this.zust = z; this.zt = 0; } }
