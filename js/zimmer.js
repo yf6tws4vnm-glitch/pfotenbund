@@ -44,7 +44,7 @@ ZI.LOSE = {
   Edda: { wo: 'In Band 203', t: '„Wen soll es treffen?“ „Vorschlag: Wir hören damit auf.“ Daneben ein Stempel: „Abgelehnt. Sieben zu eins.“', buch: 203, tipp: 'Hundert Bände, alle nummeriert. Einer steht ein Stück heraus, aber du siehst nicht, welcher. Ein Jahr, in dem Lindental gelost hat, steht im Zählbuch des Zählers.' },
   Willem: { wo: 'Unter Willems Kissen', t: 'Der Zettel ist angebissen. „Ergebnis, einstimmig bis auf Edda: Es trifft, wer als Nächstes mit einem Tier durch das Tor kommt.“ Das Datum ist der Tag deiner Ankunft.', nacht: 1, wer: 'Willem', tipp: 'Unter dem Kissen liegen nur Krümel. Papierkrümel. Den Rest hat er bei sich. Er schläft bestimmt darauf.' }
 };
-ZI.NAMEN = Object.keys(ZI.HAEUSER);
+ZI.NAMEN = Object.keys(ZI.LOSE);
 /* Wer liegt gerade in welchem Haus im Bett? */
 ZI.slot = (tag, h) => { let s = null; for (const q of tag) if (q[0] <= h && (!s || q[0] > s[0])) s = q; return s || tag.reduce((a, q) => q[0] > a[0] ? q : a); };
 ZI.schlaefer = (k, h, L = PB.DORFLEUTE) => (ZI.HAEUSER[k]?.betten || []).map(b => b[0]).filter(n => L[n] && ZI.slot(L[n].tag, h)[1] === 'haus');
@@ -84,7 +84,9 @@ const M = {
   fenster(Z, w, a, y = 1.65, bw = 1, bh = 1.1) { const m = wand(Z, w, a), h = Z.H.holz; for (const e of [-1, 1]) m.box(h, .1, bh + .2, .14, e * (bw / 2 + .05), y, .04); m.box(h, bw + .3, .1, .16, 0, y + bh / 2 + .05, .05).box(hell(h, .1), bw + .36, .09, .28, 0, y - bh / 2 - .05, .1).box(h, .05, bh, .06, 0, y, .05).box(h, bw, .05, .06, 0, y + .1, .05); for (const e of [-1, 1]) m.box(Z.H.stoff, .26, bh + .24, .07, e * (bw / 2 + .06), y, .13, 0, 0, e * .03).box(hell(Z.H.stoff, .12), .07, bh + .22, .09, e * (bw / 2 - .02), y, .14, 0, 0, e * .03); m.box(dunkel(h, .1), bw + .7, .06, .06, 0, y + bh / 2 + .2, .16); Z.F.push([w, a, y, bw, bh]); },
   leine(Z, x1, z1, x2, z2, y, L) { Z.b.stab('#4a3a2e', [x1, y, z1], [x2, y, z2], .012); L.forEach(([f, art], i) => { const k = (i + .7) / (L.length + .4), x = x1 + (x2 - x1) * k, z = z1 + (z2 - z1) * k; if (art === 'kraut') Z.b.keg(f, .1, .34, x, y - .18, z, PI, 0, 0, { n: 7 }).zyl('#7a5a3a', .03, .03, .06, x, y - .02, z, 0, 0, 0, { n: 6 }); else if (art === 'fisch') Z.b.kug(f, .1, x, y - .24, z, { s: [.55, 1.7, .9], n: 8, m: 6 }).keg(f, .08, .12, x, y - .45, z, 0, 0, 0, { n: 5 }); else Z.b.box(f, .34, .42, .03, x, y - .22, z, 0, Math.atan2(-(z2 - z1), x2 - x1)); }); }
 };
-const wand = (Z, w, a) => { const { b, t } = Z.H; return w === 'N' ? lok(Z.w.N, a, -t / 2, 0) : w === 'O' ? lok(Z.w.O, b / 2, a, -PI / 2) : lok(Z.w.W, -b / 2, a, PI / 2); };
+const wand = ZI.wand = (Z, w, a) => { const { b, t } = Z.H; return w === 'N' ? lok(Z.w.N, a, -t / 2, 0) : w === 'O' ? lok(Z.w.O, b / 2, a, -PI / 2) : lok(Z.w.W, -b / 2, a, PI / 2); };
+
+ZI.bau = { M, lok, wand, hell, dunkel, BUCH };
 
 /* ---------- Einrichtung je Haus ---------- */
 const RAUM = {
@@ -109,12 +111,12 @@ ZI.baue = (A, k, guete = 1) => {
   Object.assign(W, { c, s, kreise: [], kronen: [], truhen: [], splitter: [], tore: [], rauch: [], ticks: [], lichter: [], stege: [], huepf: [], lampen: [], bewohner: [], siegel: null, siegelZu: false, stadt: null, leben: null, fangen: null });
   let saat = [...k].reduce((a, q) => a * 31 + q.charCodeAt(0) & 0xffffff, 7) + 1; const z = () => (saat = saat * 16807 % 2147483647) / 2147483647, neu = () => { const b = new Bau(); b.still = 0; return b; }, Z = { H, z, b: neu(), w: { N: neu(), O: neu(), W: neu() }, E: [], K: [], L: W.lampen, F: [], flamme: [] };
   /* Boden und Wände: Wände sind nur von innen zu sehen, die Kamera schaut von außen hindurch */
-  const fl = dielen(mix(H.holz, '#a87e58', .4)); fl.wrapS = fl.wrapT = T.RepeatWrapping; const bo = new T.PlaneGeometry(H.b, H.t).rotateX(-PI / 2), uv = bo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * H.b / 2.6, uv.getY(i) * H.t / 2.6); const boden = new T.Mesh(bo, PB.toon({ map: fl, rim: 0, malen: 0 })); boden.receiveShadow = true; s.add(boden);
+  const fl = dielen(H.dielen || mix(H.holz, '#a87e58', .4)); fl.wrapS = fl.wrapT = T.RepeatWrapping; const bo = new T.PlaneGeometry(H.b, H.t).rotateX(-PI / 2), uv = bo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * H.b / 2.6, uv.getY(i) * H.t / 2.6); const boden = new T.Mesh(bo, PB.toon({ map: fl, rim: 0, malen: 0 })); boden.receiveShadow = true; s.add(boden);
   const pw = putz(H.wand); pw.wrapS = T.RepeatWrapping; const wm = PB.toon({ map: pw, rim: 0, malen: .1 }); for (const [w, l, x, zz, r] of [['N', H.b, 0, -t2, 0], ['S', H.b, 0, t2, PI], ['O', H.t, b2, 0, -PI / 2], ['W', H.t, -b2, 0, PI / 2]]) { const g = new T.PlaneGeometry(l, hoch), q = g.attributes.uv; for (let i = 0; i < q.count; i++) q.setX(i, q.getX(i) * l / 2.75); const m = new T.Mesh(g, wm); m.position.set(x, hoch / 2, zz); m.rotation.y = r; m.receiveShadow = true; s.add(m); }
   /* Balken gehören zu ihrer Wand und verschwinden mit ihr */
   const G = {}, balken = (b, l, m) => { m.box(H.holz, l, .16, .1, 0, .08, .04).box(H.holz, l + .2, .2, .22, 0, hoch - .06, .02); const n = Math.round(l / 1.9); for (let i = 0; i <= n; i++) m.box(mix(H.holz, '#1c1418', .1), .16, hoch, .1, (i / n - .5) * (l - .1), hoch / 2, .03); };
   balken(Z.w.N, H.b, wand(Z, 'N', 0)); balken(Z.w.O, H.t, wand(Z, 'O', 0)); balken(Z.w.W, H.t, wand(Z, 'W', 0));
-  for (const [n, x, zz, r, kl] of H.betten) { if (k !== 'Familie' || n !== '') M.bett(Z, x, zz, r, H.stoff, kl); } RAUM[k](Z); M.matte(Z, H.tuer, t2 - .42);
+  for (const [n, x, zz, r, kl] of H.betten) { if (k !== 'Familie' || n !== '') M.bett(Z, x, zz, r, H.stoff, kl); } (RAUM[k] || PB.wohnung.raum)(Z, k); M.matte(Z, H.tuer, t2 - .42);
   { const g = Z.b.fertig(.018); s.add(g); } for (const w of 'NOW') { G[w] = Z.w[w].fertig(.016); s.add(G[w]); }
   /* Tür: Licht fällt von draußen auf die Matte */
   const spalt = new T.Mesh(new T.PlaneGeometry(1.1, 1.5).rotateX(-PI / 2), strahl()); spalt.position.set(H.tuer, .045, t2 - .75); spalt.rotation.y = 0; s.add(spalt);
@@ -131,7 +133,7 @@ ZI.baue = (A, k, guete = 1) => {
   const E = Z.E, K = [...Z.K]; for (const e of E) { e[2] += .02; e[3] += .02; }
   W.hoehe = W.boden = () => 0; W.steil = () => 0; W.nass = () => false; W.weg = () => 0; W.aufSteg = () => true; W.inKrone = () => false;
   W.schieb = (p, r = .32) => { r = Math.min(r, .34); for (const [x, zz, w, t] of E) { const dx = p.x - x, dz = p.z - zz, u = w + r - Math.abs(dx), v = t + r - Math.abs(dz); if (u > 0 && v > 0) { if (u < v) p.x += Math.sign(dx || 1) * u; else p.z += Math.sign(dz || 1) * v; } } for (const [x, zz, q] of K) { const dx = p.x - x, dz = p.z - zz, d = Math.hypot(dx, dz), m = q + r; if (d < m && d > 1e-4) { p.x = x + dx / d * m; p.z = zz + dz / d * m; } } p.x = Math.max(-b2 + r, Math.min(b2 - r, p.x)); p.z = Math.max(-t2 + r, Math.min(t2 - r, p.z)); p.y = 0; };
-  const tuer = [H.tuer, t2 - .75]; W.innen = { k, name: H.n, H, tuer, laerm: 0, wach: false, schlaf: [], DI, betten: {}, passt: L => passt(W, L) };
+  const tuer = [H.tuer, t2 - .75]; W.innen = { k, name: H.n, H, tuer, laerm: 0, wach: false, schlaf: [], DI, betten: {}, passt: L => passt(W, L), Z }; if (Z.tafeln) PB.wohnung.fertig(W, k, G);
   for (const n of ZI.schlaefer(k, PB.stunde())) legeHin(W, n);
   const farbe = new T.Color(), sf = new T.Color(); let uhr = 1;
   W.tick = (dt, pos) => { const t = U.uZeit.value, g = PB.tag(), I = W.innen; staub(dt, pos); PB.lichtTick?.();
@@ -142,7 +144,7 @@ ZI.baue = (A, k, guete = 1) => {
     for (const d of DI) { d.t = Math.max(0, d.t - dt * 3); d.m.rotation.x = .012 + Math.sin(d.t * 9) * d.t * .07; }
     for (const n in I.betten) { const b = I.betten[n]; b.decke.scale.y = 1 + .1 * Math.sin(t * 1.5 + b.ph); if ((b.z -= dt) < 0 && !I.wach) { b.z = 1.7 + R(); PB.fx.stoss(s, V(b.x + .1, 1.15, b.zz), '#dfe8ff', 'zzz', 1, { kraft: .25, hoch: .7, schwer: -.3, dauer: 2, gr: .34 }); } }
     if ((uhr -= dt) < 0) { uhr = 1; wechsel(W); } laerm(W, dt, pos); };
-  W.ab = () => { for (const n in W.innen.betten) W.innen.betten[n].f.weg(); PB.entsorge(s); balkenWeg(); };
+  W.ab = () => { for (const n in W.innen.betten) W.innen.betten[n].f.weg(); W.innen.weg?.forEach(f => f()); PB.entsorge(s); balkenWeg(); };
   return W;
 };
 /* Wer schläft, liegt auf dem Rücken unter der eigenen Decke */
@@ -182,9 +184,9 @@ ZI.tuer = async k => {
   if (da.length) { fx('klopf'); const i = await UI.wahl({ titel: H.n, text: `<p>Drinnen schnarcht ${da.length > 1 ? 'es zweistimmig' : 'jemand'}. Die Tür ist nicht abgeschlossen. In Lindental klaut niemand. Man verschwindet nur.</p>`, zurueck: 'Weitergehen', opt: [{ t: 'Leise hineinschleichen', rot: true, info: 'Nur geduckt bist du still genug. Helle Dielen knarren.' }, { t: 'Anklopfen' }] }); if (i < 0) return; if (i === 1) { const n = S.W.bewohner.find(q => da.includes(q.name)); return n && PB.dorf.reden(n); } }
   await S.hinein(k);
 };
-ZI.orte = (L, O, W) => { for (const k of ZI.NAMEN) { const o = O['h' + k]; if (o) L.push({ x: o[0], z: o[1], r: 1.75, t: () => W.fangen ? null : 'Eintreten: ' + ZI.HAEUSER[k].n, tu: () => ZI.tuer(k) }); } };
+ZI.orte = (L, O, W) => { for (const k of ZI.NAMEN) { const o = O['h' + k]; if (o) L.push({ x: o[0], z: o[1], r: 1.75, t: () => W.fangen ? null : 'Eintreten: ' + ZI.HAEUSER[k].n, tu: () => ZI.tuer(k) }); } PB.wohnung.orte(L, O); };
 /* Nach dem Eintreten */
-ZI.angekommen = async W => { const I = W.innen, d = D(), zu = passt(W, SP().folge); if (I.schlaf.length) UI.meld(`Pst! ${I.schlaf.join(' und ')} ${I.schlaf.length > 1 ? 'schlafen' : 'schläft'}. Bleib geduckt.`, 3600); else if (zu.length) UI.meld(`${zu.join(' und ')} ${zu.length > 1 ? 'passen' : 'passt'} nicht durch die Tür und ${zu.length > 1 ? 'warten' : 'wartet'} draußen.`, 3400); else UI.meld(I.name, 2400); if (!d.warDrin && !I.schlaf.length) { d.warDrin = 1; setTimeout(() => SP().W === W && SP().frei() && UI.meld('Niemand hier. Sieh dich in Ruhe um. Nachts liegt in jedem Haus jemand im Bett.', 4600), 3000); } };
+ZI.angekommen = async W => { const I = W.innen, d = D(), zu = passt(W, SP().folge); if (PB.wohnung.ist(I.k)) return PB.wohnung.angekommen(W, zu); if (I.schlaf.length) UI.meld(`Pst! ${I.schlaf.join(' und ')} ${I.schlaf.length > 1 ? 'schlafen' : 'schläft'}. Bleib geduckt.`, 3600); else if (zu.length) UI.meld(`${zu.join(' und ')} ${zu.length > 1 ? 'passen' : 'passt'} nicht durch die Tür und ${zu.length > 1 ? 'warten' : 'wartet'} draußen.`, 3400); else UI.meld(I.name, 2400); if (!d.warDrin && !I.schlaf.length) { d.warDrin = 1; setTimeout(() => SP().W === W && SP().frei() && UI.meld('Niemand hier. Sieh dich in Ruhe um. Nachts liegt in jedem Haus jemand im Bett.', 4600), 3000); } };
 
 /* ---------- Dinge im Raum ---------- */
 const gezeigt = new Map(), zettel = (n, t) => UI.hinweis(n, `<p class="zaehlseite">${t}</p>`, 'Einstecken');
@@ -203,7 +205,7 @@ const ART = {
 ZI.innen = W => {
   const I = W.innen, H = I.H, L = [{ x: I.tuer[0], z: I.tuer[1] + .3, r: .95, t: () => 'Hinausgehen', tu: () => SP().hinaus() }];
   for (const [i, [x, z, r, t, q]] of H.dinge.entries()) L.push({ x, z, r, t: () => I.wach ? null : t, tu: async () => { if (typeof q === 'string') return ART[q](W, I.k); const n = gezeigt.get(I.k + i) || 0; gezeigt.set(I.k + i, n + 1); fx('klick'); await UI.hinweis(t, `<p>${q[n % q.length]}</p>`, 'Weiter'); } });
-  if (I.k === 'Gerolt') L.push({ x: -1.65, z: -1.6, r: 1.1, t: () => I.schlaf.length && !I.wach && !D().key ? 'Schlüssel vom Gürtel nehmen' : null, tu: async () => { if (!PB.schleichen.an) { laut(W, 1); return; } D().key = 1; fx('splitter'); laut(W, .2); UI.meld('Du ziehst den Schlüssel ab. Gerolt murmelt „Drei“ und dreht sich um.', 3400); SP().sichere(); } });
+  if (PB.wohnung.ist(I.k)) L.push(...PB.wohnung.innen(W)); if (I.k === 'Gerolt') L.push({ x: -1.65, z: -1.6, r: 1.1, t: () => I.schlaf.length && !I.wach && !D().key ? 'Schlüssel vom Gürtel nehmen' : null, tu: async () => { if (!PB.schleichen.an) { laut(W, 1); return; } D().key = 1; fx('splitter'); laut(W, .2); UI.meld('Du ziehst den Schlüssel ab. Gerolt murmelt „Drei“ und dreht sich um.', 3400); SP().sichere(); } });
   return L;
 };
 

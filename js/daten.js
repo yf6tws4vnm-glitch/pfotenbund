@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.10.3';
-PB.NEU = 'Das Spiel hält sich jetzt beim Öffnen selbst auf dem neuesten Stand.';
+PB.VERSION = '2.11.0';
+PB.NEU = 'Dein eigenes Haus in Lindental: kaufen, einrichten, darin schlafen und zu zweit besuchen.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

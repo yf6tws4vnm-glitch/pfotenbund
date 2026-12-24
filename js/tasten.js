@@ -21,11 +21,11 @@ new MutationObserver(() => { const w = kasten(); if (TA.steuer && w?.id === 'bef
 
 /* ---------- A und B ---------- */
 TA.a = () => {
-  if (angel()) return $('#angeln').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); const w = kasten();
+  if (TA.sonder && !UI.offen()) return TA.sonder.a();   if (angel()) return $('#angeln').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); const w = kasten();
   if (w) { TA.steuer = true; L.add('steuer'); if (w.classList.contains('unten')) return w.querySelector('[data-zu],.kn')?.click(); const B = knoepfe(w), f = w.querySelector('.fokus'); if (f && B.includes(f)) return f.click(); if (B.length === 1) return B[0].click(); return fokus(erster(w)); }
   const S = SP(); if (!S?.frei()) return; if (S.nahe) S.nahe.tu(); else S.huepf(5.4);
 };
-TA.b = () => { if (angel()) return dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', cancelable: true })); const w = kasten(); if (w) { const z = w.querySelector('[data-zu]'); if (z) z.click(); return true; } return false; };
+TA.b = () => { if (TA.sonder && !UI.offen()) { TA.sonder.b(); return true; } if (angel()) return dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', cancelable: true })); const w = kasten(); if (w) { const z = w.querySelector('[data-zu]'); if (z) z.click(); return true; } return false; };
 kA.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); PB.ton.start(); kA.classList.add('an'); PB.haptik?.(8); TA.a(); });
 /* B halten: rennen, solange gedrückt. Kurz tippen: Dauerlauf an oder aus. */
 let bAb = 0, dauer = false; kB.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); PB.ton.start(); kB.classList.add('an'); PB.haptik?.(8); if (TA.b() !== false) { bAb = 0; return; } bAb = performance.now(); TA.renn = true; try { kB.setPointerCapture(e.pointerId); } catch {} });
@@ -45,7 +45,7 @@ let takt = 0; const GP0 = {};
 TA.tick = dt => {
   if ((takt += dt) > .12) { takt = 0; stand(); kA.classList.toggle('da', !!SP()?.nahe); }
   const g = navigator.getGamepads ? [...navigator.getGamepads()].find(q => q && q.connected) : null; TA.x = TA.y = 0; if (!g) return; const an = i => !!g.buttons[i]?.pressed, neu = (k, v) => { const alt = GP0[k]; GP0[k] = v; return v && !alt; }, tot = v => Math.abs(v) < .18 ? 0 : v; let x = tot(g.axes[0] || 0) + an(15) - an(14), y = tot(g.axes[1] || 0) + an(13) - an(12);
-  if (neu('a', an(0))) TA.a(); if (neu('b', an(1))) TA.b(); if (neu('x', an(2)) && SP().frei()) PB.abenteuer.reiten(); if (neu('st', an(9)) && SP().frei()) SP().menue(); TA.renn = dauer || !!bAb || an(1) || an(5);
+  if (neu('a', an(0))) TA.a(); if (neu('b', an(1))) TA.b(); { const s = !UI.offen() && TA.sonder, x2 = neu('x', an(2)), st_ = neu('st', an(9)), y2 = neu('y', an(3)), l = neu('l', an(4)), r = neu('r1', an(5)); if (s) { if (x2) s.x(); if (st_ || y2) s.menue(); if (l || r) s.schulter(r ? 1 : -1); if (TA.sonder && !UI.offen()) s.stock(x, y, dt); return; } if (x2 && SP().frei()) PB.abenteuer.reiten(); if (st_ && SP().frei()) SP().menue(); } TA.renn = dauer || !!bAb || an(1) || an(5);
   if (kasten()) { const r = Math.abs(x) > .5 ? [Math.sign(x), 0] : Math.abs(y) > .5 ? [0, Math.sign(y)] : null, k = r + ''; if (!r) GP0.r = ''; else if (GP0.r !== k || (GP0.w -= dt) < 0) { GP0.w = GP0.r === k ? .15 : .38; GP0.r = k; waehle(...r); } } else { TA.x = x; TA.y = y; SP().umsehen(tot(g.axes[2] || 0) * dt * 2.6 * (PB.stand?.einst.kam || 100) / 100, tot(g.axes[3] || 0) * dt * 1.6); }
 };
 })();

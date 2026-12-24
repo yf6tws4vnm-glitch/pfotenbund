@@ -9,7 +9,12 @@ const el = UI.el = html => { const t = document.createElement('template'); t.inn
 let R, S, C; const bilder = new Map(), kiste = new T.Box3();
 function atelier() { if (R) return; R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); S = new T.Scene(); const h = new T.HemisphereLight('#dfe6f4', '#8a7c92', 1.45), d = new T.DirectionalLight('#fff0e0', 1.6); d.position.set(3, 5, 6); S.add(h, d); C = new T.PerspectiveCamera(26, 1, .1, 80); }
 /* Porträts immer in gleichem Licht: ohne Wolkenschatten, Kerzen, Laternen und Angriffe des Ortes, an dem man gerade steht */
-const neutral = () => { const U = PB.U, w = U.uWolk.value, k = U.uLKs.value.y, l = U.uLampe.value.w, n = U.uDn?.value; U.uWolk.value = 0; U.uLKs.value.y = 0; U.uLampe.value.w = 0; if (U.uDn) U.uDn.value = 0; try { R.render(S, C); } finally { U.uWolk.value = w; U.uLKs.value.y = k; U.uLampe.value.w = l; if (U.uDn) U.uDn.value = n; } };
+const neutral = () => { const U = PB.U, w = U.uWolk.value, k = U.uLKs.value.y, l = U.uLampe.value.w, n = U.uDn?.value, d = U.uDurch.value; U.uDurch.value = 0; U.uWolk.value = 0; U.uLKs.value.y = 0; U.uLampe.value.w = 0; if (U.uDn) U.uDn.value = 0; try { R.render(S, C); } finally { U.uDurch.value = d; U.uWolk.value = w; U.uLKs.value.y = k; U.uLampe.value.w = l; if (U.uDn) U.uDn.value = n; } };
+/* Bild eines Gegenstands: Kamera schräg von vorn, passend zur Größe. bau() liefert eine Gruppe */
+const stuecke = new Map(); UI.standbild = (k, bau, schraeg = .55, hoch = .42) => {
+  if (!stuecke.has(k)) { atelier(); R.setPixelRatio(1); R.setSize(224, 224, false); const G = bau(), m = new T.Vector3(), g = new T.Vector3(); S.add(G); G.updateMatrixWorld(true); kiste.setFromObject(G); kiste.getCenter(m); kiste.getSize(g); const w = Math.max(g.length() * .5, .12) / Math.sin(13 * Math.PI / 180) * .9; C.position.set(m.x + Math.sin(schraeg) * Math.cos(hoch) * w, m.y + Math.sin(hoch) * w, m.z + Math.cos(schraeg) * Math.cos(hoch) * w); C.lookAt(m); const l = S.children[0], l0 = l.intensity; l.intensity *= 1.35; neutral(); l.intensity = l0; stuecke.set(k, R.domElement.toDataURL()); S.remove(G); G.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
+  return stuecke.get(k);
+};
 UI.portraet = m => {
   const mensch = !m.art, k = mensch ? 'M' + JSON.stringify(m) : m.art + JSON.stringify(m.rezept || '') + (m.aspekt || '') + (m.f1 || '') + (m.f2 || '') + (m.band || '') + (m.glanz ? 'G' : '');
   if (!bilder.has(k)) {
