@@ -1,2 +1,7 @@
 /* Prüfhilfe: lädt die Klick-Helfer und startet den vorhandenen Spielstand */
 window.start = async (tag = .1) => { document.querySelector('.ab18 [data-j]')?.click(); for (const n of ['automatik', 'abenteuer']) await new Promise(ok => { const s = document.createElement('script'); s.src = 'pruefung/' + n + '.js?' + Date.now(); s.onload = ok; document.head.append(s); }); PB.tagFest = tag; await bis(() => __spiel.modus === 'titel', 30000); await tippe('Weiterspielen'); await bis(() => __spiel.frei(), 30000); await new Promise(r => setTimeout(r, 500)); };
+/* Fingertipp und Steuerkreuz nachstellen */
+window.w = ms => new Promise(r => setTimeout(r, ms));
+const finger = (b, x, y, id, ms) => { const o = { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: id, clientX: x, clientY: y }; b.dispatchEvent(new PointerEvent('pointerdown', o)); return w(ms).then(() => b.dispatchEvent(new PointerEvent('pointerup', o))); };
+window.tipp = (sel, ms = 60) => { const b = typeof sel === 'string' ? document.querySelector(sel) : sel, r = b.getBoundingClientRect(); return finger(b, r.x + r.width / 2, r.y + r.height / 2, 7, ms); };
+window.kreuz = async (dx, dy) => { const b = document.querySelector('.kreuz'), r = b.getBoundingClientRect(); await finger(b, r.x + r.width * (.5 + dx * .35), r.y + r.height * (.5 + dy * .35), 8, 60); await w(60); return document.querySelector('.fokus')?.textContent.slice(0, 22); };

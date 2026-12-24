@@ -105,7 +105,7 @@ input[type=text],select{background:#fff;border:3px solid var(--tinte);border-rad
 .lxknopf{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.lxknopf .kn{flex:1;min-width:0;padding:7px 6px;font-size:13.5px}.lxrechts p{margin:6px 0}.lxrechts h3{margin:13px 0 3px;font-size:16px}.lxinfo{font-size:16.5px}.lxleg{background:var(--gold)}.lxdaten{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.lxdaten div{background:var(--papier2);border-radius:12px;padding:6px 9px;font-size:12.5px;color:var(--leise)}.lxdaten b{display:block;color:var(--tinte);font-size:15.5px}
 .lxorte span,.lxfae span{display:block;padding:2px 0}.lxorte i{display:inline-block;width:24px;font-style:normal;text-align:center;margin-right:4px}.lxfae i{display:inline-block;min-width:50px;font-style:normal;color:var(--leise);font-size:13px}.lxnetz{display:block;width:min(340px,100%);margin:2px auto}.lxnetz text{font-size:13px;font-weight:800;fill:var(--leise)}.lxnetz tspan{fill:var(--tinte);font-size:15px;font-weight:900}.lxflaeche{transform-origin:150px 118px;animation:lxnetz .45s cubic-bezier(.2,1.4,.4,1)}@keyframes lxnetz{from{transform:scale(.1)}}.lxel{line-height:2}.lxkette{display:flex;align-items:center;gap:6px}.lxkette .lxkarte{width:96px}.lxkette em{font-style:normal;font-size:30px;font-weight:900}
 @media(max-width:640px){.lxseite{grid-template-columns:1fr;gap:10px}.lxlinks{position:static;width:min(270px,76vw);justify-self:center}.lxraster{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.lexikon .reihe .kn{padding:8px 10px;font-size:14px}}
-@media(max-height:500px) and (orientation:landscape){.lxseite{grid-template-columns:200px 1fr}.lxtext{margin:2px 0}.lxraster{min-height:90px}}
+@media(max-height:500px) and (orientation:landscape){.lxseite{grid-template-columns:200px 1fr}.lxtext{margin:2px 0}.lxraster{min-height:0}}
 
 /* Handelspaket */
 .paket{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;background:var(--papier2);border:3px dashed rgba(43,29,46,.4);border-radius:16px;padding:9px;margin:5px 0 10px;min-height:46px}.paket>span{background:#fff;border:2.5px solid var(--tinte);border-radius:99px;padding:3px 11px;font-weight:800;font-size:14px}.paket em{color:var(--leise)}.pakete{align-items:stretch}.pakete>div{flex:1;min-width:0;text-align:center}.pakete>span{align-self:center}
@@ -114,3 +114,25 @@ input[type=text],select{background:#fff;border:3px solid var(--tinte);border-rad
 
 .ab18{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,8,18,.93)}.ab18 .fen{text-align:center}.ab18 .reihe{justify-content:center}.siegel18{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;background:#b3122a;color:#fff;border:5px solid var(--tinte);font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .zaehlseite{font-size:19px;line-height:1.55;background:#e8d8b0;border-left:6px solid #7a0e1c;padding:16px 18px;border-radius:4px 16px 16px 4px}.ende{font-size:17.5px;line-height:1.55}
+
+/* Tasten A und B, Steuerkreuz */
+:root{--u0:max(12px,env(safe-area-inset-bottom));--r0:max(12px,env(safe-area-inset-right));--l0:max(12px,env(safe-area-inset-left))}
+#pad{display:none;position:fixed;inset:0;z-index:35;pointer-events:none}body.touch.pad #pad{display:block}
+#pad button{position:absolute;pointer-events:auto;touch-action:none;width:68px;height:68px;border-radius:50%;border:4px solid var(--tinte);color:#fff;font-size:27px;font-weight:900;line-height:1;padding:0;box-shadow:0 5px 0 var(--tinte);transition:transform .06s,box-shadow .06s}
+#pad .a{right:calc(var(--r0) + 4px);bottom:calc(var(--u0) + 44px);background:var(--rot)}#pad .b{right:calc(var(--r0) + 80px);bottom:calc(var(--u0) + 8px);background:#4a4468}#pad button.an{transform:translateY(4px);box-shadow:0 1px 0 var(--tinte)}#pad .b.dauer{background:var(--blau)}#pad .a.da{animation:pulsa .9s infinite alternate}@keyframes pulsa{to{background:#ff8296}}
+.kreuz{display:none;position:absolute;left:calc(var(--l0) + 4px);bottom:calc(var(--u0) + 4px);width:112px;height:112px;pointer-events:auto;touch-action:none}body.fenster .kreuz,body.kampf .kreuz{display:block}
+.kreuz i{position:absolute;background:#4a4468;border:4px solid var(--tinte)}.kreuz .o{left:37px;top:0;width:38px;height:44px;border-bottom:0;border-radius:9px 9px 0 0}.kreuz .u{left:37px;bottom:0;width:38px;height:44px;border-top:0;border-radius:0 0 9px 9px}.kreuz .l{left:0;top:37px;width:44px;height:38px;border-right:0;border-radius:9px 0 0 9px}.kreuz .r{right:0;top:37px;width:44px;height:38px;border-left:0;border-radius:0 9px 9px 0}.kreuz .m{left:41px;top:41px;width:30px;height:30px;border:0}.kreuz.o .o,.kreuz.u .u,.kreuz.l .l,.kreuz.r .r{background:var(--rot)}
+body.steuer .fokus{outline:4px solid var(--gold);outline-offset:2px;background:#fff0b8;color:var(--tinte)}body.steuer .kn.rot.fokus{background:#f26c84}
+@media(orientation:portrait){body.touch.pad{--u:calc(var(--u0) + 124px)}body.touch.pad #stick{bottom:calc(var(--u0) + 2px)}body.touch.pad #taste{bottom:calc(var(--u) + 84px)}}
+@media(orientation:landscape){
+  body.touch.pad #befehle,body.touch.pad #fenster{--r:calc(var(--r0) + 158px)}body.touch.pad #stick{bottom:calc(var(--u0) + 4px)}body.touch.pad #taste{right:var(--r0);bottom:calc(var(--u0) + 124px)}
+  body.touch.pad.welt #team{left:50%;transform:translateX(-50%)}body.touch.pad.kampf #team{top:var(--o);bottom:auto}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body.touch.pad #befehle.gitter{width:min(350px,42vw)}body.touch.pad .karte .n{width:78px}body.touch.pad #sprech{max-width:min(420px,46vw)}
+  #fenster.unten .fen{padding:9px 14px}.fen{max-height:100%}.fen .text{margin:2px 0 8px}
+}
+@media(orientation:landscape) and (min-width:780px) and (max-height:500px){body.touch.pad #fenster{--l:calc(var(--l0) + 128px)}}
+@media(orientation:landscape) and (max-width:779px){body.fenster:not(.kampf) .kreuz{display:none}}
+@media(orientation:landscape) and (max-height:500px){.blase{font-size:14.5px;max-width:min(440px,50vw);padding:4px 11px}.lxkopf h2{font-size:18px}.lxkopf+.bal+.lxtext{display:none}.lexikon .reihe{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-top:6px}.lexikon .reihe .kn{white-space:nowrap;flex:none;min-height:38px;padding:4px 11px;font-size:13.5px}.lexikon .fen{padding:10px 14px}.lexikon .fen>.reihe:last-child{margin:4px -14px -10px;padding:6px 14px 10px;bottom:-10px;flex:none}.lxseite{padding:4px}.lxpose .kn,.lxposen .kn{font-size:12px}}
+body.fenster #stick,body.kampf #stick{display:none!important}
