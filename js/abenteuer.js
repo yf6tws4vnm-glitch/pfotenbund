@@ -126,12 +126,12 @@ AB.orte = (W, L) => {
 
 /* ---------- Herausforderer, Kai, Anführer ---------- */
 async function trainer(l) {
-  const t = l.trainer, s = st(), S = SP(), neu = !s.trainer[t.n]; if (!schonAlt(s.trainer[t.n])) return UI.rede(t.n, [t.nach]); await UI.rede(t.n, [neu ? t.ruf : aus(['Revanche! Ich habe trainiert.', 'Da bist du ja wieder. Noch eine Runde?'])]);
+  const t = l.trainer, s = st(), S = SP(), neu = !s.trainer[t.n]; if (!schonAlt(s.trainer[t.n])) return UI.rede(t.n, [t.nach]); await UI.rede(t.n, [neu ? t.ruf : aus(['Revanche! Ich habe trainiert. Und getrunken. Hauptsächlich trainiert.', 'Du lebst noch? Dann noch eine Runde.'])]);
   const mitte = Math.round(s.team.reduce((a, m) => a + m.lv, 0) / s.team.length), plus = neu ? 0 : Math.max(0, mitte - Math.max(...t.team.map(q => q[1]))), G = t.team.map(([a, lv]) => PB.neu(a, lv + plus)); if (!await UI.ja(`${t.n} fordert dich heraus`, `${G.length} Monster, Stufe ${Math.max(...G.map(m => m.lv))}. In diesem Kampf lässt sich niemand anfreunden, und weglaufen gilt nicht.`, 'Kämpfen', 'Lieber nicht')) return;
   const e = await S.kampf({ typ: 'trainer', gegner: S.namen(G), ansage: `${t.n} schickt ${G.length === 1 ? 'ein Monster' : G.length + ' Monster'} in den Kampf!` }); if (!e?.gew) return; s.trainer[t.n] = Date.now(); const w = neu ? t.lohn : { taler: Math.round((t.lohn.taler || 40) * .4) }; await UI.rede(t.n, [t.sieg]); UI.meld('Erhalten: ' + S.lohn(w), 3600); PB.ton.fx('taler'); S.sichere();
 }
 async function kai(l) {
-  const s = st(), S = SP(), k = PB.KAI[s.kai]; if (!k) return UI.rede('Kai', [aus(['Ich trainiere jetzt für den Sternenpokal. Sehen wir uns dort?', 'Weißt du noch, unser erster Kampf? Ich war so aufgeregt.', 'Mein Lohenfuchs lässt deine Tiere grüßen.'])]); if (s.kai >= sterne()) return UI.rede('Kai', [s.kai ? PB.KAI[s.kai - 1].nach : 'Komm wieder, wenn du einen Stern hast.']);
+  const s = st(), S = SP(), k = PB.KAI[s.kai]; if (!k) return UI.rede('Kai', [aus(['Ich trainiere für den Sternenpokal. Der Letzte hat ihn posthum bekommen. Ich plane das anders.', 'Weißt du noch, unser erster Kampf? Ich habe mir fast in die Hose gemacht. Fast ist übertrieben.', 'Mein Lohenfuchs lässt grüßen. Er hat das Haus angezündet. Mir geht es gut, danke der Nachfrage.'])]); if (s.kai >= sterne()) return UI.rede('Kai', [s.kai ? PB.KAI[s.kai - 1].nach : 'Komm wieder, wenn du einen Stern hast.']);
   await UI.rede('Kai', k.ruf); if (!await UI.ja('Kampf gegen Kai?', `${k.team.length} Monster, Stufe ${Math.max(...k.team.map(q => q[1]))}. Heile dein Team vorher am Schrein.`, 'Kämpfen', 'Später')) return; const e = await S.kampf({ typ: 'trainer', gegner: S.namen(k.team.map(([a, lv]) => PB.neu(a, lv))), ansage: 'Kai will es wissen!' }); if (!e?.gew) { if (e) await UI.rede('Kai', ['Ha! Gewonnen! … Aber das war knapp. Versuch es ruhig noch einmal.']); return; } s.kai++; await UI.rede('Kai', [k.nach]); UI.meld('Erhalten: ' + S.lohn(k.lohn), 4000); PB.ton.fx('stern'); S.sichere();
 }
 async function anfuehrer() {
@@ -142,7 +142,7 @@ const W_id = () => SP().W.id;
 
 /* ---------- Tauschhof und Wanderladen ---------- */
 async function tauschhof() {
-  const s = st(), S = SP(); if (!s.npc.Marlo) { s.npc.Marlo = 1; await UI.rede('Marlo', ['Willkommen am Tauschhof! Ich bin Marlo. Hier wechselt alles den Besitzer, und am Ende freuen sich beide.', 'Zu zweit tauscht ihr übrigens direkt miteinander: Menü, Zusammen spielen, Tauschen.', 'Manche Monster verwandeln sich, wenn man sie tauscht. Auch bei mir!']); S.sichere(); }
+  const s = st(), S = SP(); if (!s.npc.Marlo) { s.npc.Marlo = 1; await UI.rede('Marlo', ['Willkommen am Tauschhof! Ich bin Marlo. Hier wechselt alles den Besitzer. Einmal auch mein Haus. Karten sind nichts für mich.', 'Zu zweit tauscht ihr übrigens direkt miteinander: Menü, Zusammen spielen, Tauschen.', 'Manche Monster verwandeln sich, wenn man sie tauscht. Auch bei mir!']); S.sichere(); }
   for (;;) {
     const A = PB.angebote(sterne()), t = s.tauschhof[A.z] ||= {}; for (const k in s.tauschhof) if (+k !== A.z) delete s.tauschhof[k]; const F = FISCHE[A.fisch.will], hat = s.beutel[F.id] || 0, M = S.alle().filter(m => !m.rezept && m.art === A.monster.will && s.offen?.gib !== m.id), TW = S.alle().filter(m => !m.rezept && PB.kannEntwickeln(m, 'tausch') && s.offen?.gib !== m.id);
     const i = await UI.wahl({ titel: 'Marlos Tauschhof', text: `Neue Angebote in ${minuten((A.z + 1) * 18e5 - Date.now())}.`, breit: true, zurueck: 'Weitergehen', opt: [
@@ -155,7 +155,7 @@ async function tauschhof() {
   }
 }
 async function zandoLaden() {
-  const s = st(), S = SP(), id = W_id(); if (!s.npc.Zando) { s.npc.Zando = 1; await UI.rede('Zando', ['Psst! Ich bin Zando. Heute hier, morgen dort, übermorgen ganz woanders.', 'Meine Preise sind freundlich, weil ich alles selbst trage und es leichter werden soll.']); S.sichere(); }
+  const s = st(), S = SP(), id = W_id(); if (!s.npc.Zando) { s.npc.Zando = 1; await UI.rede('Zando', ['Psst! Ich bin Zando. Heute hier, morgen dort, übermorgen gesucht.', 'Nichts davon ist gestohlen. Die Leute brauchten es nur nicht mehr. Ganz plötzlich nicht mehr.']); S.sichere(); }
   const z = PB.fach(20), L = PB.wanderware(sterne(), id, z).map(q => ({ k: q.k, preis: q.preis })), ei = 220 + sterne() * 120; for (;;) { const schon = s.tauschhof['ei' + z], i = await UI.wahl({ titel: 'Zandos Wanderladen', text: `<p class="lohn"><b>${s.taler}</b> Taler</p><p>Zando zieht in ${minuten((z + 1) * 12e5 - Date.now())} weiter.</p>`, breit: true, zurueck: 'Gute Reise!', opt: [...L.map(w => ({ t: DINGE[w.k].n, info: `${DINGE[w.k].info} · du hast ${s.beutel[w.k] || 0}`, rechts: `<span class="preis">${w.preis}</span>`, aus: s.taler < w.preis })), { t: 'Rätsel-Ei', info: schon ? 'Verkauft. Nächstes Mal wieder!' : 'Niemand weiß, was darin schläft. Schillert öfter als andere.', rechts: `<span class="preis">${ei}</span>`, aus: schon || s.taler < ei || s.eier.length >= 3 }] }); if (i < 0) return; if (i < L.length) { const w = L[i]; s.taler -= w.preis; s.beutel[w.k] = (s.beutel[w.k] || 0) + 1; UI.meld(DINGE[w.k].n + ' gekauft'); } else { s.taler -= ei; s.tauschhof['ei' + z] = 1; AB.eiDazu(PB.raetselEi(sterne()), 'Ein Rätsel-Ei! Lauf mit ihm durch die Welt, dann schlüpft es.'); } PB.ton.fx('taler'); S.sichere(); }
 }
 
