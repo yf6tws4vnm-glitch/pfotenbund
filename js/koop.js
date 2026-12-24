@@ -69,10 +69,10 @@ const fotos = () => { const o = { ...(KO.P?.fotos || {}) }; for (const m of st()
 function starte(typ, { w, gegner, boss, gruppen }) { const k = PB.neueId(), S = RG.neuerKampf({ typ, gruppen: gruppen || [zwei(st().team), zwei(KO.P.team)], gegner }); S.ort = SP().platz(); N.sende('kampf', { k, S, n: w ? w.i : -1, i: st().insel }); SP().kampf({ typ, S, ich: 0, fern: verbindung(k), w, boss, partner: name(), fotos: fotos() }); }
 /* → true, wenn der gemeinsame Kampf beginnt */
 KO.begegnung = async (typ, o) => {
-  if (!KO.zusammen()) return false; if (N.host) { starte(typ, o); return true; }
-  SP().modus = 'warte'; N.sende('treff', { typ, n: o.w ? o.w.i : -1, i: st().insel }); const ok = await new Promise(r => { treffOk = r; setTimeout(() => r(false), 2600); }); treffOk = null; if (!ok && SP().modus === 'warte') SP().modus = 'welt'; return ok;
+  if (!KO.zusammen()) return false; if (N.host) { starte(typ === 'schurke' ? 'boss' : typ, o); return true; }
+  SP().modus = 'warte'; N.sende('treff', { typ, n: o.w ? o.w.i : -1, i: st().insel, ...(o.k ? { k: o.k } : {}) }); const ok = await new Promise(r => { treffOk = r; setTimeout(() => r(false), 2600); }); treffOk = null; if (!ok && SP().modus === 'warte') SP().modus = 'welt'; return ok;
 };
-N.auf('treff', d => { const S = SP(); if (!N.host || !d) return; const w = S.wild[d.n | 0], boss = d.typ === 'boss'; if (!S.frei() || d.i !== st().insel || !KO.P || !boss && !w?.da) { N.sende('treffnein', 1); return; } starte(boss ? 'boss' : 'wild', boss ? { boss: true, gegner: S.bossGegner() } : { w, gegner: S.gruppe(w, true) }); });
+N.auf('treff', d => { const S = SP(); if (!N.host || !d) return; const w = S.wild[d.n | 0], sk = d.typ === 'schurke' && PB.SCHURKENREIHE.includes(d.k) && d.k, boss = d.typ === 'boss' || !!sk; if (!S.frei() || d.i !== st().insel || !KO.P || !boss && !w?.da) { N.sende('treffnein', 1); return; } starte(boss ? 'boss' : 'wild', boss ? { boss: true, gegner: sk ? [PB.schurken.boss(sk, st())] : S.bossGegner() } : { w, gegner: S.gruppe(w, true) }); });
 N.auf('treffnein', () => treffOk?.(false));
 N.auf('kampf', d => { const G = SP(), S = RG.sauberS(d?.S); if (!S || N.host || !KO.P) return; if (!['welt', 'warte'].includes(G.modus)) { N.sende('kampfnein', { k: d.k }); return; } if (UI.offen()) UI.zu(); treffOk?.(true); antwort = null; G.modus = 'uebergang'; G.kampf({ typ: S.typ, S, ich: 1, fern: verbindung(d.k), w: G.wild[d.n] || null, boss: S.typ === 'boss', partner: name(), fotos: fotos() }); });
 

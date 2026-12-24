@@ -16,24 +16,25 @@ const TRACHT = {
 /* ---------- Körper: gut sechs Köpfe hoch, Mantel, Stiefel, Hände, Gesicht mit Nase und Kiefer ---------- */
 const KS = 1.3, HY = 1.3, ky = y => HY + (y - HY) * KS;
 PB.menschRezept = (av = {}) => {
-  const a = { ...PB.AVATAR, ...av }, fr = a.frisur, k = a.koerper || (['lang', 'zopf', 'dutt', 'bob'].includes(fr) ? 'w' : 'm'), m = k === 'm', { haut, haar, jacke: ja, akzent: ak, hose: ho } = a, leder = dkl(mische_('#5a3e2c', ja, .25), .15), jd = dkl(ja, .42), jh = PB.mische(ja, '#ffffff', .07);
+  const a = { ...PB.AVATAR, ...av }, fr = a.frisur, k = a.koerper || (['lang', 'zopf', 'dutt', 'bob'].includes(fr) ? 'w' : 'm'), m = k === 'm', { haut, haar, jacke: ja, akzent: ak, hose: ho } = a, leder = a.anzug ? '#15131a' : dkl(mische_('#5a3e2c', ja, .25), .15), jd = dkl(ja, .42), jh = PB.mische(ja, '#ffffff', .07);
   const R = new PB.Rezept({ gang: 'zwei', h: .0185, tau: .003, dicke: .0055, linie: '#140e10', schritt: 7.4, gr: m ? 1 : .955 }), b = m ? 1 : .88;
   R.K('brust', 'wurzel', 0, .84, 0).K('kopf', 'brust', 0, HY, 0).K('armL', 'brust', .165 * b, 1.2, 0).K('beinL', 'wurzel', .08, .8, 0).K('schw1', 'brust', .05, 1.24, -.09).K('schw2', 'schw1', .07, 1.04, -.17);
   /* Beine und Stiefel */
-  R.C2('beinL', ho, .082, .78, 0, .078, .09, .44, .004, .058, .03).C2('beinL', ho, .09, .44, .004, .058, .094, .2, -.008, .046, .02).C2('beinL', leder, .093, .37, -.006, .062, .095, .11, -.012, .05, .015).C2('beinL', leder, .095, .055, -.022, .05, .102, .043, .1, .041, .02).E2('beinL', '#14100f', .1, .013, .038, .052, .02, .112, .004).E2('beinL', dkl(leder, .3), .093, .375, -.004, .071, .02, .07, .005);
+  R.C2('beinL', ho, .082, .78, 0, .078, .09, .44, .004, .058, .03).C2('beinL', ho, .09, .44, .004, .058, .094, .2, -.008, .046, .02).C2('beinL', a.anzug ? ho : leder, .093, .37, -.006, a.anzug ? .056 : .062, .095, .11, -.012, .05, .015).C2('beinL', leder, .095, .055, -.022, .05, .102, .043, .1, .041, .02).E2('beinL', '#14100f', .1, .013, .038, .052, .02, .112, .004).E2('beinL', a.anzug ? ho : dkl(leder, .3), .093, a.anzug ? .115 : .375, -.004, a.anzug ? .056 : .071, .02, a.anzug ? .062 : .07, .005);
   /* Rumpf und Mantel: vorn offen, die Schöße gehen mit den Beinen mit */
   R.E('brust', ho, 0, .82, 0, .125, .085, .095, .04);
   if (m) R.C('brust', ja, 0, .9, 0, .11, 0, 1.08, 0, .13, .05).E('brust', ja, 0, 1.12, .012, .152, .12, .105, .05).C('brust', ja, -.132, 1.205, -.008, .058, .132, 1.205, -.008, .058, .05);
   else R.C('brust', ja, 0, .92, 0, .083, 0, 1.08, 0, .108, .05).E('brust', ja, 0, 1.11, .016, .122, .1, .098, .05).C('brust', ja, -.105, 1.195, -.008, .05, .105, 1.195, -.008, .05, .05).E('brust', ja, 0, .84, 0, .132, .08, .105, .05);
-  R.C2('beinL', ja, .078, .86, -.012, m ? .088 : .09, m ? .116 : .128, .53, -.03, .082, .035).C('brust', ja, 0, .88, -.045, .085, 0, .52, -.1, .082, .045);
+  R.C2('beinL', ja, .078, .86, -.012, m ? .088 : .09, m ? .116 : .128, a.anzug ? .7 : .53, -.03, a.anzug ? .088 : .082, .035).C('brust', ja, 0, .88, -.045, .085, 0, a.anzug ? .69 : .52, a.anzug ? -.07 : -.1, .082, .045);
   R.M((f, x, y, z, kn, ny) => { if (f[0] + f[1] + f[2] > 0 && (kn === 'brust' || kn.startsWith('bein')) && y > .46 && y < .5 && Math.abs(f[0] - F(ja).r) < .02) mix(f, F(jd), .8); });
-  R.E('brust', '#241a16', 0, .93, 0, m ? .128 : .1, .021, m ? .118 : .1, .004).E2('brust', leder, m ? .125 : .115, .87, .035, .034, .045, .036, .01);
-  R.B('brust', 'mantel', 0, 1.067, m ? .235 : .205, .34, { f: ja, hemd: dkl(PB.mische(ak, '#b8a890', .55), .35), metall: '#b8975a', off: .005, n: 16 });
+  if (!a.anzug) R.E('brust', '#241a16', 0, .93, 0, m ? .128 : .1, .021, m ? .118 : .1, .004).E2('brust', leder, m ? .125 : .115, .87, .035, .034, .045, .036, .01);
+  R.B('brust', 'mantel', 0, 1.067, m ? .235 : .205, .34, { f: ja, hemd: dkl(PB.mische(ak, '#b8a890', .55), .35), metall: '#b8975a', off: .005, n: 16, ...(a.anzug ? { schlips: ak, nadel: PB.mische(ak, '#ffe9a0', .5), orden: a.orden } : {}) });
   /* Arme und Hände */
   const A = (x, y) => (x + (m ? 0 : -.022)); R.C2('armL', ja, A(.172), 1.195, -.008, m ? .057 : .047, A(.212), 1.0, -.014, m ? .047 : .038, .03).C2('armL', ja, A(.212), 1.0, -.014, m ? .047 : .038, A(.232), .835, .022, m ? .042 : .036, .02).E2('armL', jd, A(.233), .828, .024, m ? .05 : .043, .026, m ? .05 : .043, .005);
   const hand = a.kopf === 'gasmaske' || a.kopf === 'pelz' ? leder : haut; R.E2('armL', hand, A(.236), .77, .036, .026, .042, .035, .012).C2('armL', hand, A(.238), .755, .052, .017, A(.234), .7, .062, .013, .012).C2('armL', hand, A(.24), .755, .03, .017, A(.236), .695, .038, .013, .012).C2('armL', hand, A(.222), .782, .062, .014, A(.206), .742, .08, .012, .01);
-  /* Kragen und Schal */
-  R.C2('brust', jd, .035, 1.262, .082, .024, .1, 1.262, -.005, .03, .012).C('brust', jd, -.09, 1.275, -.045, .032, .09, 1.275, -.045, .032, .02).E('brust', ak, 0, 1.268, .012, .083, .03, .08, .008).C('schw1', ak, .045, 1.25, -.085, .026, .07, 1.05, -.17, .032, .015, .5).C('schw2', ak, .07, 1.05, -.17, .032, .095, .84, -.2, .018, .015, .5);
+  /* Kragen und Schal, beim Anzug nur ein weißer Hemdkragen */
+  if (a.anzug) R.C2('brust', jd, .04, 1.25, .078, .022, .1, 1.255, -.005, .028, .012).C('brust', jd, -.085, 1.262, -.045, .03, .085, 1.262, -.045, .03, .02).E('brust', '#ece9e4', 0, 1.276, .008, .068, .026, .066, .006);
+  else R.C2('brust', jd, .035, 1.262, .082, .024, .1, 1.262, -.005, .03, .012).C('brust', jd, -.09, 1.275, -.045, .032, .09, 1.275, -.045, .032, .02).E('brust', ak, 0, 1.268, .012, .083, .03, .08, .008).C('schw1', ak, .045, 1.25, -.085, .026, .07, 1.05, -.17, .032, .015, .5).C('schw2', ak, .07, 1.05, -.17, .032, .095, .84, -.2, .018, .015, .5);
   /* Kopf */
   const E = (f, x, y, z, u, v, w, q = .02) => R.E('kopf', f, x * KS, ky(y), z * KS, u * KS, v * KS, w * KS, q), E2 = (f, x, y, z, u, v, w, q = .02) => E(f, x, y, z, u, v, w, q) && E(f, -x, y, z, u, v, w, q), C = (f, x, y, z, r, x2, y2, z2, r2, q = .015, fl = 1) => R.C('kopf', f, x * KS, ky(y), z * KS, r * KS, x2 * KS, ky(y2), z2 * KS, r2 * KS, q, fl), C2 = (f, x, y, z, r, x2, ...q) => C(f, x, y, z, r, x2, ...q) && C(f, -x, y, z, r, -x2, ...q);
   R.C('kopf', haut, 0, 1.268, -.008, m ? .052 : .042, 0, 1.35, -.006, m ? .05 : .04, .03);
@@ -41,7 +42,8 @@ PB.menschRezept = (av = {}) => {
   C(haut, 0, 1.462, .106, .012, 0, 1.422, .128, m ? .0165 : .014, .016); E2(haut, .0125, 1.417, .117, .0125, .01, .013, .01); if (m) C2(haut, .015, 1.487, .1, .014, .062, 1.488, .082, .013, .02); E2(haut, .106, 1.44, -.012, .013, .031, .02, .01);
   E(haut, 0, 1.377, .094, .021, .013, .013, .01);
   const hf = F(haut); R.nor = (x, y, z, kn, r, g, b) => { if (kn !== 'kopf' || Math.abs(r - hf.r) + Math.abs(g - hf.g) + Math.abs(b - hf.b) > .3) return null; const Y = HY + (y - HY) / KS, w = z / KS; return w > .015 && Y > 1.335 && Y < 1.56 ? [x / KS, (Y - 1.44) * .55, w + .05, .88] : null; };
-  if (a.kopf !== 'gasmaske') R.B('kopf', 'schnauze', 0, ky(1.4), .1 * KS, .085 * KS, { f: PB.mische(haut, '#8a2a34', m ? .5 : .75), strich: PB.mische(haut, '#6a2f2c', .5), form: m ? 'mensch' : 'frau', off: .0075, n: 14 });
+  if (a.kopf !== 'gasmaske') R.B('kopf', 'schnauze', 0, ky(1.4), .1 * KS, .085 * KS, { f: PB.mische(haut, '#8a2a34', m ? .5 : .75), strich: PB.mische(haut, '#6a2f2c', .5), form: a.grins ? 'grins' : m ? 'mensch' : 'frau', off: .0075, n: 14 });
+  if (a.bart) { E2(haar, .088, 1.42, .036, .022, .05, .035, .02); E(haar, 0, 1.352, .058, .062, .034, .05, .02); C(haar, 0, 1.345, .078, .046, 0, 1.225, .098, .014, .02); C2(PB.mische(haar, '#ffffff', .08), .028, 1.35, .074, .03, .03, 1.25, .09, .01, .01); }
   const X = KS, by = ky(1.45); R.B2('kopf', 'auge', .046 * X, by, .076 * X, .076 * X, { yaw: .2, f: a.auge, stil: 'ernst', off: .003 });
   /* Haar: Grundform und lange Strähnen in Wuchsrichtung */
   const hh = PB.mische(haar, '#ffffff', .018), hd = dkl(haar, .25), hut = a.kopf && a.kopf !== 'ohne' && a.kopf !== 'gasmaske' && a.kopf !== 'brille'; E(haar, 0, 1.505, -.026, .119, .108, .119, .012); E(haar, 0, 1.45, -.055, .112, .085, .085, .02); C2(haar, .088, 1.52, .06, .036, .108, 1.42, .022, .013, .015, .6);

@@ -23,9 +23,10 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Beute und Inventar:** Waffe, Rüstung und Talisman für jedes Tier, fünf Seltenheiten, sechs Sets, 14 legendäre Einzelstücke. Vergleichen, anlegen, aufwerten, zerlegen, verkaufen, an der Werkbank herstellen. Dazu Elitemonster, Bündel am Wegrand und Pips Ware „Unterm Ladentisch“
 - **Eigene Attacken je Monster:** über 300 Attacken passend zu Art und Element, Meisterattacken nach der Entwicklung, 20 Lehrseiten, sechs frei wählbare Plätze
 - **Kampfeffekte:** 24 eigene Schauspiele, von der brechenden Flutwelle über Dornenranken und Klagegeister bis zum Meteorhagel, in den Farben des Elements und mit der Stärke der Attacke wachsend. Dazu Kamerafahrten, Zeitlupe beim letzten Treffer, Auftritte der Wächter und eine Siegszene. Wem das zu viel ist, stellt unter „Einstellungen“ auf „Ruhig“
+- **Drei Schurkenvereine:** „Die Große Gala“, „Der Eiserne Stuhl“ und „Die Lächelnde Stunde“ wollen die ganze Welt. Sie hängen Fahnen auf, schikanieren die Leute und stellen Schandmale hin, die man umwerfen kann. Je drei Posten, eine rechte Hand, ein Hauptquartier und ein Endgegner, auch zu zweit. Alle Figuren sind erfunden
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
 - **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
-- **Ein Tier zu Beginn:** du wählst eine der beiden Katzen oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Mit jedem besiegten Wächter darf ein weiteres dazukommen
+- **Ein Tier zu Beginn:** du wählst Mochi oder Sora oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Beide Katzen sind einmalig: Die zweite sitzt bei der Großen Gala im goldenen Käfig und muss befreit werden. Mit jedem besiegten Wächter darf ein weiteres eigenes Tier dazukommen
 - Läuft auf iPhone, Android und Computer, hochkant und quer, nach dem ersten Laden auch ohne Netz (allein)
 
 ## Steuerung
@@ -55,6 +56,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/kleintiere.js` | fünf scheue Monster, die früher nur Kleintiere waren |
 | `js/grenzen.js`, `js/karte.js` | Mauern und Tore am Rand, Karten, Ziele, Reisen |
 | `js/feinde.js` | feindliche Menschen auf den Wegen |
+| `js/schurken.js`, `js/umsturz.js` | drei Schurkenvereine und die einmaligen Katzen: Daten, Bauten, Ablauf |
 | `js/lehrgang.js` | Einführung, Kampfhinweise, Anleitung |
 | `js/regeln.js` | Kampfregeln ohne Darstellung, Prüfung fremder Daten |
 | `js/reaktion.js`, `js/reakschau.js` | 14 Elementreaktionen: Daten und ihr Schauspiel |
