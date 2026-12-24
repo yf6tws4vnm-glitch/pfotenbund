@@ -375,6 +375,6 @@ PB.figurVon = m => {
   const mit = f => { f.art = m.art; return f; }; if (A.tier) { const r = { ...m.rezept, aspekt: m.aspekt || null, ...(m.band && PB.BAENDER[m.band] ? { band: PB.BAENDER[m.band].f } : {}) }; return mit(new PB.Figur(tier(r), JSON.stringify(r))); }
   const R = REZ[m.art](m); return mit(new PB.Figur(PB.finster ? PB.finster(R, m.art) : R, m.art + (m.f1 || '') + (m.f2 || '')).schiller(m.glanz));
 };
-PB.mensch = av => new PB.Figur(PB.menschRezept(av), 'mensch' + JSON.stringify(av || {}));
+PB.mensch = av => { const f = new PB.Figur(PB.menschRezept(av), 'mensch' + JSON.stringify(av || {})); f.leute = 1; return f; };
 PB.REZ = REZ; PB.rz = { H, glueh, kern, beine, gesicht, schwanz, hirschchen, tier, mix, mische };
 })();

@@ -11,13 +11,13 @@ G.gelenke = R => {
   for (const [n, , x, y, z] of [...R.kn]) {
     const P = R.prims.filter(p => p.bn === n); if (!P.length) continue;
     if (n.startsWith('bein')) {
-      const boden = Math.min(...P.map(p => p.t ? Math.min(p.y - p.r, p.y2 - p.r2) : p.y - p.sy)), L = y - boden, b = { n, h: [y, z], boden, L, hinten: n.startsWith('beinH'), rechts: n.endsWith('R'), x, a: [boden, z] };
+      const boden = Math.min(...P.map(p => p.t ? Math.min(p.y - p.r, p.y2 - p.r2) : p.y - p.sy)), L = y - boden, b = { n, h: [y, z], boden, L, sohle: [Math.min(...P.map(p => p.t ? Math.min(p.z - p.r, p.z2 - p.r2) : p.z - p.sz)) - z, Math.max(...P.map(p => p.t ? Math.max(p.z + p.r, p.z2 + p.r2) : p.z + p.sz)) - z], hinten: n.startsWith('beinH'), rechts: n.endsWith('R'), x, a: [boden, z] };
       /* Krabben tragen mehrere Beine an einem Knochen. Die knicken nicht, sie krabbeln */
       { const F = spitzen(P).filter(q => q[1] < boden + L * .4).map(q => q[2]); if (F.length > 1 && Math.max(...F) - Math.min(...F) > L * .8) { Q.krabbe = 1; Q.bein.push(b); continue; } }
       if (L >= .17 && (R.gang === 'vier' || R.gang === 'zwei')) {
         const S = spitzen(P), zwei = R.gang === 'zwei', ay = boden + L * (zwei ? .145 : .2), ky = boden + L * (zwei ? .55 : b.hinten ? .47 : .52), a = naechste(S, ay, L * .2) || naechste(S, ay, 9), f = (y - ky) / (y - ay), k = naechste(S, ky, L * .06);
         const K = [k ? k[0] : lerp(x, a[0], f), ky, k ? k[2] : lerp(z, a[2], f)], A = [a[0], ay, a[2]], s = n.slice(4); b.kn = 'knie' + s; b.fu = 'fuss' + s;
-        R.kn.push([b.kn, n, ...K], [b.fu, b.kn, ...A]); b.k = [K[1], K[2]]; b.a = [A[1], A[2]]; b.x = A[0]; b.wk = L * .13; b.wa = L * .07; b.l1 = Math.hypot(y - K[1], z - K[2]); b.l2 = Math.hypot(K[1] - A[1], K[2] - A[2]); b.w1 = Math.atan2(K[2] - z, y - K[1]); b.w2 = Math.atan2(A[2] - K[2], K[1] - A[1]);
+        R.kn.push([b.kn, n, ...K], [b.fu, b.kn, ...A]); b.k = [K[1], K[2]]; b.a = [A[1], A[2]]; b.x = A[0]; b.wk = L * .13; b.wa = L * .07; b.dick = Math.min(L * .4, Math.max(L * .08, ...P.filter(p => p.t && Math.min(p.y - p.r, p.y2 - p.r2) < ky).map(p => p.y < p.y2 ? p.r : p.r2))); b.l1 = Math.hypot(y - K[1], z - K[2]); b.l2 = Math.hypot(K[1] - A[1], K[2] - A[2]); b.w1 = Math.atan2(K[2] - z, y - K[1]); b.w2 = Math.atan2(A[2] - K[2], K[1] - A[1]);
       }
       Q.bein.push(b); if (b.kn) Q.L = Math.max(Q.L, L - 0);
     } else if (/^arm[LR]$/.test(n) && R.gang === 'zwei') {
@@ -31,10 +31,13 @@ G.gelenke = R => {
 /* Verteilt die Gewichte der Beine und Arme auf die neuen Gelenke. Die Form selbst bleibt gleich */
 G.beuge = (geo, R, map) => {
   const Q = R.gelenke, A = geo.attributes, P = A.position.array, I = A.skinIndex.array, W = A.skinWeight.array, N = P.length / 3, B = {}; if (!Q) return;
-  for (const b of Q.bein) if (b.kn) B[map[b.n]] = (x, y) => { const o = sstep(b.k[0] - b.wk, b.k[0] + b.wk, y), u = sstep(b.a[0] - b.wa, b.a[0] + b.wa, y); return [[map[b.n], o], [map[b.kn], (1 - o) * u], [map[b.fu], (1 - o) * (1 - u)]]; };
+  for (const b of Q.bein) if (b.kn) B[map[b.n]] = (x, y, z) => { /* Was vor oder hinter dem Schienbein herausragt, ist Fuß, auch der hohe Spann kurzer Stummelbeine */ const o = sstep(b.k[0] - b.wk, b.k[0] + b.wk, y), u = Math.max(o, sstep(b.a[0] - b.wa, b.a[0] + b.wa, y - Math.max(0, Math.abs(z - b.a[1]) - b.dick * .75) * 2.4)); return [[map[b.n], o], [map[b.kn], (1 - o) * u], [map[b.fu], (1 - o) * (1 - u)]]; };
   for (const a of Q.arm) B[map[a.n]] = (x, y, z) => { const o = 1 - sstep(a.t - a.w, a.t + a.w, (x - a.o[0]) * a.v[0] + (y - a.o[1]) * a.v[1] + (z - a.o[2]) * a.v[2]); return [[map[a.n], o], [map[a.ell], 1 - o]]; };
   if (!Object.keys(B).length) return;
+  /* Hängt eine Hand neben Hüfte oder Rock, gehören die beiden trotzdem nicht zusammen: Arm und Rumpf teilen sich nur die Haut rund um die Schulter */
+  const AM = Q.arm.map(a => ({ i: map[a.n], o: a.o, l: Math.hypot(...a.o.map((q, k) => (R.prims.filter(p => p.bn === a.n).flatMap(p => p.t ? [[p.x2, p.y2, p.z2]] : [[p.x, p.y, p.z]]).reduce((b, e) => { const d = Math.hypot(e[0] - a.o[0], e[1] - a.o[1], e[2] - a.o[2]); return d > b[3] ? [...e, d] : b; }, [...a.o, 0]))[k] - q)) }));
   for (let i = 0; i < N; i++) {
+    for (const a of AM) { const e = i * 4; let s = 0, m = 0, eigen = false; for (let k = 0; k < 4; k++) { if (W[e + k] > m) { m = W[e + k]; eigen = I[e + k] === a.i; } if (I[e + k] === a.i) s += W[e + k]; } if (s <= 0 || s >= .9999) continue; const f = 1 - sstep(.2 * a.l, .42 * a.l, Math.hypot(P[i * 3] - a.o[0], P[i * 3 + 1] - a.o[1], P[i * 3 + 2] - a.o[2])); if (f >= 1) continue; let n = 0; for (let k = 0; k < 4; k++) { if ((I[e + k] === a.i) !== eigen) W[e + k] *= f; n += W[e + k]; } for (let k = 0; k < 4; k++) W[e + k] /= n; }
     let da = false; for (let k = 0; k < 4; k++) if (W[i * 4 + k] > 0 && B[I[i * 4 + k]]) da = true; if (!da) continue;
     const L = []; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k], j = I[i * 4 + k]; if (!(w > 0)) continue; if (B[j]) { for (const [m, q] of B[j](P[i * 3], P[i * 3 + 1], P[i * 3 + 2])) if (q > .001) L.push([m, w * q]); } else L.push([j, w]); }
     L.sort((a, b) => b[1] - a[1]); let s = 0; for (let k = 0; k < 4; k++) s += L[k]?.[1] || 0; for (let k = 0; k < 4; k++) { I[i * 4 + k] = L[k]?.[0] || 0; W[i * 4 + k] = (L[k]?.[1] || 0) / s; }
@@ -84,7 +87,8 @@ const steigung = (f, dt, b) => {
 /* ---------- Der Takt jeder Figur ---------- */
 PB.Figur.prototype.tick = function (dt) {
   const t = this.t += dt, zt = this.zt += dt, R = this.R, W = this.bones[0], z = this.zust, Q = R.gelenke || { bein: [], arm: [], L: 0 }, gang = R.gang, vier = gang === 'vier', zwei = gang === 'zwei';
-  this.blinz -= dt; const zu = z === 'ko' ? 'ko' : z === 'sieg' ? 'froh' : z === 'schlaf' || this.blinz < .13 ? 'zu' : ''; if (this.blinz < 0) this.blinz = 1.6 + Math.random() * 3.4; this.auge(zu);
+  if (this.rein) { this.rein = 0; for (let i = 1; i < this.bones.length; i++) this.bones[i].rotation.set(0, 0, 0); }
+  this.blinz -= dt; const zu = z === 'ko' ? 'ko' : z === 'sieg' ? 'froh' : z === 'schlaf' || this.blinz < .13 || this.gst && (this.gst.n === 'gaehnen' || this.gst.n === 'putzen') ? 'zu' : ''; if (this.blinz < 0) this.blinz = 1.6 + Math.random() * 3.4; this.auge(zu);
   this.blitz = Math.max(0, this.blitz - dt * 4); this.mat.emissive.setRGB(this.blitz, this.blitz, this.blitz);
 
   /* Wie schnell geht es wirklich voran, wie stark wird gedreht und beschleunigt? */
@@ -93,7 +97,7 @@ PB.Figur.prototype.tick = function (dt) {
     if (b.x !== null) { const e = Math.hypot(g.position.x - b.x, g.position.z - b.z) / dt / sk; if (e < 18) { if (e > .05) b.lauf = 1; if (b.lauf) v = v > .06 ? Math.min(e, v * 1.5 + .4) : 0; } }
     b.x = g.position.x; b.z = g.position.z; v /= R.gr; let dr = g.rotation.y - b.r; dr -= Math.round(dr / TAU) * TAU; b.r = g.rotation.y; dr = grenz(dr / dt, -7, 7); const v0 = b.v; b.v += (v - b.v) * Math.min(1, dt * (v > b.v ? 11 : 14)); if (b.v < .02) b.v = 0; b.a += ((b.v - v0) / dt - b.a) * Math.min(1, dt * 7);
     b.w += (dr - b.w) * Math.min(1, dt * 7); b.w2 += (b.w - b.w2) * Math.min(1, dt * 6); b.w3 += (b.w2 - b.w3) * Math.min(1, dt * 5);
-    b.lieg += ((z === 'schlaf' && vier && Q.L ? 1 : 0) - b.lieg) * Math.min(1, dt * 3.2); b.hock += ((z === 'hock' && vier && Q.L ? 1 : 0) - b.hock) * Math.min(1, dt * 5); steigung(this, dt, b); b.st += ((G.steht(this) ? b.ziel : 0) - b.st) * Math.min(1, dt * 9);
+    b.lieg += ((z === 'schlaf' && vier && Q.L ? 1 : 0) - b.lieg) * Math.min(1, dt * 3.2); b.hock += (((z === 'hock' || this.hockZ) && vier && Q.L ? 1 : 0) - b.hock) * Math.min(1, dt * 5); steigung(this, dt, b); b.st += ((G.steht(this) ? b.ziel : 0) - b.st) * Math.min(1, dt * 9);
   }
   v = b.v; const f = Math.min(1, v / .7), kurve = grenz(-b.w * Math.min(v, 6) * .021, -.24, .24), an = grenz(b.a * .012, -.13, .13), sitzt = z === 'sitz' || z === 'reit';
   const du = this.duck || 0; /* geduckt schleichen, siehe schleichen.js */
@@ -139,11 +143,7 @@ PB.Figur.prototype.tick = function (dt) {
   }
 
   /* Handlungen überlagern den Gang */
-  if (z === 'angriff') { const p = Math.min(1, zt / .5), a = sin(p * PI); y += a * .38; rx = p < .35 ? -.32 * p / .35 : .5 * a; this.dreh('armR', -2.6 * a); this.dreh('armL', -1.6 * a); this.dreh('ellR', -.2 - .9 * a * (1 - p)); this.dreh('ellL', -.2 - 1.1 * a); if (p >= 1) this.setze('ruhe'); }
-  else if (z === 'zauber') { const p = Math.min(1, zt / .8), a = sin(p * PI); y += a * .16; sq += a * .09; this.dreh('kopf', -.42 * a); this.dreh('armL', -2.4 * a, 0, .5 * a); this.dreh('armR', -2.4 * a, 0, -.5 * a); this.dreh('ellL', -.3 * a); this.dreh('ellR', -.3 * a); if (p >= 1) this.setze('ruhe'); }
-  else if (z === 'treffer') { const p = Math.min(1, zt / .4), a = 1 - p; pz = -.22 * sin(p * PI); rx = -.34 * a; rz = sin(zt * 50) * .09 * a; if (p >= 1) this.setze('ruhe'); }
-  else if (z === 'ko') { const p = Math.min(1, zt / .5); rz = 1.45 * p * p; y = .16 * p + sin(p * PI) * .2; if (gang === 'schweb') y = .25; }
-  else if (z === 'schlaf') { if (!vier) this.dreh('kopf', .4, 0, .12); sq = .98 + sin(t * 1.4) * .025; }
+  if (z === 'schlaf') { if (!vier) this.dreh('kopf', .4, 0, .12); sq = .98 + sin(t * 1.4) * .025; }
   else if (z === 'sitz') { /* sitz: Höhe der Sitzfläche über dem Boden in Metern */ y = (this.sitz ?? .5) / (this.innen.scale.y * this.g.scale.y) + .085 - (Q.bein[0]?.h[0] ?? .8); rx = rz = ry = 0; this.dreh('armL', -.42, 0, -.02); this.dreh('armR', -.42, 0, .02); this.dreh('ellL', -.75, -.25); this.dreh('ellR', -.75, .25); this.dreh('brust', sin(t * 1.3) * .03 + .04); }
   else if (z === 'reit') { y = this.sitzH ?? .5; const h = Math.min(1, this.tempo / 6); this.dreh('armL', -.5 - h * .2, 0, -.06); this.dreh('armR', -.5 - h * .2, 0, .06); this.dreh('ellL', -.75, -.2); this.dreh('ellR', -.75, .2); this.dreh('brust', .06 + h * .2 + sin(t * 9) * .02 * h, 0, 0); this.dreh('kopf', -h * .16, b.w * .06, 0); rx = ry = 0; rz = kurve * .8; }
   else if (z === 'friss') { const a = Math.min(1, zt * 2); this.dreh('kopf', (.55 + sin(t * 9) * .1) * a, sin(t * .8) * .2); if (vier) rx += .06 * a; else rx = .14 * a; sq += sin(t * 9) * .012; }
@@ -152,24 +152,26 @@ PB.Figur.prototype.tick = function (dt) {
   else if (z === 'musik') { this.dreh('armL', -.45, 0, -.22); this.dreh('armR', -.12 + sin(t * 9) * .05, 0, .12); this.dreh('ellL', -1.0, -.4); this.dreh('ellR', -.73 + sin(t * 9) * .1, .25); this.dreh('kopf', sin(t * 4.2) * .07, sin(t * 2.1) * .12, sin(t * 2.1) * .1); rz = sin(t * 2.1) * .05; y += Math.abs(sin(t * 4.2)) * .025; }
   else if (z === 'tanz') { const h = Math.abs(sin(zt * 4.6)); y += h * .17; ry = sin(zt * 1.15) * 2.6; this.dreh('armL', -1.5 - sin(zt * 4.6) * 1.2, 0, .35); this.dreh('armR', -1.5 + sin(zt * 4.6) * 1.2, 0, -.35); this.dreh('ellL', -.7); this.dreh('ellR', -.7); }
   else if (z === 'zeig') { this.dreh('armR', -1.55 + sin(t * 2.3) * .16, 0, -.12 + sin(t * 1.7) * .1); this.dreh('ellR', -.12 - .12 * (1 + sin(t * 2.3))); this.dreh('armL', -.2, 0, .14); this.dreh('ellL', -.35); }
-  else if (z === 'sieg') { const h = Math.abs(sin(zt * 6.5)); y += h * .24; ry = sin(zt * 3.2) * .3; this.dreh('armL', -2.7, 0, .5); this.dreh('armR', -2.7, 0, -.5); this.dreh('ellL', -.25 - .5 * h); this.dreh('ellR', -.25 - .5 * h); }
-  W.position.set(0, y, pz); W.rotation.set(rx, ry, rz); W.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+  /* Posen aus gebaerden.js: Angriff, Zauber, Treffer, Fall, Jubel, Kampfhaltung, Gesten */
+  const GB = PB.gebaerden, PO = GB?.takt(this, z, zt, t, dt, v); let lu = 0, hub = 0, px = 0; if (PO) { GB.lege(this, PO, false); const o = GB.koerper(this, PO, { y, sq, rx, ry, rz, pz }); hub = o.y - y; ({ y, rx, ry, rz, pz, lu } = o); px = o.x; sq = Math.max(.35, o.sq); }
+  W.position.set(px, y, pz); W.rotation.set(rx, ry, rz); W.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
 
   /* Beine zuletzt: Sie gleichen jede Bewegung des Körpers aus und halten den Fuß am Boden */
   if (L && (vier || zwei)) {
-    const luft = z === 'ko' || z === 'angriff' || z === 'zauber' || z === 'sieg' || z === 'tanz' || z === 'treffer';
+    const luft = z === 'tanz';
     for (const s of Q.bein) {
       if (!s.kn) continue;
       if (sitzt) { const e = s.rechts ? -1 : 1; if (z === 'reit') { this.dreh(s.n, -1.22, 0, .5 * e); this.dreh(s.kn, 1.62); this.dreh(s.fu, -.3); continue; }
         /* Reichen die Füße auf den Boden, stehen sie dort. Kleine Leute lassen die Beine baumeln */
         const hy = s.h[0] + y, vor = s.h[1] + s.L * .5; if (hy - s.a[0] > s.L * .52) { this.dreh(s.n, -1.42, 0, .07 * e); this.dreh(s.kn, 1.3 + sin(t * 2.1 + e) * .22); this.dreh(s.fu, .12); } else stelle(this, s, vor + (s.rechts ? .03 : 0), s.a[0] - y, 0, 1, .05 * e); continue; }
-      if (luft) { const m = z === 'ko' ? Math.min(1, zt * 3) : 0, h = Math.max(0, y), e = s.rechts ? -1 : 1, A = z === 'angriff' ? sin(Math.min(1, zt / .5) * PI) : 0;
-        const o = vier ? (s.hinten ? .55 * A + .3 * m : -(e > 0 ? 1.25 : .8) * A - .35 * m) : z === 'tanz' ? e * sin(zt * 4.6) * .5 : e > 0 ? -.75 * A - .2 * m : .4 * A + .1 * m, u = (vier && s.hinten ? -1 : 1) * (Math.min(1.1, h * 2.2) + .5 * A + .35 * m); this.dreh(s.n, o - u * .4); this.dreh(s.kn, u); this.dreh(s.fu, z === 'ko' ? .25 : .3 * Math.min(1, h * 4)); continue; }
+      if (luft) { const h = Math.max(0, y), e = s.rechts ? -1 : 1, u = (vier && s.hinten ? -1 : 1) * Math.min(1.1, h * 2.2); this.dreh(s.n, (vier ? 0 : e * sin(zt * 4.6) * .5) - u * .4); this.dreh(s.kn, u); this.dreh(s.fu, .3 * Math.min(1, h * 4)); continue; }
       const [bz, by, bn] = G.bahn(rund(p + VERSATZ(s.n, a)), a, s.L, vier, vier ? .5 : lerp(.47, .4, k)), m = f; let zz = s.a[1] + bz * m, yy = s.a[0] + by * m * (1 + du * .7), n = bn * m, r = vier && s.hinten ? -1 : 1;
       if (vier && (b.lieg > .01 || b.hock > .01)) { const e = Math.max(b.lieg, b.hock); if (s.hinten) { zz += (b.lieg * .3 + b.hock * .34) * s.L; r = 1; } else if (b.lieg > .01) { zz += b.lieg * .75 * s.L; r = -1; n = 0; } n *= 1 - e; }
+      if (lu) { zz += pz * lu; yy += hub * lu; }
       stelle(this, s, zz, yy + st * zz, n - Math.atan(st), r, zwei ? (s.rechts ? 1 : -1) * .035 * k * f - rz * .8 : -rz * .8);
     }
   }
+  if (PO) { GB.lege(this, PO, true); GB.heb(this, PO, dt); } GB?.weich(this, dt);
 };
 /* Neigung beim Hinsetzen: so weit, dass der Hintern den Boden erreicht. Langbeinige Tiere bleiben stehen */
 PB.Figur.prototype.hockt = function () { if (this.hw === undefined) { const h = this.R.gelenke?.bein.find(q => q.hinten); this.hw = h ? h.L * .5 / Math.max(.05, Math.abs(h.h[1])) : 0; if (this.hw > .8) this.hw = 0; } return this.hw; };

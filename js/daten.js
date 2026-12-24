@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.14.0';
-PB.NEU = 'Acht neue Schauergestalten, Rudel, Grabräuber und Flüche in wilden Kämpfen, und Wächter, die mitten im Kampf umschlagen. Dazu eigene Gesichter und mehr Leben am Boden.';
+PB.VERSION = '2.15.0';
+PB.NEU = 'Alle Tiere, Leute und Bosse bewegen sich neu: eigene Hiebe, Treffer, Stürze, Jubel und Gesten. Gespräche haben jetzt eine eigene Kamera.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

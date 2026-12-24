@@ -27,6 +27,7 @@ for (const [n, d] of Object.entries({ 'Nana Wolke': { blick: 'sanft', mund: 'lae
 PB.menschRezept = (av = {}) => {
   const a = { ...PB.AVATAR, ...av }, fr = a.frisur, k = a.koerper || (['lang', 'zopf', 'dutt', 'bob'].includes(fr) ? 'w' : 'm'), m = k === 'm', { haut, haar, jacke: ja, akzent: ak, hose: ho } = a, leder = a.anzug ? '#15131a' : dkl(mische_('#5a3e2c', ja, .25), .15), jd = dkl(ja, .42), jh = PB.mische(ja, '#ffffff', .07);
   const R = new PB.Rezept({ gang: 'zwei', h: .0185, tau: .0016, fein: 1, dicke: .0055, linie: '#140e10', schritt: 7.4, gr: m ? 1 : .955 }), b = m ? 1 : .88;
+  R.spreiz = .4; /* Arme beim Formen abgespreizt, siehe form.js */
   R.K('brust', 'wurzel', 0, .84, 0).K('kopf', 'brust', 0, HY, 0).K('armL', 'brust', .165 * b, 1.2, 0).K('beinL', 'wurzel', .08, .8, 0).K('schw1', 'brust', .05, 1.24, -.09).K('schw2', 'schw1', .07, 1.04, -.17);
   /* Kleidungsstücke aus kleidung.js ersetzen einzelne Teile; ohne Angabe gilt die Grundkleidung */
   const Q = { R, a, m, b, k: KS, ja, ak, ho, haut, haar, leder, jd, jh, dkl, mix, misch: PB.mische, KS, ky }, teil = (platz, sonst) => { const t = a.anzug && ['oben', 'unten', 'schuh', 'hals'].includes(platz) ? null : PB.KLEIDUNG?.[platz]?.[a[platz]]; if (t?.bau) t.bau(Q); else sonst?.(); };

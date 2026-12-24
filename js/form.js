@@ -144,7 +144,7 @@ PB.teil = (geo, farbe, dicke = .025, o = {}) => {
 /* ---------- SDF ---------- */
 function primD(p, x, y, z) {
   if (p.t === 0) {
-    const a = (x - p.x) / p.sx, b = (y - p.y) / p.sy, c = (z - p.z) / p.sz;
+    let u = x - p.x, w = y - p.y; if (p.dc) { const q = u * p.dc + w * p.ds; w = w * p.dc - u * p.ds; u = q; } const a = u / p.sx, b = w / p.sy, c = (z - p.z) / p.sz;
     const k0 = Math.sqrt(a * a + b * b + c * c); if (k0 < 1e-5) return -Math.min(p.sx, p.sy, p.sz);
     const k1 = Math.sqrt((a / p.sx) ** 2 + (b / p.sy) ** 2 + (c / p.sz) ** 2);
     return k0 * (k0 - 1) / k1;
@@ -166,7 +166,7 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009, fein = 0) => {
   if (!knochen) h *= PB.grobBaum || 1;
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   const inc = (x, y, z, a, b, c) => { [[x, a], [y, b], [z, c]].forEach(([v, r], i) => { lo[i] = Math.min(lo[i], v - r); hi[i] = Math.max(hi[i], v + r); }); };
-  for (const p of prims) p.t === 0 ? inc(p.x, p.y, p.z, p.sx, p.sy, p.sz) : (inc(p.x, p.y, p.z, p.r, p.r, p.r * p.f), inc(p.x2, p.y2, p.z2, p.r2, p.r2, p.r2 * p.f));
+  for (const p of prims) p.t === 0 ? inc(p.x, p.y, p.z, p.dc ? Math.max(p.sx, p.sy) : p.sx, p.dc ? Math.max(p.sx, p.sy) : p.sy, p.sz) : (inc(p.x, p.y, p.z, p.r, p.r, p.r * p.f), inc(p.x2, p.y2, p.z2, p.r2, p.r2, p.r2 * p.f));
   const m = .07 + 2 * h; for (let i = 0; i < 3; i++) { lo[i] -= m; hi[i] += m; }
   const nx = Math.ceil((hi[0] - lo[0]) / h) + 1, ny = Math.ceil((hi[1] - lo[1]) / h) + 1, nz = Math.ceil((hi[2] - lo[2]) / h) + 1;
   const v = new Float32Array(nx * ny * nz), I = (x, y, z) => x + nx * (y + ny * z), B = 4, rad = B * h * .87 * 1.5 + .05, bnx = Math.ceil(nx / B), bny = Math.ceil(ny / B), Lnah = new Map(); let LP = prims;
@@ -441,6 +441,22 @@ function buesche(G, R) {
   Q.setIndex([...Array.from(G.index.array), ...ind]); G.computeBoundingBox(); Q.boundingBox = G.boundingBox.clone(); return Q;
 }
 
+/* ---------- Arme abspreizen ----------
+   Hängen die Arme beim Formen neben Hüfte und Rock, wachsen Hand und Stoff zusammen. Darum wird mit abgespreizten Armen geformt
+   und die fertige Haut danach wieder angelegt. Rezept, Malerei und Knochen merken davon nichts: Sie rechnen weiter mit hängenden Armen */
+function spreizen(R, map) {
+  const w = R.spreiz, c = Math.cos(w), s = Math.sin(w), A = {}; for (const n of ['armL', 'armR']) if (map[n] !== undefined) { const k = R.kn[map[n]]; A[n] = { i: map[n], x: k[2], y: k[3], s: n === 'armL' ? s : -s }; }
+  const raus = (a, x, y) => [a.x + (x - a.x) * c - (y - a.y) * a.s, a.y + (x - a.x) * a.s + (y - a.y) * c], rein = (a, x, y) => [a.x + (x - a.x) * c + (y - a.y) * a.s, a.y - (x - a.x) * a.s + (y - a.y) * c];
+  const prims = R.prims.map(p => { const a = A[p.bn]; if (!a) return p; const q = { ...p }; [q.x, q.y] = raus(a, p.x, p.y); if (p.t === 0) { q.dc = c; q.ds = a.s; } else [q.x2, q.y2] = raus(a, p.x2, p.y2); return q; });
+  const arm = Object.fromEntries(Object.keys(A).map(n => [n, prims.filter(p => p.bn === n)])), rest = prims.filter(p => !A[p.bn]), nah = (L, x, y, z) => { let d = 9; for (const p of L) d = Math.min(d, primD(p, x, y, z)); return d; };
+  /* Zu welchem Arm gehört ein Punkt der abgespreizten Haut? */
+  const wo = (x, y, z) => { const n = x > 0 ? 'armL' : 'armR', a = A[n]; if (!a || Math.abs(x) < Math.abs(a.x) * .6) return null; return nah(arm[n], x, y, z) < nah(rest, x, y, z) ? a : null; };
+  return { prims,
+    male: m => { const f = (F, x, y, z, dom, ny, pr) => { const a = A[R.kn[dom][0]]; if (a) [x, y] = rein(a, x, y); return m(F, x, y, z, dom, ny, pr); }; f.kanten = m.kanten?.map(k => (x, y, z) => { const a = wo(x, y, z); if (a) [x, y] = rein(a, x, y); return k(x, y, z); }); return f; },
+    fertig: G => { const P = G.attributes.position.array, N = G.attributes.normal.array, I = G.attributes.skinIndex.array, W = G.attributes.skinWeight.array; for (let i = 0; i < P.length / 3; i++) for (const n in A) { const a = A[n]; let g = 0; for (let k = 0; k < 4; k++) if (I[i * 4 + k] === a.i) g += W[i * 4 + k]; if (g < .001) continue; const e = i * 3, [x, y] = rein(a, P[e], P[e + 1]), nx = N[e] * c + N[e + 1] * a.s, ny = -N[e] * a.s + N[e + 1] * c; P[e] = lerp(P[e], x, g); P[e + 1] = lerp(P[e + 1], y, g); N[e] = lerp(N[e], nx, g); N[e + 1] = lerp(N[e + 1], ny, g); const l = Math.hypot(N[e], N[e + 1], N[e + 2]) || 1; N[e] /= l; N[e + 1] /= l; N[e + 2] /= l; } G.boundingBox = G.boundingSphere = null; return G; }
+  };
+}
+
 /* ---------- Figur ---------- */
 const geoCache = new Map();
 PB.Figur = class {
@@ -459,7 +475,7 @@ PB.Figur = class {
           if (w > 0) { f[0] = lerp(f[0], q.c.r, w); f[1] = lerp(f[1], q.c.g, w); f[2] = lerp(f[2], q.c.b, w); }
         }
       };
-      male.kanten = R.kanten; c = { geo: PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau, R.fein || 0), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
+      const SP = R.spreiz && spreizen(R, map); male.kanten = R.kanten; c = { geo: SP ? SP.fertig(PB.netz(SP.prims, R.h * (PB.grob || 1), SP.male(male), R.kn.length, R.tau, R.fein || 0)) : PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau, R.fein || 0), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
       c.teile = (R.teile || []).map(q => zierGeo(R, q, R.kn[map[q.b]])); if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (PB.gang) { PB.gang.beuge(c.geo, R, map); if (c.fell !== c.geo) PB.gang.beuge(c.fell, R, map); c.teile.forEach((q, i) => { const g = q.fest || q.glut; if (g) q.an = PB.gang.halter(R, map, R.teile[i].b, g); }); } if (key) geoCache.set(key, c);
     }
     this.bones = R.kn.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; const q = p ? R.kn[map[p]] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); return b; });
@@ -492,7 +508,7 @@ PB.Figur = class {
   auge(z) { if (this.az === z) return; this.az = z; for (const { e, d } of this.augen) e.material.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', d.stil || ''); }
   weg() { this.g.removeFromParent(); this.mat.dispose(); this.innen.children.forEach(m => m.material?.dispose()); }
   schiller(v) { (this.mat.userData.sch ||= { value: 0 }).value = v ? 1 : 0; return this; }
-  setze(z) { if (this.zust !== z) { this.zust = z; this.zt = 0; } }
+  setze(z) { if (this.zust !== z || z === 'treffer' && this.zt > .09) { this.schnapp?.(); this.zust = z; this.zt = 0; } }
   dreh(n, x = 0, y = 0, z = 0) { const i = this.map[n]; if (i !== undefined) this.bones[i].rotation.set(x, y, z); }
   /* tick(dt) steht in gang.js */
 };
