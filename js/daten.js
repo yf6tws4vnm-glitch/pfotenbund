@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '1.5.0';
+PB.VERSION = '1.5.1';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

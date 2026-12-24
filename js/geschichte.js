@@ -104,11 +104,4 @@ GE.hafenRede = async name => {
   const z = [...TEXTE.hafen[SP().sterne()]], e = zahl('e'); if (e && SP().sterne() < 5) z.unshift(e > 1 ? `Du hast ${['', '', 'zwei', 'drei', 'vier'][e]} von ihnen sterben lassen. Ich sage ja nichts. Ich sage nur: Der Boden war mal höher.` : 'Du hast ihn sterben lassen. Hm. Das macht man nicht, wenn man auf seinem Rücken wohnt.'); return UI.rede(name, z);
 };
 GE.nach = q => q.nach[GE.erloest(SP().W.c.bossArt) ? 'e' : 'b'];
-
-/* ---------- Altershinweis: eine Selbstauskunft, einmal je Gerät ---------- */
-GE.alter = () => new Promise(ok => {
-  try { if (localStorage.getItem('pfotenbund-18')) return ok(); } catch {}
-  const d = UI.el('<div class="ab18"><div class="fen"><div class="siegel18">18</div><h2>Nur für Erwachsene</h2><p>Pfotenbund sieht niedlich aus. Das täuscht. Es geht um Tod, Schuld und Opfer, es fließt Blut, und der Ton ist derb.</p><p><b>Bist du mindestens 18 Jahre alt?</b></p><div class="reihe"><button class="kn rot" data-j>Ja, ich bin 18 oder älter</button><button class="kn" data-n>Nein</button></div></div></div>');
-  d.querySelector('[data-j]').onclick = () => { try { localStorage.setItem('pfotenbund-18', '1'); } catch {} d.remove(); ok(); }; d.querySelector('[data-n]').onclick = () => { d.querySelector('.fen').innerHTML = '<h2>Dann bis später</h2><p>Komm wieder, wenn du 18 bist. Die Toten laufen nicht weg.</p>'; }; document.body.append(d);
-});
 })();

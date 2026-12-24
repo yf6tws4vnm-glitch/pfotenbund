@@ -2,7 +2,7 @@
 
 Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden, verschmelzen – mit den eigenen Haustieren im Team und auf Wunsch zu zweit.
 
-**Ab 18:** schwarzer, derber Humor, Tod und Blut. Blut lässt sich im Menü abschalten.
+**Ton:** schwarzer, derber Humor, Tod und Blut. Blut lässt sich im Menü abschalten.
 
 - **Sechs Inseln, das Dorf Lindental, darunter die Totenstadt Unterlinden und draußen im Nebel Kielholm**, fünf Wächter, drei Enden: Erlösen oder anketten, und am Schluss die Rechnung
 - **58 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare

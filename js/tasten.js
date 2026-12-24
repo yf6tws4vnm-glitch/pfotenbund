@@ -40,7 +40,7 @@ kreuz.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagati
 addEventListener('pointerdown', e => { if (pad.contains(e.target)) return; TA.steuer = false; L.remove('steuer'); fokus(null); }, true);
 
 /* ---------- Sichtbarkeit ---------- */
-const stand = () => { const f = $('#fenster'), eingabe = UI.offen() && f.querySelector('input[type=text],input:not([type]),.werk'); L.toggle('fenster', UI.offen()); L.toggle('pad', !eingabe && !$('.ab18') && (L.contains('welt') || L.contains('kampf') || UI.offen() || angel())); };
+const stand = () => { const f = $('#fenster'), eingabe = UI.offen() && f.querySelector('input[type=text],input:not([type]),.werk'); L.toggle('fenster', UI.offen()); L.toggle('pad', !eingabe && (L.contains('welt') || L.contains('kampf') || UI.offen() || angel())); };
 let takt = 0; const GP0 = {};
 TA.tick = dt => {
   if ((takt += dt) > .12) { takt = 0; stand(); kA.classList.toggle('da', !!SP()?.nahe); }
