@@ -11,6 +11,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Einführung** in zehn Schritten, überspringbar und im Menü unter „Anleitung“ nachlesbar
 - **Karte mit Zielen:** Regionskarte und Weltkarte, eigenes Ziel setzen, Wegweiser und Lichtsäule, Schnellreise
 - **Bewegtes Licht:** Laterne am Gürtel, Fackeln, leuchtende Monster und Angriffe beleuchten Boden und Figuren, die darin Schatten werfen. Bei starkem Regen blitzt und donnert es
+- **Himmel und Oberflächen:** beleuchtete Wolkendecke, Bodennebel, der zur Sonne hin leuchtet, Polarlicht, behauene Felsen, Boden mit Relief; Schnee, Asche oder Moos liegt je nach Region auf allem
 - **Echte Spiegelungen** auf Wasser, Eis, Öl und in Pfützen, abgestuft oder abschaltbar unter „Einstellungen“
 - **77 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare
 - **Dorfleben:** Bewohner mit Tagesablauf, Aufträge, Angeln, Reiten, Läden, Händler in jeder Region und ein Wanderhändler
@@ -56,6 +57,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/reaktion.js`, `js/reakschau.js` | 14 Elementreaktionen: Daten und ihr Schauspiel |
 | `js/leichenschau.js` | Doktor Moder, Sterbebuch, Spurgläser |
 | `js/form.js`, `js/arten.js` | Figuren aus Rezepten (weiche Formen → Netz → Skelett) |
+| `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
 | `js/glanz.js` | bewegtes Licht mit Schatten, Nässe, Spiegelbild, Gewitter |
 | `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |
