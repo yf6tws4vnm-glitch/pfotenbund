@@ -13,9 +13,11 @@ const stufen = (() => {
   for (let i = 0; i < n; i++) { const x = i / n; d[i] = 255 * (.12 + .4 * sstep(.44, .47, x) + .48 * sstep(.56, .59, x)); }
   const t = new T.DataTexture(d, n, 1, T.RedFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t;
 })();
-const U = PB.U = { uZeit, uRausch: { value: null }, uWolk: { value: 0 }, uWolkF: { value: new T.Color('#8f9fd8') }, uNacht: { value: 0 }, uLampe: { value: new T.Vector4(0, -99, 0, 0) }, uStoer: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, .01)) } };
+const U = PB.U = { uZeit, uRausch: { value: null }, uWolk: { value: 0 }, uWolkF: { value: new T.Color('#8f9fd8') }, uNacht: { value: 0 }, uLampe: { value: new T.Vector4(0, -99, 0, 0) }, uDurch: { value: 0 }, uStoer: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, .01)) } };
 /* Anime-Schattierung mit gemalter Oberfläche, Sonnenkante und ziehenden Wolkenschatten.
    boden: Wiese/Wege bekommen feine Struktur · laub: Blätterkarten behalten runde Normalen · glanz: harter Lichtpunkt */
+/* Was zwischen Kamera und Held steht, wird gerastert durchsichtig: Zylinder um die Blickachse */
+const DURCH = `if(uDurch>.01){ vec3 ax=uLampe.xyz-cameraPosition; float al=length(ax); ax/=al; vec3 zu=vPW-cameraPosition; float tf=dot(zu,ax); if(tf<al-1.3){ float ab=length(zu-ax*tf),sicht=smoothstep(1.5,2.7,ab)+smoothstep(al-2.4,al-1.3,tf); sicht=mix(1.,sicht,uDurch); if(sicht<.98&&sicht<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.01) discard; } }`;
 PB.toon = (o = {}) => {
   const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, ...rest } = o;
   const m = new T.MeshToonMaterial({ gradientMap: stufen, ...rest });
@@ -33,7 +35,7 @@ PB.toon = (o = {}) => {
         wq=instanceMatrix*wq;
       #endif
       vPW=(modelMatrix*wq).xyz;`);
-    s.fragmentShader = (figur ? 'uniform float uSch;' : '') + 'uniform vec4 uLampe;uniform float uRim,uMal,uZeit,uWolk,uGlanz;uniform sampler2D uRausch;uniform vec3 uWolkF;varying vec3 vPW,vPO;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + (boden ? `
+    s.fragmentShader = (figur ? 'uniform float uSch;' : '') + 'uniform vec4 uLampe;uniform float uDurch;uniform float uRim,uMal,uZeit,uWolk,uGlanz;uniform sampler2D uRausch;uniform vec3 uWolkF;varying vec3 vPW,vPO;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (figur || boden ? '' : DURCH)).replace('#include <map_fragment>', '#include <map_fragment>\n' + (boden ? `
       { float g1=texture2D(uRausch,vPW.xz*.31).g,g2=texture2D(uRausch,vPW.zx*.083+.3).r,g3=texture2D(uRausch,vPW.xz*.021).r;
         diffuseColor.rgb*=.86+.17*smoothstep(.42,.58,g1)+.12*smoothstep(.46,.56,g2); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.08,.82),smoothstep(.45,.7,g3)*.6); }` : `
       { vec3 no=abs(cross(dFdx(vPO),dFdy(vPO))); no/=max(max(no.x,no.y),max(no.z,1e-9)); no*=no*no; no/=no.x+no.y+no.z; float st=texture2D(uRausch,vPO.xy*vec2(1.1,.8)+vPO.z*.13).g*no.z+texture2D(uRausch,vPO.zy*vec2(1.1,.8)+.37).g*no.x+texture2D(uRausch,vPO.xz*.62+.71).r*no.y; diffuseColor.rgb*=1.+(smoothstep(.36,.64,st)-.5)*uMal; }`))
@@ -55,10 +57,16 @@ PB.toon = (o = {}) => {
   m.customProgramCacheKey = () => `pb-toon${boden ? 'b' : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}`;
   return m;
 };
-PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0) => {
+PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0, figur = 0) => {
   const m = new T.MeshBasicMaterial({ color: farbe, side: T.BackSide });
   m.onBeforeCompile = s => {
-    s.uniforms.uDicke = { value: dicke }; s.uniforms.uWind = { value: wind }; s.uniforms.uZeit = uZeit;
+    s.uniforms.uDicke = { value: dicke }; s.uniforms.uWind = { value: wind }; Object.assign(s.uniforms, U);
+    if (!figur) { s.vertexShader = 'varying vec3 vPW;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wq=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        wq=instanceMatrix*wq;
+      #endif
+      vPW=(modelMatrix*wq).xyz;`); s.fragmentShader = 'uniform vec4 uLampe;uniform float uDurch;varying vec3 vPW;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(uDurch>.5&&distance(vPW,cameraPosition)<4.4) discard;\n' + DURCH); }
     s.vertexShader = 'uniform float uDicke,uWind,uZeit;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       transformed+=normal*uDicke;
       #ifdef USE_INSTANCING
@@ -66,7 +74,7 @@ PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0) => {
         transformed.x+=sin(uZeit*1.7+wp.x*.35+wp.z*.22)*wk; transformed.z+=cos(uZeit*1.3+wp.z*.4)*wk*.6;
       #endif`);
   };
-  m.customProgramCacheKey = () => 'pb-kontur';
+  m.customProgramCacheKey = () => 'pb-kontur' + (figur ? 'f' : '');
   return m;
 };
 /* Einfache Requisite mit Kontur */
@@ -264,7 +272,7 @@ PB.Figur = class {
     this.innen = new T.Group(); this.g.add(this.innen); this.innen.add(this.bones[0]); this.innen.scale.setScalar(R.gr);
     this.innen.updateMatrixWorld(true);
     const sk = new T.Skeleton(this.bones); this.mat = PB.toon({ vertexColors: true, figur: 1, rim: .26, malen: .05 });
-    const m = new T.SkinnedMesh(c.geo, this.mat), k = new T.SkinnedMesh(c.geo, PB.kontur(R.dicke || .011, R.linie || '#2b1d2e'));
+    const m = new T.SkinnedMesh(c.geo, this.mat), k = new T.SkinnedMesh(c.geo, PB.kontur(R.dicke || .011, R.linie || '#2b1d2e', 0, 1));
     m.castShadow = m.receiveShadow = true;
     for (const q of [m, k]) { q.frustumCulled = false; this.innen.add(q); q.bind(sk, new T.Matrix4()); q.bindMode = 'attached'; }
     // Netz liegt im selben Raum wie das Skelett → Bindung über die Gruppenmatrix

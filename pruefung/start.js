@@ -1,0 +1,2 @@
+/* Prüfhilfe: lädt die Klick-Helfer und startet den vorhandenen Spielstand */
+window.start = async (tag = .1) => { document.querySelector('.ab18 [data-j]')?.click(); for (const n of ['automatik', 'abenteuer']) await new Promise(ok => { const s = document.createElement('script'); s.src = 'pruefung/' + n + '.js?' + Date.now(); s.onload = ok; document.head.append(s); }); PB.tagFest = tag; await bis(() => __spiel.modus === 'titel', 30000); await tippe('Weiterspielen'); await bis(() => __spiel.frei(), 30000); await new Promise(r => setTimeout(r, 500)); };
