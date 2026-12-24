@@ -80,6 +80,9 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/frisch.js`, `sw.js` | hält das Spiel beim Öffnen von selbst aktuell; jede Version liegt vollständig im Speicher. Vor jeder Veröffentlichung `python3 pruefung/lager.py` aufrufen |
 | `js/zimmer.js` | Häuser von innen: Räume, Möbel, Schlafende, Lärm, Loszettel |
 | `js/stuben.js`, `js/stubenraum.js` | Häuser in Unterlinden, Kielholm und Schlackenheim: Texte, Spuren, Geschichten, Einrichtung |
+| `js/lagen.js` | Kampflagen (Hinterhalt, Rudel, Hilferuf, Grabräuber, Fluch) und Wächter in Not |
+| `js/schauer.js` | acht Schauergestalten: Werte, Reviere, Figuren |
+| `js/unterholz.js` | Farne, Pilze, Laub, Knochen, Schrott und Splitter am Boden, nur rund um den Spieler |
 | `js/kleidung.js`, `js/schrank.js` | Kleidungsstücke und Garnituren; Kleiderschrank, Wirkung, Schneidereien |
 | `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |

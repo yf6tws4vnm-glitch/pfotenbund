@@ -1,5 +1,5 @@
 /* Regeltest Absicht und Deckung: jsc pruefung/deckung.js (im Projektordner) */
-load('js/daten.js'); load('js/sammlung.js'); load('js/legenden.js'); load('js/reaktion.js'); load('js/regeln.js'); load('js/schrecken.js'); load('js/neuland.js'); load('js/kleintiere.js'); load('js/attacken.js'); load('js/beute.js'); const RG = PB.regeln, { ARTEN, FAEH } = PB;
+load('js/daten.js'); load('js/sammlung.js'); load('js/legenden.js'); load('js/reaktion.js'); load('js/regeln.js'); load('js/lagen.js'); load('js/schrecken.js'); load('js/neuland.js'); load('js/kleintiere.js'); load('js/attacken.js'); load('js/beute.js'); const RG = PB.regeln, { ARTEN, FAEH } = PB;
 const ist = (w, t) => { if (!w) throw Error(t); }, team = lv => ['Moosling', 'Glutfuchs', 'Brummsel'].map(a => PB.neu(a, lv)), kampf = (typ, gegner, lv = 30) => RG.neuerKampf({ typ, gruppen: [team(lv)], gegner });
 /* 1. Angesagter Zug: Ziel und Attacke der Ansage stimmen mit dem Ereignis überein, solange beide noch stehen */
 let gleich = 0, anders = 0, bruch = 0, aus = 0, prall = 0;

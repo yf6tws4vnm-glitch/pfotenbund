@@ -162,7 +162,7 @@ function feld(prims, x, y, z) {
   }
   return d;
 }
-PB.netz = (prims, h, farbeAn, knochen, tau = .009) => {
+PB.netz = (prims, h, farbeAn, knochen, tau = .009, fein = 0) => {
   if (!knochen) h *= PB.grobBaum || 1;
   const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
   const inc = (x, y, z, a, b, c) => { [[x, a], [y, b], [z, c]].forEach(([v, r], i) => { lo[i] = Math.min(lo[i], v - r); hi[i] = Math.max(hi[i], v + r); }); };
@@ -197,12 +197,12 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009) => {
     if (s !== v[I(x, y + 1, z)] < 0) quad(idx[I(x - 1, y, z - 1)], idx[I(x - 1, y, z)], idx[I(x, y, z)], idx[I(x, y, z - 1)], s);
     if (s !== v[I(x, y, z + 1)] < 0) quad(idx[I(x - 1, y - 1, z)], idx[I(x, y - 1, z)], idx[I(x, y, z)], idx[I(x - 1, y, z)], s);
   }
-  const N = pos.length / 3, nor = new Float32Array(N * 3), col = new Float32Array(N * 3), si = new Uint16Array(N * 4), sw = new Float32Array(N * 4), e = h * .6;
-  const ds = new Float32Array(prims.length), bw = new Float32Array(knochen || 1);
-  for (let i = 0; i < N; i++) {
-    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2], PN = Lnah.get(((x - lo[0]) / h / B | 0) + bnx * (((y - lo[1]) / h / B | 0) + bny * ((z - lo[2]) / h / B | 0))) || prims;
+  const nor = [], col = [], si = [], sw = [], e = h * .6, ds = new Float32Array(prims.length), bw = new Float32Array(knochen || 1);
+  /* Normale, Farbe und Knochen eines Punkts. ran: Der Punkt liegt noch neben der Oberfläche und rückt erst heran */
+  const punkt = (i, ran) => {
+    let x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2]; const PN = Lnah.get(((x - lo[0]) / h / B | 0) + bnx * (((y - lo[1]) / h / B | 0) + bny * ((z - lo[2]) / h / B | 0))) || prims;
     let a = feld(PN, x + e, y, z) - feld(PN, x - e, y, z), b = feld(PN, x, y + e, z) - feld(PN, x, y - e, z), g = feld(PN, x, y, z + e) - feld(PN, x, y, z - e);
-    const l = Math.hypot(a, b, g) || 1; nor.set([a / l, b / l, g / l], i * 3);
+    const l = Math.hypot(a, b, g) || 1; nor[i * 3] = a / l; nor[i * 3 + 1] = b / l; nor[i * 3 + 2] = g / l; if (ran) { const d = Math.max(-h * .3, Math.min(h * .3, feld(PN, x, y, z))); x = pos[i * 3] -= d * a / l; y = pos[i * 3 + 1] -= d * b / l; z = pos[i * 3 + 2] -= d * g / l; }
     let dm = 1e9, nah = 0; const pn = PN.length; for (let j = 0; j < pn; j++) { ds[j] = primD(PN[j], x, y, z); if (ds[j] < dm) { dm = ds[j]; nah = j; } }
     let r = 0, gg = 0, bb = 0, s = 0; bw.fill(0);
     for (let j = 0; j < pn; j++) {
@@ -216,11 +216,37 @@ PB.netz = (prims, h, farbeAn, knochen, tau = .009) => {
       ord.forEach((o, k) => { best[k] = bw.length > k ? bw[o] : 0; sum += best[k]; });
       ord.forEach((o, k) => { si[i * 4 + k] = o; sw[i * 4 + k] = best[k] / sum; }); dom = ord[0];
     }
-    const f = [r / s, gg / s, bb / s]; farbeAn && farbeAn(f, x, y, z, dom, nor[i * 3 + 1], PN[nah]); col.set(f, i * 3);
+    const f = [r / s, gg / s, bb / s]; farbeAn && farbeAn(f, x, y, z, dom, nor[i * 3 + 1], PN[nah]); col[i * 3] = f[0]; col[i * 3 + 1] = f[1]; col[i * 3 + 2] = f[2];
+  };
+  for (let i = 0, N = pos.length / 3; i < N; i++) punkt(i);
+  /* Schnittlinien von Stoff: kante(x, y, z) wechselt dort das Vorzeichen. Das Netz wird genau auf der Null geteilt,
+     jede Seite bekommt eigene Punkte mit eigener Farbe. So entsteht eine messerscharfe Kante */
+  for (const kante of farbeAn?.kanten || []) {
+    const alt = ind.splice(0), M = new Map(), K = []; for (let i = 0, N = pos.length / 3; i < N; i++) K[i] = kante(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+    const neu = (a, b) => { const k = a < b ? a * 1e6 + b : b * 1e6 + a; let m = M.get(k); if (m) return m; const t = K[a] / (K[a] - K[b]), i = pos.length / 3, S = [a, b].map(q => [pos[q * 3], pos[q * 3 + 1], pos[q * 3 + 2]]); m = {};
+      pos.push(...[0, 1, 2].map(q => S[0][q] + (S[1][q] - S[0][q]) * t)); punkt(i, 1); const P = pos.slice(i * 3, i * 3 + 3), n = nor.slice(i * 3, i * 3 + 3);
+      [a, b].forEach((q, e) => { const j = i + e, o = j * 3; for (let w = 0; w < 3; w++) pos[o + w] = P[w] + (S[e][w] - P[w]) * .08; punkt(j); for (let w = 0; w < 3; w++) { pos[o + w] = P[w]; nor[o + w] = n[w]; } m[q] = j; }); M.set(k, m); return m; };
+    for (let i = 0; i < alt.length; i += 3) {
+      let a = alt[i], b = alt[i + 1], c = alt[i + 2]; const A = K[a], D = K[b], E = K[c], ab = A * D < 0, bc = D * E < 0, ca = E * A < 0;
+      if (ab + bc + ca !== 2 || A !== A || D !== D || E !== E) { ind.push(a, b, c); continue; }
+      if (ab && bc) [a, b, c] = [b, c, a]; else if (bc && ca) [a, b, c] = [c, a, b];   // a steht allein auf seiner Seite
+      const p = neu(a, b), q = neu(a, c); ind.push(a, p[a], q[a], p[b], b, c, p[b], c, q[c]);
+    }
+  }
+  /* Wo zwei Farben aneinanderstoßen, wird das Netz feiner. So bekommen Säume und Kragen eine klare Kante */
+  for (let r = 0; r < fein; r++) {
+    const M = new Map(), alt = ind.splice(0), W = Math.sqrt, naht = (a, b) => { a *= 3; b *= 3; return Math.abs(W(Math.max(0, col[a])) - W(Math.max(0, col[b]))) + Math.abs(W(Math.max(0, col[a + 1])) - W(Math.max(0, col[b + 1]))) + Math.abs(W(Math.max(0, col[a + 2])) - W(Math.max(0, col[b + 2]))) > .17; };
+    const mitte = (a, b) => { if (a > b) [a, b] = [b, a]; const k = a * 1e6 + b; let m = M.get(k); if (m === undefined) { m = -1; if (naht(a, b)) { m = pos.length / 3; for (let q = 0; q < 3; q++) pos.push((pos[a * 3 + q] + pos[b * 3 + q]) / 2); punkt(m, 1); } M.set(k, m); } return m; };
+    for (let i = 0; i < alt.length; i += 3) {
+      const a = alt[i], b = alt[i + 1], c = alt[i + 2], p = mitte(a, b), q = mitte(b, c), s = mitte(c, a), n = (p >= 0) + (q >= 0) + (s >= 0);
+      if (!n) ind.push(a, b, c); else if (n === 3) ind.push(a, p, s, p, b, q, s, q, c, p, q, s);
+      else if (n === 1) p >= 0 ? ind.push(a, p, c, p, b, c) : q >= 0 ? ind.push(b, q, a, q, c, a) : ind.push(c, s, b, s, a, b);
+      else p < 0 ? ind.push(c, s, q, s, a, q, a, b, q) : q < 0 ? ind.push(a, p, s, p, b, s, b, c, s) : ind.push(b, q, p, q, c, p, c, a, p);
+    }
   }
   const G = new T.BufferGeometry();
-  G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.BufferAttribute(nor, 3)); G.setAttribute('color', new T.BufferAttribute(col, 3));
-  if (knochen) { G.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); }
+  G.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new T.Float32BufferAttribute(col, 3));
+  if (knochen) { G.setAttribute('skinIndex', new T.Uint16BufferAttribute(si, 4)); G.setAttribute('skinWeight', new T.Float32BufferAttribute(sw, 4)); }
   G.setIndex(ind); return G;
 };
 
@@ -256,12 +282,14 @@ function bild(key, w, h, malen) {
 }
 PB.bild = bild;
 const misch = (a, b, t) => '#' + F(a).lerp(F(b), t).getHexString();
+/* Augenformen: i/o = innerer und äußerer Winkel, t/u = Bogen oben und unten, r = Iris (breit, hoch, Mitte), b = Braue innen, Mitte, außen */
+const BLICK = { klar: { i: 150, o: 132, t: [80, 66], u: [214, 236], r: [54, 74, 146], b: [38, 6, 40] }, sanft: { i: 144, o: 150, t: [70, 62], u: [226, 238], r: [58, 76, 146], b: [24, 2, 48] }, scharf: { i: 168, o: 108, t: [116, 70], u: [196, 230], r: [50, 66, 148], b: [62, 26, 18] }, muede: { i: 152, o: 144, t: [104, 100], u: [216, 234], r: [52, 70, 150], b: [36, 20, 44], lid: 10, ring: 1 }, gross: { i: 148, o: 134, t: [54, 44], u: [230, 250], r: [66, 88, 142], b: [22, -8, 30] }, schmal: { i: 158, o: 132, t: [106, 96], u: [198, 212], r: [48, 58, 150], b: [48, 24, 38] } };
 const auge = (f, zu, lid, stil) => bild('a' + f + zu + lid + stil, 256, 256, g => {
   g.lineCap = g.lineJoin = 'round';
   if (zu) {
     g.strokeStyle = lid; g.lineWidth = 17; g.beginPath();
     if (zu === 'froh' && (stil === 'finster' || stil === 'hohl')) { g.strokeStyle = '#120a0e'; g.lineWidth = 58; g.moveTo(44, 120); g.lineTo(212, 136); g.stroke(); g.strokeStyle = f; g.lineWidth = 17; g.beginPath(); g.moveTo(60, 124); g.lineTo(196, 134); g.stroke(); return; }
-    if (zu === 'froh' && stil === 'ernst') { g.moveTo(44, 126); g.quadraticCurveTo(128, 104, 212, 126); }
+    if (zu === 'froh' && stil.startsWith('ernst')) { g.moveTo(44, 126); g.quadraticCurveTo(128, 104, 212, 126); }
     else if (zu === 'froh') { g.moveTo(42, 160); g.quadraticCurveTo(128, 62, 214, 160); }
     else if (zu === 'ko') { g.moveTo(60, 80); g.lineTo(196, 176); g.moveTo(196, 80); g.lineTo(60, 176); }
     else { g.moveTo(40, 130); g.quadraticCurveTo(128, 196, 216, 130); }
@@ -286,11 +314,18 @@ const auge = (f, zu, lid, stil) => bild('a' + f + zu + lid + stil, 256, 256, g =
     g.fillStyle = '#0b0a10'; g.shadowColor = '#0b0a10'; g.shadowBlur = 10; g.beginPath(); g.ellipse(130, 134, k ? 41 : 48, k ? 55 : 52, 0, 0, 7); g.fill(); g.shadowBlur = 0; const o = g.createLinearGradient(0, 40, 0, 122); o.addColorStop(0, 'rgba(10,6,12,.6)'); o.addColorStop(1, 'rgba(10,6,12,0)'); g.fillStyle = o; g.fillRect(0, 0, 256, 124);
     g.fillStyle = '#fff'; g.beginPath(); g.ellipse(106, 108, 16, 19, -.2, 0, 7); g.fill(); g.globalAlpha = .6; g.beginPath(); g.ellipse(156, 170, 9, 9, 0, 0, 7); g.fill(); g.restore(); g.strokeStyle = '#120b0e'; g.lineWidth = 13; fo(); g.stroke(); return;
   }
-  /* Anime-Auge für Menschen: hohe Iris mit Verlauf, kräftiger Wimpernbogen, feine Braue */
-  if (stil === 'ernst') {
-    const fo = () => { g.beginPath(); g.moveTo(34, 150); g.bezierCurveTo(56, 80, 170, 66, 226, 132); g.bezierCurveTo(214, 214, 96, 236, 34, 150); g.closePath(); }; fo(); g.save(); g.clip(); g.fillStyle = '#f3eeea'; g.fillRect(0, 0, 256, 256); const v = g.createLinearGradient(0, 76, 0, 226); v.addColorStop(0, misch(f, '#0a0618', .82)); v.addColorStop(.5, f); v.addColorStop(1, misch(f, '#ffffff', .5)); g.fillStyle = v; g.beginPath(); g.ellipse(132, 146, 54, 74, 0, 0, 7); g.fill(); g.strokeStyle = misch(f, '#0a0618', .78); g.lineWidth = 8; g.stroke(); g.fillStyle = '#0c0810'; g.beginPath(); g.ellipse(132, 144, 22, 34, 0, 0, 7); g.fill();
-    g.fillStyle = 'rgba(26,12,30,.34)'; g.beginPath(); g.ellipse(130, 84, 120, 40, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(108, 118, 15, 19, -.25, 0, 7); g.fill(); g.globalAlpha = .75; g.beginPath(); g.ellipse(156, 182, 9, 10, 0, 0, 7); g.fill(); g.restore();
-    g.fillStyle = '#160e14'; g.beginPath(); g.moveTo(22, 158); g.bezierCurveTo(48, 62, 176, 46, 246, 128); g.lineTo(226, 138); g.bezierCurveTo(170, 82, 72, 90, 22, 158); g.closePath(); g.fill(); g.strokeStyle = '#3a2228'; g.lineWidth = 5; g.beginPath(); g.moveTo(218, 160); g.bezierCurveTo(196, 220, 104, 226, 62, 182); g.stroke(); g.strokeStyle = '#2a1a1c'; g.lineWidth = 11; g.beginPath(); g.moveTo(40, 40); g.quadraticCurveTo(140, 2, 232, 42); g.stroke(); return;
+  /* Anime-Auge für Menschen: stil = ernst:Blick:Brauenfarbe:kräftig. Hohe Iris mit Strahlen, Wimpernbogen, Lidfalte, Braue in Haarfarbe */
+  if (stil.startsWith('ernst')) {
+    const [, blick = 'klar', braue = '#2a1a1c', dick = ''] = stil.split(':'), B = Object.hasOwn(BLICK, blick) ? BLICK[blick] : BLICK.klar, { i, o, t, u, r, b } = B, lid2 = B.lid || 0;
+    const fo = () => { g.beginPath(); g.moveTo(34, i); g.bezierCurveTo(56, t[0], 170, t[1], 226, o); g.bezierCurveTo(214, u[0], 96, u[1], 34, i); g.closePath(); }, cy = r[2]; fo(); g.save(); g.clip(); g.fillStyle = '#f3eeea'; g.fillRect(0, 0, 256, 256); g.fillStyle = 'rgba(120,70,80,.2)'; g.beginPath(); g.ellipse(34, i, 26, 30, 0, 0, 7); g.fill();
+    const v = g.createLinearGradient(0, cy - r[1], 0, cy + r[1]); v.addColorStop(0, misch(f, '#0a0618', .84)); v.addColorStop(.42, misch(f, '#0a0618', .18)); v.addColorStop(.7, f); v.addColorStop(1, misch(f, '#ffffff', .62)); g.fillStyle = v; g.beginPath(); g.ellipse(132, cy, r[0], r[1], 0, 0, 7); g.fill();
+    /* Strahlen in der Iris und ein heller Halbmond unten */ g.save(); g.clip(); g.strokeStyle = misch(f, '#ffffff', .55); g.globalAlpha = .34; g.lineWidth = 4; for (let n = 0; n < 15; n++) { const a = .35 + n / 14 * 2.45; g.beginPath(); g.moveTo(132 + Math.cos(a) * r[0] * .45, cy + Math.sin(a) * r[1] * .5); g.lineTo(132 + Math.cos(a) * r[0] * .88, cy + Math.sin(a) * r[1] * .88); g.stroke(); } g.globalAlpha = .5; g.lineWidth = 11; g.beginPath(); g.ellipse(132, cy, r[0] * .74, r[1] * .78, 0, .55, 2.6); g.stroke(); g.restore();
+    g.strokeStyle = misch(f, '#0a0618', .8); g.lineWidth = 8; g.beginPath(); g.ellipse(132, cy, r[0], r[1], 0, 0, 7); g.stroke(); g.fillStyle = '#0c0810'; g.beginPath(); g.ellipse(132, cy - 2, r[0] * .4, r[1] * .46, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(26,12,30,.38)'; g.beginPath(); g.ellipse(130, (t[0] + t[1]) / 2 + 12, 122, 36, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(107, cy - r[1] * .36, 16, 20, -.25, 0, 7); g.fill(); g.globalAlpha = .8; g.beginPath(); g.ellipse(158, cy + r[1] * .46, 9, 11, 0, 0, 7); g.fill(); g.globalAlpha = 1; g.restore();
+    /* Lid: der kräftige Bogen läuft außen in Wimpern aus */ g.fillStyle = '#160e14'; g.beginPath(); g.moveTo(22, i + 8); g.bezierCurveTo(48, t[0] - 20, 176, t[1] - 22, 246, o - 6); g.lineTo(226, o + 6); g.bezierCurveTo(170, t[1] + 16 + lid2, 72, t[0] + 12 + lid2, 22, i + 8); g.closePath(); g.fill(); if (!dick) for (const [x, y, X, Y] of [[214, o - 18, 252, o - 40], [228, o - 8, 256, o - 20]]) { g.beginPath(); g.moveTo(x - 14, y - 4); g.quadraticCurveTo(x + 10, y - 4, X, Y); g.quadraticCurveTo(x + 14, y + 8, x, y + 10); g.fill(); }
+    g.strokeStyle = 'rgba(70,34,36,.5)'; g.lineWidth = 5; g.beginPath(); g.moveTo(54, t[0] + 6 - 24); g.quadraticCurveTo(140, Math.min(...t) - 26, 222, o - 44); g.stroke();
+    g.strokeStyle = '#3a2228'; g.lineWidth = 5; g.beginPath(); g.moveTo(218, o + 26); g.bezierCurveTo(196, u[0] + 6, 104, u[1] - 8, 62, i + 30); g.stroke(); if (B.ring) { g.strokeStyle = 'rgba(60,24,48,.42)'; g.lineWidth = 9; g.beginPath(); g.moveTo(58, 214); g.quadraticCurveTo(130, 250, 208, 206); g.stroke(); }
+    /* Braue: innen breit, außen spitz */ const w = dick ? 11 : 7.5; g.fillStyle = braue; g.beginPath(); g.moveTo(36, b[0] - w * .7); g.quadraticCurveTo(140, b[1] - w, 240, b[2]); g.quadraticCurveTo(140, b[1] + w * 1.3, 36, b[0] + w); g.closePath(); g.fill(); return;
   }
   const form = () => { g.beginPath(); g.moveTo(24, 128); g.bezierCurveTo(40, 34, 190, 14, 228, 104); g.bezierCurveTo(238, 190, 178, 240, 124, 238); g.bezierCurveTo(64, 236, 26, 196, 24, 128); g.closePath(); };
   form(); g.fillStyle = '#fffaf4'; g.fill(); g.save(); form(); g.clip();
@@ -308,6 +343,7 @@ const auge = (f, zu, lid, stil) => bild('a' + f + zu + lid + stil, 256, 256, g =
   if (stil === 'boese') { g.strokeStyle = '#1a1020'; g.lineWidth = 44; g.beginPath(); g.moveTo(10, 92); g.lineTo(240, 20); g.stroke(); }
 });
 const schnauze = (nase, strich, art) => bild('s' + nase + strich + art, 256, 200, g => {
+  let mund = ''; [art, mund = ''] = art.split(':');
   g.lineCap = g.lineJoin = 'round'; g.strokeStyle = strich; g.lineWidth = 9;
   if (art === 'mund') { g.fillStyle = '#7c2b3c'; g.beginPath(); g.moveTo(70, 60); g.quadraticCurveTo(128, 82, 186, 60); g.quadraticCurveTo(170, 158, 128, 158); g.quadraticCurveTo(86, 158, 70, 60); g.fill(); g.stroke(); g.fillStyle = '#ff8c94'; g.beginPath(); g.ellipse(128, 138, 26, 14, 0, 0, 7); g.fill(); return; }
   /* Katze: Nase mit Lichtkante, darunter ein weiches W */
@@ -315,7 +351,23 @@ const schnauze = (nase, strich, art) => bild('s' + nase + strich + art, 256, 200
   /* Mensch: feine Nase mit Schatten und Lichtpunkt, darunter der Mund. nase = Lippenfarbe, strich = Schattenton der Haut */
   if (art === 'mensch' || art === 'frau') {
     const w = art === 'frau'; g.fillStyle = strich; g.globalAlpha = .5; g.beginPath(); g.moveTo(134, 4); g.quadraticCurveTo(146, 34, 164, 56); g.quadraticCurveTo(150, 70, 130, 68); g.quadraticCurveTo(138, 38, 134, 4); g.fill(); g.globalAlpha = .9; g.strokeStyle = strich; g.lineWidth = 6; g.beginPath(); g.moveTo(104, 64); g.quadraticCurveTo(128, 78, 154, 64); g.stroke(); g.globalAlpha = .75; g.fillStyle = '#fff4ea'; g.beginPath(); g.ellipse(122, 46, 7, 10, .15, 0, 7); g.fill();
-    g.globalAlpha = w ? .62 : .3; g.fillStyle = nase; g.beginPath(); g.moveTo(w ? 86 : 90, 150); g.quadraticCurveTo(112, w ? 134 : 141, 128, w ? 142 : 146); g.quadraticCurveTo(144, w ? 134 : 141, w ? 170 : 166, 150); g.quadraticCurveTo(128, w ? 180 : 172, w ? 86 : 90, 150); g.fill(); g.globalAlpha = 1; g.strokeStyle = misch(nase, '#1c0c10', .62); g.lineWidth = 5.5; g.beginPath(); g.moveTo(w ? 84 : 78, 149); g.quadraticCurveTo(112, 153, 128, 151); g.quadraticCurveTo(144, 153, w ? 172 : 178, 148); g.stroke(); g.globalAlpha = .35; g.strokeStyle = strich; g.lineWidth = 7; g.beginPath(); g.moveTo(108, 188); g.quadraticCurveTo(128, 194, 148, 188); g.stroke(); return;
+    const L = misch(nase, '#1c0c10', .62), li = (al, ...P) => { g.globalAlpha = al; g.beginPath(); g.moveTo(P[0], P[1]); for (let q = 2; q < P.length; q += 4) g.quadraticCurveTo(P[q], P[q + 1], P[q + 2], P[q + 3]); }, strichen = (d, ...P) => { li(1, ...P); g.strokeStyle = L; g.lineWidth = d; g.stroke(); }, lippe = P => { li(w ? .72 : .36, ...P); g.closePath(); g.fillStyle = nase; g.fill(); };
+    if (mund === 'laecheln') { lippe([80, 142, 104, 140, 128, 146, 152, 140, 176, 142, 156, 184, 128, 184, 100, 184, 80, 142]); strichen(7, 72, 138, 98, 162, 128, 162, 158, 162, 184, 138); strichen(5, 66, 132, 70, 142, 78, 142); strichen(5, 190, 132, 186, 142, 178, 142); }
+    else if (mund === 'schief') { lippe([86, 152, 112, 142, 130, 146, 150, 138, 176, 134, 160, 172, 128, 176, 100, 172, 86, 152]); strichen(7, 78, 154, 110, 160, 136, 152, 164, 144, 186, 128); strichen(5, 184, 118, 194, 126, 190, 138); }
+    else if (mund === 'streng') { lippe([88, 154, 112, 138, 128, 144, 144, 138, 168, 154, 150, 174, 128, 174, 106, 174, 88, 154]); strichen(7, 78, 162, 104, 146, 128, 148, 152, 146, 178, 162); }
+    else if (mund === 'zahn') { li(1, 76, 138, 128, 150, 180, 138, 172, 184, 128, 186, 84, 184, 76, 138); g.closePath(); g.fillStyle = '#4a1420'; g.fill(); g.save(); g.clip(); g.fillStyle = '#f6efe2'; g.beginPath(); g.rect(80, 130, 96, 28); g.fill(); g.fillStyle = '#2a0a12'; g.beginPath(); g.rect(130, 136, 15, 24); g.fill(); g.fillStyle = '#c8606c'; g.beginPath(); g.ellipse(126, 190, 32, 16, 0, 0, 7); g.fill(); g.restore(); strichen(6, 72, 136, 128, 150, 184, 136); li(1, 78, 142, 84, 184, 128, 186, 172, 184, 178, 142); g.lineWidth = 5; g.stroke(); }
+    else { lippe([w ? 86 : 90, 150, 112, w ? 134 : 141, 128, w ? 142 : 146, 144, w ? 134 : 141, w ? 170 : 166, 150, 128, w ? 182 : 174, w ? 86 : 90, 150]); strichen(7, w ? 82 : 76, 149, 112, 154, 128, 151, 144, 154, w ? 174 : 180, 148); }
+    if (w) { g.globalAlpha = .5; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(136, 166, 11, 4, -.1, 0, 7); g.fill(); } g.globalAlpha = .35; g.strokeStyle = strich; g.lineWidth = 7; g.beginPath(); g.moveTo(108, 194); g.quadraticCurveTo(128, 199, 148, 194); g.stroke(); return;
+  }
+  /* Züge: liegen über dem ganzen Gesicht */
+  if (art === 'zug') {
+    const P = (x, y, r, al) => { g.globalAlpha = al; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }; g.fillStyle = g.strokeStyle = strich; let n = 7; const z = () => { const x = Math.sin(n++ * 127.1) * 43758.5; return x - Math.floor(x); };
+    if (mund === 'sommer') for (let q = 0; q < 34; q++) { const e = q % 2 ? 1 : -1, x = 128 + e * (18 + z() * 66), y = 92 + z() * 36 - Math.abs(x - 128) * .12; P(x, y, 1.7 + z() * 1.7, .5 + z() * .3); }
+    if (mund === 'stoppel') for (let q = 0; q < 420; q++) { const a = z() * Math.PI, k = .74 + z() * .3, x = 128 + Math.cos(a) * 92 * k, y = 112 + Math.sin(a) * 82 * k; if (y < 126 && Math.abs(x - 128) < 66) continue; P(x, y, 1.1 + z() * .7, .34); }
+    if (mund === 'stoppel') for (let q = 0; q < 60; q++) P(100 + z() * 56, 121 + z() * 9, 1.1, .3);
+    if (mund === 'falten') { g.lineWidth = 3; for (const e of [-1, 1]) { const l = (al, a, b, c, d, x, y) => { g.globalAlpha = al; g.beginPath(); g.moveTo(128 + e * a, b); g.quadraticCurveTo(128 + e * c, d, 128 + e * x, y); g.stroke(); }; l(.55, 26, 106, 42, 122, 40, 146); l(.45, 34, 88, 54, 100, 74, 90); l(.3, 38, 95, 54, 106, 70, 99); l(.45, 92, 66, 104, 64, 110, 56); l(.4, 92, 72, 106, 74, 114, 72); l(.3, 24, 164, 30, 172, 26, 180); } g.lineWidth = 2.6; for (const [y, b] of [[20, .4], [9, .3]]) { g.globalAlpha = b; g.beginPath(); g.moveTo(72, y + 4); g.quadraticCurveTo(128, y - 6, 184, y + 4); g.stroke(); } }
+    if (mund === 'rouge') for (const e of [-1, 1]) { const x = 128 + e * 58, v = g.createRadialGradient(x, 104, 2, x, 104, 30); v.addColorStop(0, strich); v.addColorStop(1, strich + '00'); g.fillStyle = v; g.globalAlpha = .62; g.fillRect(x - 32, 70, 64, 68); }
+    return;
   }
   if (art === 'ernst') { g.beginPath(); g.moveTo(84, 100); g.quadraticCurveTo(128, 94, 174, 102); g.stroke(); g.lineWidth = 5; g.globalAlpha = .4; g.beginPath(); g.moveTo(108, 124); g.lineTo(150, 125); g.stroke(); return; }
   /* Aufgerissenes Maul voller Zähne */
@@ -407,7 +459,7 @@ PB.Figur = class {
           if (w > 0) { f[0] = lerp(f[0], q.c.r, w); f[1] = lerp(f[1], q.c.g, w); f[2] = lerp(f[2], q.c.b, w); }
         }
       };
-      c = { geo: PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
+      male.kanten = R.kanten; c = { geo: PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau, R.fein || 0), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
       c.teile = (R.teile || []).map(q => zierGeo(R, q, R.kn[map[q.b]])); if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (PB.gang) { PB.gang.beuge(c.geo, R, map); if (c.fell !== c.geo) PB.gang.beuge(c.fell, R, map); c.teile.forEach((q, i) => { const g = q.fest || q.glut; if (g) q.an = PB.gang.halter(R, map, R.teile[i].b, g); }); } if (key) geoCache.set(key, c);
     }
     this.bones = R.kn.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; const q = p ? R.kn[map[p]] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); return b; });

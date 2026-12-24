@@ -155,7 +155,7 @@ async function glanz(f) { PB.ton.fx('bund'); const [x, z] = W.c.schrein, p = V(x
 /* ---------- Kampf aus der Welt ---------- */
 const namen = G => { const z = {}; for (const m of G) if (G.filter(q => q.art === m.art).length > 1) m.name = PB.artName(m.art) + ' ' + 'ABCD'[z[m.art] = (z[m.art] ?? -1) + 1]; return G; };
 const gruppe = (w, koop) => { const G = [w.m], a = Math.random(), wir = koop ? Math.min(2, st.team.length) + Math.min(2, KO.P?.team?.length || 1) : st.team.length, /* nie mehr Gegner als eigene Kämpfer */
-  n = w.m.zug ? 0 : Math.min(wir - 1, (st.siege < 1 && !koop ? 0 : a < .45 ? 0 : a < .8 ? 1 : 2) + (koop ? 1 : 0)); for (let i = 0; i < n; i++) G.push(PB.neu(Math.random() < .5 ? w.m.art : aus(W.c.wild)[0], Math.max(1, w.m.lv - (i ? 1 : 0)))); return namen(G); };
+  n = w.m.zug ? 0 : Math.min(wir - 1, (st.siege < 1 && !koop ? 0 : a < .45 ? 0 : a < .8 ? 1 : 2) + (koop ? 1 : 0)); for (let i = 0; i < n; i++) G.push(PB.neu(Math.random() < .5 ? w.m.art : aus(W.c.wild)[0], Math.max(1, w.m.lv - (i ? 1 : 0)))); namen(G); if (!w.m.zug && !w.m.glanz) G.lage = RG.lageWahl({ n: G.length, wir, siege: st.siege, alarm: w.alarm, nacht: U_NACHT() ? 1 : 0 }); return G; };
 /* Wo wird gekämpft? Im Hafen wechselt der Schauplatz, sonst ist es der Ort selbst */
 const platz = () => W.c.arena ? W.c.arena : st.insel === 'hafen' ? aus(REIHE.slice(0, Math.max(1, sterne()))) : st.insel;
 async function kampf(o) {

@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/schurken.js – drei Schurkenvereine: Daten vollständig, Ablauf und Spielstand dicht, Kämpfe schaffbar, jede Katze nur einmal
-globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'attacken', 'beute', 'punkte']) load('js/' + f + '.js');
+globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'attacken', 'beute', 'punkte']) load('js/' + f + '.js');
 const A = PB.ARTEN, RG = PB.regeln, SU = PB.schurken, KZ = PB.katzen, F = [], pr = (b, t) => { if (!b) F.push(t); }; let n = 0; const ok = (b, t) => { n++; pr(b, t); };
 const LEUTE = new Set();
 for (const k of PB.SCHURKENREIHE) {

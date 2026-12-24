@@ -1,5 +1,5 @@
 // Aufruf: jsc pruefung/beute.js (im Projektordner) – Attacken, Ausrüstung, Beute und ihre Wirkung im Kampf
-for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'schrecken', 'neuland', 'kleintiere', 'attacken', 'beute']) load('js/' + f + '.js');
+for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'attacken', 'beute']) load('js/' + f + '.js');
 let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } }, RG = PB.regeln, BE = PB.beute, { ARTEN, FAEH, DINGE } = PB, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /* Attacken */
 const N = {}; for (const k in FAEH) { const F = FAEH[k]; ok(F.n && F.art && F.ziel && F.bild, 'Attacke unvollständig ' + k); ok(!N[F.n], 'Name doppelt ' + F.n); N[F.n] = 1; if (F.mp) ok(F.info && !/undefined|NaN/.test(F.info), 'Text ' + k); }

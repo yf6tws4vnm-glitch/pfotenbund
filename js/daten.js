@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.13.0';
-PB.NEU = 'Auch in Unterlinden, Kielholm und Schlackenheim stehen jetzt Häuser offen. In jeder Stadt steckt eine Geschichte, die niemand am Tresen erzählt.';
+PB.VERSION = '2.14.0';
+PB.NEU = 'Acht neue Schauergestalten, Rudel, Grabräuber und Flüche in wilden Kämpfen, und Wächter, die mitten im Kampf umschlagen. Dazu eigene Gesichter und mehr Leben am Boden.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

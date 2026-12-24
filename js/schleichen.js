@@ -9,7 +9,7 @@ SL.weite = ({ schlaf, scheu, wut = 1, renn, leise, laut = 1, win = 0, kleid = 0 
 /* Überrumpelt ist, wer schläft, wegschaut oder dich noch nicht bemerkt hat */
 SL.trifft = ({ leise, schlaf, alarm, win }) => !!leise && (!!schlaf || !alarm && win > 1.05);
 /* Alle Gegner starten mit einem Viertel weniger KP */
-SL.schwaeche = G => { for (const m of G) m.kp = Math.max(1, Math.round(Math.min(m.kp, m.max.kp * .75))); return G; };
+SL.schwaeche = G => { for (const m of G) m.kp = Math.max(1, Math.round(Math.min(m.kp, m.max.kp * .75))); if (G.lage === 'hinterhalt') G.lage = null; /* Wer selbst überrascht wird, lauert nicht */ return G; };
 /* Leicht gedrückter Stick oder Umschalter. Rennen beendet es sofort */
 let ruhig = 0, voll = 0;
 SL.pruef = (dt, l, renn, geht) => {

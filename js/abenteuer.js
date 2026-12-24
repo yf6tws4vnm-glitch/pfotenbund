@@ -106,7 +106,7 @@ AB.reiten = an => { const s = st(), S = SP(), i = reiter(); if (S.W?.innen && an
 const reitKnopf = AB.reitKnopf = () => { const k = $('#reitknopf'); if (!k) return; k.style.display = reiter() >= 0 && !SP()?.W?.innen ? '' : 'none'; k.classList.toggle('rot', !!st()?.reit); };
 
 /* ---------- Schwärme, Nachtmonster, scheue Monster ---------- */
-AB.artFuer = (id, w) => { const s = PB.schwarm(); if (s.insel === id && w.i % 2 === 0) return s.art; const N = PB.NACHTART[id]; if (N && nachts() && w.i % 3 === 1) return N[w.i % N.length]; return w.art0; };
+AB.artFuer = (id, w) => { const s = PB.schwarm(); if (s.insel === id && w.i % 2 === 0) return s.art; const N = PB.NACHTART[id]; if (N && nachts() && w.i % 3 === 1) return N[Math.floor(w.i / 3) % N.length]; return w.art0; };
 AB.schiller = (id, w) => { const s = PB.schwarm(); return R() < (AB.duftet() ? 3 : 1) * (s.insel === id && s.art === w.art ? 1 / 7 : 1 / 16); };
 AB.zando = () => { const z = PB.fach(20), n = Math.min(5, (PB.stand ? sterne() : 0) + 1); return REIHE[Math.floor(PB.los(z * 5 + 9) * n)]; };
 

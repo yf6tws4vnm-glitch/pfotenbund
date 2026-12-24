@@ -94,7 +94,7 @@ BE.wurf = (S, o = {}, r = Math.random) => {
   if (S.typ === 'cup') { if (o.letzte) { stueck({ lv: Math.max(...S.E.map(u => u.m.lv)), min: 2 }); plus('essenz', 2); } return { d, g, pech }; }
   for (const u of S.E) { if (u.seite !== 1 || u.weg) continue; const lv = Math.min(50, u.m.lv + Math.floor(r() * 3) - 1), el = u.m.el, A = ARTEN[u.m.art], T = BE.TEIL[el];
     if (A.boss) { if (o.erst) { const e = Object.keys(BE.EINZEL).find(k => BE.EINZEL[k][4] === u.m.art); if (e) stueck({ lv: u.m.lv, u: e }); } stueck({ lv: u.m.lv, min: 2, el, glueck: 2 * fee }); stueck({ lv: u.m.lv, min: 1, el }); plus('essenz', 2 + (o.erst ? 2 : 0)); if (T) plus(T[0], 4); if (r() < .35) plus(nimm(r, BE.SEITEN)); continue; }
-    const elite = !!u.zug, tr = S.typ === 'trainer'; if (T && r() < (elite ? 1 : .5)) plus(T[0], elite ? 3 : 1); if (r() < .3) plus('schrott', 1 + Math.floor(r() * 2)); if (r() < (elite ? 1 : tr ? .34 : .19) * fee) stueck({ lv, el, min: elite ? 2 : 0 }); if (r() < (elite ? .5 : .05)) plus('essenz'); if (r() < (elite ? .2 : .025)) plus(nimm(r, BE.SEITEN.filter(k => !DINGE[k].fuer || DINGE[k].fuer === el))); if (r() < .07) plus(nimm(r, ['zorn', 'salbe', 'gegengift', 'beere', 'tau']));
+    const elite = !!(u.zug || u.dieb || u.leit), tr = S.typ === 'trainer'; if (T && r() < (elite ? 1 : .5)) plus(T[0], elite ? 3 : 1); if (r() < .3) plus('schrott', 1 + Math.floor(r() * 2)); if (r() < (elite ? 1 : tr ? .34 : .19) * fee) stueck({ lv, el, min: elite ? 2 : 0 }); if (r() < (elite ? .5 : .05)) plus('essenz'); if (r() < (elite ? .2 : .025)) plus(nimm(r, BE.SEITEN.filter(k => !DINGE[k].fuer || DINGE[k].fuer === el))); if (r() < .07) plus(nimm(r, ['zorn', 'salbe', 'gegengift', 'beere', 'tau']));
   }
   return { d, g, pech };
 };
