@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.12.0';
+PB.VERSION = '2.12.1';
 PB.NEU = 'Ab Stufe 5 verteilst du Wertpunkte und Skills selbst. Neu ist auch dein eigenes Haus in Lindental.';
 
 PB.ELEMENTE = {
