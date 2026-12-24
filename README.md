@@ -16,6 +16,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Echte Spiegelungen** auf Wasser, Eis, Öl und in Pfützen, abgestuft oder abschaltbar unter „Einstellungen“
 - **77 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare
 - **Dorfleben:** Bewohner mit Tagesablauf, Aufträge, Angeln, Reiten, Läden, Händler in jeder Region und ein Wanderhändler
+- **Häuser von innen:** Alle acht Häuser in Lindental lassen sich betreten. Nachts schlafen die Bewohner: geduckt schleichen, Dielen meiden, nicht aufwecken. Acht versteckte Loszettel führen zu einer kleinen Geschichte mit zwei Enden. Geht auch zu zweit
 - **Unterlinden:** Kneipe, Amt für Abgänge, Würfeltisch, Briefe der Toten an ihre Familien und „Der Abstieg“: Kämpfe ohne Heilung, aufhören oder alles verlieren
 - **Kielholm:** eine Stadt aus gestrandeten Schiffen. Alle halbe Stunde geschieht ein neuer Mord: Tatort untersuchen, sieben Verdächtige befragen, richtig anklagen. Dazu Krabbenrennen, Strandgut und ein Leuchtfeuer, über das du entscheidest. Zu zweit führt ihr ein gemeinsames Notizbuch.
 - **Schlackenheim:** eine Bergbaustadt, die nie die Sonne gesehen hat. Unter Tage schürfst du nach Erz, während Grubengas und eine mürbe Decke warten. Die Schmiedin macht daraus elf Anhänger, das Lohnbüro zieht dir die Luft ab, und in Schacht 9 klopft es seit vierzig Jahren.
@@ -73,6 +74,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
 | `js/glanz.js` | bewegtes Licht mit Schatten, Nässe, Spiegelbild, Gewitter |
 | `js/gelaende.js`, `js/ausguck.js` | Hügel und Kuppen; Ausgucke mit Rundblick |
+| `js/zimmer.js` | Häuser von innen: Räume, Möbel, Schlafende, Lärm, Loszettel |
 | `js/kleidung.js`, `js/schrank.js` | Kleidungsstücke und Garnituren; Kleiderschrank, Wirkung, Schneidereien |
 | `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |

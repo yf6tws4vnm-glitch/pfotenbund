@@ -44,13 +44,13 @@ const traegt = (f, n, dt, id) => { const L = laterne(f), an = n > .25; L.G.visib
 LI.welt = (dt, SP) => {
   const W = SP.W, held = SP.held; if (!W) return; if (!held || SP.modus === 'titel') { LI.tick(W.s, dt, { mitte: held?.g.position || mitte.set(0, 0, W.c.start?.[1] || 0), H: W.hoehe }); return; }
   const n0 = Math.max(U.uNacht.value, W.c.nacht ? .4 : 0), P = PB.koop?.P?.fig, FL = [[held, 1]], p = held.g.position, nah = f => f.g.visible && Math.abs(f.g.position.x - p.x) < 15 && Math.abs(f.g.position.z - p.z) < 15; if (P && nah(P)) FL.push([P, 1]); for (const f of SP.folge) if (f && nah(f)) FL.push([f, 0]);
-  for (const w of SP.wild) if (w.da && nah(w.f)) FL.push([w.f, 0]); for (const l of SP.leute) if (nah(l.f)) FL.push([l.f, 1]); for (const q of PB.feinde?.L || []) if (q.da && nah(q.f)) FL.push([q.f, 1]); for (const q of W.bewohner || []) if (q.f && !q.drin && nah(q.f)) FL.push([q.f, 1]);
+  for (const w of SP.wild) if (w.da && nah(w.f)) FL.push([w.f, 0]); for (const l of SP.leute) if (nah(l.f)) FL.push([l.f, 1]); for (const q of !W.innen && PB.feinde?.L || []) if (q.da && nah(q.f)) FL.push([q.f, 1]); for (const q of W.bewohner || []) if (q.f && !q.drin && nah(q.f)) FL.push([q.f, 1]);
   LI.tick(W.s, dt, { mitte: p, H: W.hoehe, figuren: FL, quellen: (da, tief, n, t) => {
     traegt(held, n0, dt, 'h'); if (P?.g.visible) traegt(P, n0, dt, 'p');
     SP.st?.team.forEach((m, i) => SP.folge[i] && figurLicht('t' + i, SP.folge[i], m.art, tief)); for (const w of SP.wild) if (w.da) figurLicht('w' + w.i, w.f, w.art, tief);
     for (const q of W.splitter) if (q.da) da('s' + q.i, q.x, q.G.position.y + 1.3, q.z, 5.5, GOLD, tief * (.75 + .15 * Math.sin(t * 2.2 + q.i)));
     if (W.siegel?.visible && W.siegelZu) da('si', W.siegelK[0], 1.4, W.siegelK[1], 11, ROT, tief * (.8 + .2 * Math.sin(t * 2.3)));
-    (PB.feinde?.L || []).forEach((q, i) => { if (q.da && q.f.g.visible) da('f' + i, q.f.g.position.x, q.f.g.position.y + 1, q.f.g.position.z, 5.2, FEIND, n * .7); });
+    (!W.innen && PB.feinde?.L || []).forEach((q, i) => { if (q.da && q.f.g.visible) da('f' + i, q.f.g.position.x, q.f.g.position.y + 1, q.f.g.position.z, 5.2, FEIND, n * .7); });
   } }); if (LI.an) U.uLampe.value.w = 0; else { traegt(held, n0, dt, 'h'); if (P?.g.visible) traegt(P, n0, dt, 'p'); pool.clear(); }
 };
 LI.kampf = dt => { const K = PB.kampf, f = K.figuren; mitte.set(0, 0, 0); LI.tick(K.szene, dt * K.tempo, { figuren: f.map(q => [q, 0]), quellen: (da, tief) => f.forEach((q, i) => figurLicht('k' + i, q, q.art, Math.max(.6, tief))) }); };

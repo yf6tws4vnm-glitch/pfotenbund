@@ -351,3 +351,8 @@ input,select{background:#120e10;color:var(--tinte)}#mini{border-color:#3a302c;bo
 /* Querformat am Handy: Knöpfe zu zweit unter der Karte, damit sie A und B nicht verdecken */
 @media(max-height:480px){body.welt #rechts{display:grid;grid-template-columns:auto auto;justify-items:center;gap:7px}#rechts #mini,#rechts #uhr{grid-column:1/-1}}
 #gesten{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 96px)}
+
+/* Zimmer: drinnen keine Karte, dafür ein Lärmbalken, solange jemand schläft */
+body.innen #mini,body.innen #weiser{display:none!important}body.innen #uhr{margin-top:0}@media(max-height:480px){#laerm{top:calc(var(--o) + 2px)!important}}
+#laerm{position:fixed;left:50%;top:calc(var(--o) + 58px);transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:9px;padding:6px 14px 6px 10px;border-radius:99px;background:rgba(20,16,18,.82);border:1px solid #5a4a40;color:var(--tinte);pointer-events:none}
+#laerm svg{width:20px;height:20px}#laerm i{display:block;width:132px;height:8px;border-radius:9px;background:#0c090a;overflow:hidden}#laerm b{display:block;height:100%;width:0;border-radius:9px;background:#c8a24a;transition:width .12s linear}#laerm.rot{border-color:#b8342c}#laerm.rot b{background:#e0483a}
