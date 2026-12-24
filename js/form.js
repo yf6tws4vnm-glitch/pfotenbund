@@ -67,7 +67,13 @@ PB.toon = (o = {}) => {
       /* Steinchen und Schollen: nah scharf, fern nur noch grobe Flecken */
       vec4 rl1=texture2D(uRelief,vPW.xz*.34),rl2=texture2D(uRelief,mat2(.8,.6,-.6,.8)*vPW.xz*.109+.3); float rlw=(1.-smoothstep(12.,38.,distance(cameraPosition,vPW)))*uRel;
       diffuseColor.rgb*=mix(1.,.5+rl1.a,.62*rlw)*mix(1.,.62+.76*rl2.a,.7*uRel); diffuseColor.rgb=mix(diffuseColor.rgb,mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.33))),.45)*(.86+.5*rl1.b),smoothstep(.02,.4,rl1.b)*rlw*.5);` : `
-      { vec3 no=abs(cross(dFdx(vPO),dFdy(vPO))); no/=max(max(no.x,no.y),max(no.z,1e-9)); no*=no*no; no/=no.x+no.y+no.z; float st=texture2D(uRausch,vPO.xy*vec2(1.1,.8)+vPO.z*.13).g*no.z+texture2D(uRausch,vPO.zy*vec2(1.1,.8)+.37).g*no.x+texture2D(uRausch,vPO.xz*.62+.71).r*no.y; diffuseColor.rgb*=1.+(smoothstep(.36,.64,st)-.5)*uMal; }`))
+      { vec3 no=abs(cross(dFdx(vPO),dFdy(vPO))); no/=max(max(no.x,no.y),max(no.z,1e-9)); no*=no*no; no/=no.x+no.y+no.z; float st=texture2D(uRausch,vPO.xy*vec2(1.1,.8)+vPO.z*.13).g*no.z+texture2D(uRausch,vPO.zy*vec2(1.1,.8)+.37).g*no.x+texture2D(uRausch,vPO.xz*.62+.71).r*no.y; float mu=(smoothstep(.36,.64,st)-.5)*uMal;
+        #ifdef USE_COLOR
+        /* Graues ist Stein: Körnung, Flecken und feine Risse statt Maserung */
+        float fg=max(vColor.r,max(vColor.g,vColor.b)),kuehl=step(vColor.r,vColor.b)*.3,stn=(1.-smoothstep(.3+kuehl,.46+kuehl,(fg-min(vColor.r,min(vColor.g,vColor.b)))/max(fg,.02)))*smoothstep(.02,.07,fg);
+        if(stn>.01){ vec2 sa=vPO.zy*.37+.61,sb=vPO.xz*.37+.23,sc=vPO.xy*.37; float f1=texture2D(uRausch,sc).r*no.z+texture2D(uRausch,sa).r*no.x+texture2D(uRausch,sb).r*no.y,f2=texture2D(uRausch,sc*6.3).r*no.z+texture2D(uRausch,sa*6.3).r*no.x+texture2D(uRausch,sb*6.3).r*no.y,ri=1.-smoothstep(.004,.022,abs(f1-.5+(f2-.5)*.1)); mu=mix(mu,((f1-.5)*1.5+(f2-.5)*1.15)*(uMal*.8+.06)-ri*.2*smoothstep(.04,.2,uMal),stn); }
+        #endif
+        diffuseColor.rgb*=1.+mu; }`))
       .replace('#include <color_fragment>', '#include <color_fragment>' + (figur ? `
       if(uSch>.5){ vec3 ak=vec3(.57735),q=diffuseColor.rgb*cos(2.5)+cross(ak,diffuseColor.rgb)*sin(2.5)+ak*dot(ak,diffuseColor.rgb)*(1.-cos(2.5)); float gr=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sa=gr-min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)); diffuseColor.rgb=mix(gr*vec3(1.,.8,.42),max(q,0.)*1.12,smoothstep(.08,.3,sa)); }` : ''))
       .replace('#include <normal_fragment_begin>', laub ? 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>' + (boden ? '\n{ vec2 rs=(rl1.xy-.5)*1.25*rlw+(rl2.xy-.5)*.7*uRel; normal=normalize(normal-(viewMatrix*vec4(rs.x,0.,rs.y,0.)).xyz); }' : ''))

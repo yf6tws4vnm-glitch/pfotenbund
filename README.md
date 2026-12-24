@@ -22,6 +22,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Absicht und Deckung:** Jeder Gegner zeigt vor der Runde, was er vorhat und wen es trifft. Schwächen, Reaktionen und kritische Treffer schlagen seine Deckung weg. Ohne Deckung taumelt er, setzt aus und nimmt mehr Schaden. Wer sich schützt, lässt gezielte Angriffe abprallen
 - **Der Platz kämpft mit:** elf gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
 - **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) in allen Regionen, Totenmarken und dauerhafte Verträge beim Amt
+- **Weltereignisse:** Blutmond (stärkere, gereizte Monster, mehr Lohn), Sternenregen (glühende Brocken einsammeln, dann ein Wunsch), Aschesturm (freigewehte Truhen) und der Totenzug, den man ein Stück begleiten darf. Nach der Uhr gerechnet, also auf beiden Geräten gleichzeitig
 - **Beute und Inventar:** Waffe, Rüstung und Talisman für jedes Tier, fünf Seltenheiten, sechs Sets, 14 legendäre Einzelstücke. Vergleichen, anlegen, aufwerten, zerlegen, verkaufen, an der Werkbank herstellen. Dazu Elitemonster, Bündel am Wegrand und Pips Ware „Unterm Ladentisch“
 - **Eigene Attacken je Monster:** über 300 Attacken passend zu Art und Element, Meisterattacken nach der Entwicklung, 20 Lehrseiten, sechs frei wählbare Plätze
 - **Kampfeffekte:** 24 eigene Schauspiele, von der brechenden Flutwelle über Dornenranken und Klagegeister bis zum Meteorhagel, in den Farben des Elements und mit der Stärke der Attacke wachsend. Dazu Kamerafahrten, Zeitlupe beim letzten Treffer, Auftritte der Wächter und eine Siegszene. Wem das zu viel ist, stellt unter „Einstellungen“ auf „Ruhig“
@@ -30,6 +31,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Kleidung:** 87 Stücke für Kopf, Gesicht, Hals, Oberkörper, Beine, Füße, Hände und Rücken, fast alle frei färbbar und für jeden Körper. Sieben Schneidereien und fünf Händler verkaufen je eigene Ware, manches liegt in Truhen oder bleibt von Wächtern übrig. Kleine Vorteile je Stück, dazu sieben Garnituren. Der Mitspieler sieht alles sofort
 - **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
 - **Ein Tier zu Beginn:** du wählst Mochi oder Sora oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Beide Katzen sind einmalig: Die zweite sitzt bei der Großen Gala im goldenen Käfig und muss befreit werden. Mit jedem besiegten Wächter darf ein weiteres eigenes Tier dazukommen
+- **Oberfläche:** eigenes Zeichensatz-Design, Hauptmenü mit Figur, Ziel und Team, Lager mit Filter und Sortierung, Tierblatt zum Blättern, Kampfbefehle mit Element, Kosten und Wirkung
 - Läuft auf iPhone, Android und Computer, hochkant und quer, nach dem ersten Laden auch ohne Netz (allein)
 
 ## Steuerung
