@@ -126,7 +126,7 @@ PB.leben = async (W, atem) => {
   tick.push((dt, t, pos) => { const spielt = SP()?.modus === 'welt'; for (const p of W.huepf) { p.t += dt; const k = p.t < 1 ? Math.sin(p.t * 16) * Math.exp(-p.t * 4.5) * .4 : 0; p.G.scale.set(1 + k * .5, 1 - k, 1 + k * .5); if (spielt && p.t > .35 && Math.hypot(p.x - pos.x, p.z - pos.z) < p.r && !SP().luft) { p.t = 0; SP().huepf(8.6); PB.ton.fx('boing'); PB.fx.stoss(W.s, V(p.x, H(p.x, p.z) + 1.2, p.z), '#ffe0f0', 'stern', 10, { hoch: 2 }); } } for (const g of W.geysire) { const e = (t / g.pe + g.ph) % 1, d = Math.hypot(g.x - pos.x, g.z - pos.z); if (e < .05 && !g.an) { g.an = 1; if (d < 24) PB.ton.fx('dampf'); } if (e > .4) g.an = 0; if (spielt && e < .26 && d < g.r && !SP().luft) { SP().huepf(12.5); PB.ton.fx('boing'); } } });
   /* Leise Naturgeräusche */
   let ht = 3; tick.push(dt => { if ((ht -= dt) < 0 && SP()?.modus === 'welt') { ht = 2.5 + R() * 6; const n = U.uNacht.value > .6; PB.ton.fx(U.uRegen.value > .3 ? 'tropf' : n && O.falter && !c.nacht ? 'grille' : O.ton[R() * O.ton.length | 0]); } });
-  entdecken(W, id); await atem(.96);
+  PB.unterwegs?.(W, id); entdecken(W, id); await atem(.96);
   const ra = PB.schwaden(W.rauch); if (ra) W.s.add(ra);
   let f = 0; W.leben = { tick(dt, pos) { const t = PB.uZeit.value; f += dt; PB.lichtTick(); for (const m of W.lichter) m.color.copy(PB.lichtFarbe); for (const g of tick) g(dt, t, pos); }, weg() { W.wegmit.forEach(q => q.weg()); } };
 };

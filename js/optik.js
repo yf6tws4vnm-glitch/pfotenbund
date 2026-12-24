@@ -15,22 +15,22 @@ const U = PB.U; // wird in form.js angelegt
 /* ---------- Tageslauf: 15 Minuten, auf allen Geräten gleichzeitig ---------- */
 const TAG = 900; PB.tagFest = null;
 PB.tag = () => { const p = PB.tagFest ?? (Date.now() / 1000 % TAG) / TAG, abend = Math.max(sstep(.5, .59, p) * (1 - sstep(.64, .72, p)), sstep(.9, .95, p) * (1 - sstep(.96, 1, p)) * .8), nacht = sstep(.63, .73, p) * (1 - sstep(.89, .95, p)); return { p, abend, nacht, n: p < .5 ? 'Tag' : p < .68 ? 'Abend' : p < .92 ? 'Nacht' : 'Morgen' }; };
-const AB = { h: ['#4a549f', '#f08f86', '#ffd68c'], hemi: '#e2b6cc', bo: '#a27a94', so: '#ffbe8a', w: '#ffc2a6', b: '#f0a8a4' }, NA = { h: ['#0b1240', '#26397f', '#6a7cc0'], hemi: '#6c82d4', bo: '#3f4488', so: '#a9c0ff', w: '#4d5fa6', b: '#33468e' };
+const AB = { h: ['#4a549f', '#f08f86', '#ffd68c'], hemi: '#e2b6cc', bo: '#a27a94', so: '#ffbe8a', w: '#ffc2a6', b: '#f0a8a4' }, NA = { h: ['#050818', '#111a42', '#34406e'], hemi: '#5b6cae', bo: '#2c2f5c', so: '#93aae8', w: '#2f3a68', b: '#1e2a58' };
 /* mischt die Farben einer Insel für die Tageszeit; feste Stimmungen (Nachtinsel, Wächterkampf) bleiben */
-PB.stimmung = (c, fest) => { const t = fest ? { abend: 0, nacht: 0 } : PB.tag(), m = (f, a, b, k = .8) => C(f).lerp(C(a), t.abend * k).lerp(C(b), t.nacht * k), L = c.licht; return { t, himmel: c.himmel.map((f, i) => m(f, AB.h[i], NA.h[i], .88)), nebel: m(c.nebel[0], '#f2b8a4', '#4a5fa8', .8), wolken: m(c.wolken, AB.w, NA.w, .85), berge: m('#ffffff', AB.b, NA.b, .85), hemi: m(L[0], AB.hemi, NA.hemi), boden: m(L[1], AB.bo, NA.bo), hk: lerp(lerp(L[2], 1.5, t.abend), 1.3, t.nacht), sonne: m(L[3], AB.so, NA.so, .9), sk: lerp(lerp(L[4], 2.3, t.abend), 1.25, t.nacht) }; };
+PB.stimmung = (c, fest) => { const t = fest ? { abend: 0, nacht: 0 } : PB.tag(), m = (f, a, b, k = .8) => C(f).lerp(C(a), t.abend * k).lerp(C(b), t.nacht * k), L = c.licht; return { t, himmel: c.himmel.map((f, i) => m(f, AB.h[i], NA.h[i], .88)), nebel: m(c.nebel[0], '#dba394', '#28325c', .86), wolken: m(c.wolken, AB.w, NA.w, .85), berge: m('#ffffff', AB.b, NA.b, .85), hemi: m(L[0], AB.hemi, NA.hemi), boden: m(L[1], AB.bo, NA.bo), hk: lerp(lerp(L[2] * .93, 1.32, t.abend), fest ? 1.2 : .84, t.nacht), sonne: m(L[3], AB.so, NA.so, .9), sk: lerp(lerp(L[4] * .95, 2.1, t.abend), .74, t.nacht) }; };
 
 /* ---------- Bildaufbau: Szene → Leuchten → Farbstimmung ---------- */
-const O = PB.optik = { an: true, stufe: 1, ton: new T.Vector3(1, 1, 1), sonne: new T.Vector3(), strahl: 0, blende: 0 };
+const O = PB.optik = { an: true, stufe: 1, ton: new T.Vector3(1, 1, 1), sonne: new T.Vector3(), strahl: 0, blende: 0, stim: new T.Vector3(1.02, .3, .36) };
 const vs = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', pass = (fs, u) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 v;' + fs, uniforms: u, depthTest: false, depthWrite: false }), W = () => ({ value: null });
 const hell = pass('uniform sampler2D a;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 k=min(texture2D(a,v+o*p).rgb,vec3(6.));float m=max(k.r,max(k.g,k.b));c+=k*smoothstep(1.02,1.7,m)*.25;}gl_FragColor=vec4(c,1.);}', { a: W(), p: { value: new T.Vector2() } });
 const weich = pass('uniform sampler2D a;uniform vec2 p;void main(){vec3 c=texture2D(a,v).rgb*.227;c+=(texture2D(a,v+p*1.385).rgb+texture2D(a,v-p*1.385).rgb)*.316;c+=(texture2D(a,v+p*3.231).rgb+texture2D(a,v-p*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}', { a: W(), p: { value: new T.Vector2() } });
-const ende = pass(`uniform sampler2D a,b,d;uniform vec3 ton,so;uniform float strahl,seite;
+const ende = pass(`uniform sampler2D a,b,d;uniform vec3 ton,so,stim;uniform float strahl,seite;
   void main(){vec3 c=texture2D(a,v).rgb,w=texture2D(d,v).rgb;c+=texture2D(b,v).rgb*.5+w*.85;
     if(strahl>.01){vec2 r=(so.xy-v)*.07,q=v;vec3 g=vec3(0.);float k=1.;for(int i=0;i<12;i++){q+=r;g+=texture2D(d,q).rgb*k;k*=.88;}c+=g*strahl*.16;}
     float m=max(c.r,max(c.g,c.b));c*=m>.8?(.8+(m-.8)/(1.+(m-.8)*1.35))/m:1.;c*=ton;
-    float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,1.13),0.);c=mix(c*12.92,1.055*pow(c,vec3(.41667))-.055,step(.0031308,c));c=mix(c,c*c*(3.-2.*c),.12);
-    vec2 q=(v-.5)*vec2(min(1.,seite),min(1.,1./seite));c*=1.-.24*smoothstep(.34,.8,length(q));
-    c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`, { a: W(), b: W(), d: W(), ton: { value: O.ton }, so: { value: O.sonne }, strahl: { value: 0 }, seite: { value: 1 } });
+    float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,stim.x),0.);c=mix(c*12.92,1.055*pow(c,vec3(.41667))-.055,step(.0031308,c));c=mix(c,c*c*(3.-2.*c),stim.y);
+    vec2 q=(v-.5)*vec2(min(1.,seite),min(1.,1./seite));c*=1.-stim.z*smoothstep(.28,.82,length(q));
+    c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`, { a: W(), b: W(), d: W(), ton: { value: O.ton }, stim: { value: O.stim }, so: { value: O.sonne }, strahl: { value: 0 }, seite: { value: 1 } });
 const leinwand = new T.Mesh(new T.PlaneGeometry(2, 2), ende), buehne = new T.Scene(), auge = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), gr = new T.Vector2(), hilf = new T.Vector3(); leinwand.frustumCulled = false; buehne.add(leinwand);
 let Z = null; const rt = (w, h, s = 0) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: T.HalfFloatType, samples: s, depthBuffer: !!s, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
 function ziele(w, h) { if (Z && Z.w === w && Z.h === h) return; if (Z) for (const k of 'abcde') Z[k].dispose(); Z = { w, h, a: rt(w, h, 4), b: rt(w / 4, h / 4), c: rt(w / 4, h / 4), d: rt(w / 10, h / 10), e: rt(w / 10, h / 10) }; }
