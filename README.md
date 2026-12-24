@@ -4,12 +4,13 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 
 **Ton:** schwarzer, derber Humor, Tod und Blut. Blut lässt sich im Menü abschalten.
 
-- **Sechs Inseln, das Dorf Lindental, darunter die Totenstadt Unterlinden und draußen im Nebel Kielholm**, fünf Wächter, drei Enden: Erlösen oder anketten, und am Schluss die Rechnung
-- **58 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare
+- **Sechs Inseln, das Dorf Lindental, darunter die Totenstadt Unterlinden, draußen im Nebel Kielholm und unter dem Vulkan Schlackenheim**, fünf Wächter, drei Enden: Erlösen oder anketten, und am Schluss die Rechnung
+- **62 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare
 - **Dorfleben:** Bewohner mit Tagesablauf, Aufträge, Angeln, Reiten, Läden, Händler auf jeder Insel und ein Wanderhändler
 - **Unterlinden:** Kneipe, Amt für Abgänge, Würfeltisch, Briefe der Toten an ihre Familien und „Der Abstieg“: Kämpfe ohne Heilung, aufhören oder alles verlieren
 - **Kielholm:** eine Stadt aus gestrandeten Schiffen. Alle halbe Stunde geschieht ein neuer Mord: Tatort untersuchen, sieben Verdächtige befragen, richtig anklagen. Dazu Krabbenrennen, Strandgut und ein Leuchtfeuer, über das du entscheidest. Zu zweit führt ihr ein gemeinsames Notizbuch.
-- **Der Platz kämpft mit:** acht gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
+- **Schlackenheim:** eine Bergbaustadt, die nie die Sonne gesehen hat. Unter Tage schürfst du nach Erz, während Grubengas und eine mürbe Decke warten. Die Schmiedin macht daraus zwölf Anhänger, das Lohnbüro zieht dir die Luft ab, und in Schacht 9 klopft es seit vierzig Jahren.
+- **Der Platz kämpft mit:** neun gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
 - **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) auf allen Inseln, Totenmarken und dauerhafte Verträge beim Amt
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
 - **Tier-Werkstatt:** eigene Katzen, Hunde und Hasen nach Foto bauen
@@ -43,6 +44,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/dorf.js`, `js/leben.js` | Lindental mit Tagesablauf, Tiere, Reisende |
 | `js/unterlinden.js` | die Stadt unter dem offenen Grab, Briefe, Abstieg, Einundzwanzig |
 | `js/kielholm.js`, `js/mordfall.js` | die Stadt aus Schiffen; Mordfälle mit immer genau einer Lösung |
+| `js/schlacke.js`, `js/schlackenheim.js`, `js/stollen.js`, `js/bergtiere.js` | die Bergbaustadt: Bauten, Bewohner und Geschichte, Schürfen und Anhänger, Tiere von unter Tage |
 | `js/kopfgeld.js` | Steckbriefe, Eigenarten, Totenmarken, Verträge |
 | `js/licht.js` | Lichtkarte: Laternen, Fenster, Feuer und Lava beleuchten die Umgebung; Fackeln |
 | `js/legenden.js`, `js/markt.js`, `js/lexikon.js` | Legenden, Händler, Pfotenbuch |

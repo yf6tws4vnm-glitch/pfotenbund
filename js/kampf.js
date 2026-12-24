@@ -56,7 +56,7 @@ async function plane() {
       const b = {}, L = meine().filter(u => !u.st.schlaf); let n = 0; if (!L.length) { sag('Deine Tiere schlafen gerade.'); await warte(900); return { art: 'kampf', b, item }; }
       while (n >= 0 && n < L.length) {
         const u = L[n]; karten(u); kam(nah(u, 4.4)); sag(`Was soll ${u.m.name} tun?`);
-        const o = [{ t: 'Angriff', i: 'Normaler Angriff ohne MP' }, ...u.m.faeh.map(f => ({ t: FAEH[f].n, r: FAEH[f].mp + ' MP', aus: FAEH[f].mp > u.mp, i: FAEH[f].info, el: FAEH[f].el === 'eigen' ? u.m.el : FAEH[f].el })), { t: 'Schützen', i: 'Weniger als halber Schaden in dieser Runde' }], j = await befehl(u.m.name, o, true, true); if (j === -2) return null;
+        const o = [{ t: 'Angriff', i: 'Normaler Angriff ohne MP' }, ...u.m.faeh.map(f => ({ t: FAEH[f].n, r: RG.kosten(S, u.m, f) + ' MP', aus: RG.kosten(S, u.m, f) > u.mp, i: FAEH[f].info, el: FAEH[f].el === 'eigen' ? u.m.el : FAEH[f].el })), { t: 'Schützen', i: 'Weniger als halber Schaden in dieser Runde' }], j = await befehl(u.m.name, o, true, true); if (j === -2) return null;
         if (j < 0) { n--; continue; } if (j === o.length - 1) { b[u.id] = { art: 'schutz' }; n++; continue; }
         const f = j ? u.m.faeh[j - 1] : null, zi = f ? FAEH[f].ziel : 'einer'; let z = null; if (['einer', 'freund', 'gefallen'].includes(zi)) { kam(); const Z = zi === 'einer' ? lebt(E.rechts) : zi === 'freund' ? lebt(E.links) : E.links.filter(q => q.kp <= 0); if (!Z.length) { sag('Niemand ist erschöpft.'); await warte(900); continue; } z = await wen(Z, zi === 'einer' ? 'Welcher Gegner?' : 'Wem helfen?', zi === 'einer' && f ? RG.elVon(u, f) : null); if (!z) continue; } b[u.id] = f ? { art: 'faeh', f, z: z?.id } : { art: 'angriff', z: z.id }; n++;
       }

@@ -4,7 +4,7 @@
 const PB = window.PB, Z = PB.REZ, { Rezept, sstep, F } = PB, { H, glueh, kern, beine, gesicht, schwanz, hirschchen, tier, mix, mische } = PB.rz;
 /* Grundform holen, größer machen, Farben tauschen */
 const aus = (n, gr, farben = {}, o = {}) => { const R = Z[n](); R.gr = gr; R.dicke = .0125; Object.assign(R, o); const L = Object.entries(farben).map(([a, b]) => [F(a).getHex(), F(b)]); R.prims.forEach(p => { const h = p.c.getHex(), q = L.find(l => l[0] === h); if (q) p.c = q[1].clone(); }); return R; };
-const kranz = (n, f, o = 0) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + o; f(Math.sin(a), Math.cos(a), i, a); } };
+PB.rz.aus = aus; const kranz = (n, f, o = 0) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + o; f(Math.sin(a), Math.cos(a), i, a); } };
 const bluete = (R, b, c, x, y, z, r = .09, m = '#ffe27a') => { kranz(5, (s, k) => R.E(b, c, x + s * r * .72, y + r * .3, z + k * r * .72, r * .52, r * .5, r * .52, .008)); R.E(b, m, x, y + r * .55, z, r * .42, r * .42, r * .42, .005); };
 /* Strähne in zwei Schwüngen, läuft spitz aus */
 const strang = (R, b, c, P, q, k = .03, f = 1) => { const n = P.length - 1; for (let i = 0; i < n; i++) R.C(b, c, ...P[i], q * (1 - i / n * .75), ...P[i + 1], i === n - 1 ? .012 : q * (1 - (i + 1) / n * .75), k, f); };

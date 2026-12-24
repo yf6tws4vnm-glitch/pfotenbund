@@ -36,6 +36,7 @@ const ORTE = {
   hafen: { vogel: ['#ffffff', '#f4f6ff', '#ffb03a', '#c8d4ea'], falter: ['#8a7a78', '#a89a80', '#6a6478'], klein: null, ton: ['wind', 'wind', 'glocke', 'vogel'] }, wiese: { vogel: ['#5a8ad8', '#ffe0c0', '#ffb03a', '#3f68b8'], falter: ['#a8a090', '#8a7a68', '#6e6a7c', '#7a3a3a'], klein: 'hase', fisch: '#8a6a4a', ton: ['wind', 'wind', 'vogel'] },
   glut: { vogel: ['#d8583c', '#ffd8a8', '#ffb03a', '#9a3a34'], falter: ['#ffb04a', '#ff7a4a'], klein: 'echse', ton: ['wind', 'blubb', 'blubb'] }, koralle: { vogel: ['#ffffff', '#ffffff', '#ff9a3a', '#a8b8d0'], falter: ['#6fe0ff', '#ffb0d8', '#ffe27a'], klein: 'krabbe', fisch: '#5ab4f0', ton: ['welle', 'welle', 'moewe'] },
   kielholm: { vogel: ['#d8dce0', '#f0f0f0', '#e8a23a', '#8a94a0'], falter: null, klein: 'krabbe', fisch: '#8aa0b0', ton: ['welle', 'welle', 'moewe', 'wind', 'glocke'] },
+  schlacke: { vogel: ['#f2c23a', '#ffe08a', '#f08a2e', '#c8962a'], falter: null, klein: null, fisch: '#ff9a4a', ton: ['tropf', 'blubb', 'wind', 'glocke', 'blubb'] },
   unterlinden: { vogel: ['#3a3448', '#6a6078', '#8a8090', '#2a2634'], falter: ['#9affc8', '#c8ffe8', '#b8a8ff'], klein: 'licht', fisch: '#9affc8', ton: ['tropf', 'tropf', 'wind', 'glocke'] },
   dorf: { vogel: ['#8a6a52', '#f0dcc0', '#ffb03a', '#6a4e3c'], falter: ['#a89a70', '#9a9488', '#7a5a5a'], klein: 'hase', fisch: '#8a6a4a', ton: ['wind', 'vogel', 'wind', 'glocke'] }, frost: { vogel: ['#e8504a', '#fff0e0', '#ffb03a', '#a8343a'], falter: null, klein: 'fuchs', ton: ['wind', 'wind', 'glocke'] }, sterne: { vogel: ['#8f7ae0', '#d8c8ff', '#ffd76a', '#6a5ac0'], falter: ['#8ff0ff', '#ffb0f0', '#ffe9a0'], klein: 'licht', fisch: '#c4a8ff', ton: ['glocke', 'glocke', 'wind'] }
 };
@@ -97,6 +98,7 @@ PB.leben = async (W, atem) => {
   if (id === 'hafen') { wal(W, '#2c3448', '#7a7c90', 78, 9, 3.6); dorf(W); }
   if (id === 'unterlinden') PB.stadtLeben(W, PB.UNTERLINDEN);
   if (id === 'kielholm') PB.stadtLeben(W, PB.KIELHOLM);
+  if (id === 'schlacke') PB.stadtLeben(W, PB.SCHLACKE);
   if (id === 'dorf') { PB.dorfLeben(W); }
   if (id === 'koralle') { segler(W, 68, 2.6, '#8a8480', 1.6); segler(W, 82, 3.7, '#5a2a30', 1.9); }
   if (id === 'sterne') { wal(W, '#7a5ad0', '#e8c8ff', 78, 9, 3.6); ringplanet(W); const L = [], b = [0, 1, 2].map(() => { const g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const k = .8 + .3 * Math.sin(p.getX(i) * 5 + p.getY(i) * 7 + p.getZ(i) * 3); p.setXYZ(i, p.getX(i) * k, p.getY(i) * (p.getY(i) > 0 ? .45 : 1.3) * k, p.getZ(i) * k); } g.computeVertexNormals(); return farb(g, '#ffffff'); }); for (let i = 0; i < 16; i++) { const m = PB.teil(b[i % 3], ['#8f84cc', '#7a70b0', '#a89ae0'][i % 3], .03), a = i / 16 * 6.283 + R() * .3, r = 60 + R() * 26; m.position.set(Math.sin(a) * r, -4 + R() * 20, Math.cos(a) * r); m.scale.setScalar(1.6 + R() * 3.6); m.userData.y = m.position.y; W.s.add(m); L.push(m); } tick.push((dt, t) => L.forEach((m, i) => { m.position.y = m.userData.y + Math.sin(t * .4 + i) * .8; m.rotation.y += dt * .05 * (i % 2 ? 1 : -1); })); }
