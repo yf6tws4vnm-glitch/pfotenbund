@@ -131,7 +131,7 @@ async function abspielen(ev) { for (const e of ev) { if (!E) return; try { await
    S: Kampfzustand, ich: eigene Nummer, fern: Verbindung zum Mitspieler (oder null) */
 K.start = async ({ S, ich = 0, fern = null, insel, boss, partner = '', fotos = {}, guete = 1, ansage }) => {
   const arena = PB.baueArena(insel, boss, guete), links = S.typ === 'duell' ? ich : 0; E = { arena, s: arena.s, S, ich, boss, partner, fotos, koop: S.koop, U: [], gezeigt: new Set() }; const Li = S.E.filter(u => u.seite === links), Re = S.E.filter(u => u.seite !== links); Li.sort((a, b) => (b.bes === ich) - (a.bes === ich)); E.links = []; E.rechts = [];
-  E.links = aufstellung(Li.map((e, i) => sicht(e, true, i, Li.length))); E.rechts = aufstellung(Re.map((e, i) => sicht(e, false, i, Re.length))); E.U = [...E.links, ...E.rechts]; K.szene = arena.s; K.aktiv = true; tweens = []; document.body.classList.add('kampf'); $('#kampf').style.display = 'block'; tafeln(); karten(); $('#befehle').innerHTML = '';
+  E.links = aufstellung(Li.map((e, i) => sicht(e, true, i, Li.length))); E.rechts = aufstellung(Re.map((e, i) => sicht(e, false, i, Re.length))); E.U = [...E.links, ...E.rechts]; K.szene = arena.s; K.ort = insel; K.aktiv = true; tweens = []; document.body.classList.add('kampf'); $('#kampf').style.display = 'block'; tafeln(); karten(); $('#befehle').innerHTML = '';
   kam(boss ? { p: V(-1, 1.2, 8), z: V(2.8, 2.6, 0) } : { p: V(-2.6, 1.3, 5), z: V(2.4, .8, 0) }); K.cam.p.copy(camZ.p); K.cam.z.copy(camZ.z); PB.ton.musik(boss ? (S.E.some(u => u.m.art === 'Umbraxis') ? 'finale' : 'boss') : 'kampf'); sag(ansage || (Re.length > 1 ? 'Eine wilde Gruppe erscheint!' : `${Re[0].m.name} erscheint!`)); await UI.blende(false); await warte(1000);
   while (!E.S.erg) {
     const r = E.S.runde; E.aus = false; let B = await plane(), ev; if (!E) return null; if (!B) B = { art: 'kampf', b: {} }; if (!fern) { if (B.art === 'aufgabe') { E.S.erg = 'sieg' + (1 - ich); break; } ev = RG.runde(E.S, { [ich]: B }); }
@@ -145,6 +145,7 @@ K.start = async ({ S, ich = 0, fern = null, insel, boss, partner = '', fotos = {
   const aus = { erg, gew, S: E.S }; return aus;
 };
 K.ende = async () => { if (!E) return; await UI.blende(true); E.U.forEach(u => { u.f.weg(); u.eis = u.glut = null; }); fx.L.forEach(q => q.m.removeFromParent()); fx.L = []; PB.entsorge(E.arena.s); E = null; K.aktiv = false; document.body.classList.remove('kampf'); $('#kampf').style.display = 'none'; $('#gegner').innerHTML = ''; };
+Object.defineProperty(K, 'figuren', { get: () => E ? E.U.filter(u => u.f.g.visible).map(u => u.f) : [] });
 K.abbruch = r => { if (E && E.S.runde === r) { E.aus = true; E.abbruch?.(); } };
 K.sag = t => E && sag(t);
 K.zeigTempo = () => { $('#tempo').textContent = 'Tempo ×' + K.tempo; }; $('#tempo').onclick = () => { K.tempo = K.tempo >= 3 ? 1 : K.tempo + 1; if (PB.stand) PB.stand.einst.tempo = K.tempo; K.zeigTempo(); };

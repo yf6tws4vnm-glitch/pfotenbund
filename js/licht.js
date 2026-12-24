@@ -25,7 +25,7 @@ PB.lampenVon = (W, art, x, z, ry = 0, o) => { const L = LAMPEN[art]; for (const 
 PB.lichtkarte = (s, L, S) => {
   const d = s.userData; if (!L?.length || d.lkZahl === L.length) return; const n = 512, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'lighter'; const m = n / S, F = new T.Color();
   for (const [x, z, r, f, k] of L) { F.set(f); const X = (x + S / 2) * m, Y = (z + S / 2) * m, G = g.createRadialGradient(X, Y, 0, X, Y, r * m), a = v => `rgba(${[F.r, F.g, F.b].map(q => Math.round(q * 255)).join()},${(v * k).toFixed(3)})`; for (const [p, v] of [[0, .85], [.2, .7], [.36, .5], [.42, .34], [.66, .15], [.72, .08], [1, 0]]) G.addColorStop(p, a(v)); g.fillStyle = G; g.fillRect(X - r * m, Y - r * m, 2 * r * m, 2 * r * m); }
-  d.lk?.dispose(); const t = d.lk = new T.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = T.LinearFilter; d.lkS = S; d.lkZahl = L.length; const alt = d.eigen || []; d.eigen = [...alt.filter(q => !q.istLk), t]; t.istLk = 1;
+  d.lk?.dispose(); const t = d.lk = new T.CanvasTexture(c); t.generateMipmaps = false; t.minFilter = T.LinearFilter; d.lkS = S; d.lkZahl = L.length; const alt = d.eigen || []; d.eigen = [...alt.filter(q => !q.istLk), t]; t.istLk = 1; d.lampen = L;
 };
 /* vor jedem Bild: Karte der gezeigten Szene, Stärke nach Tageszeit */
 PB.leuchte = (s, n) => { const d = s.userData, t = PB.uZeit.value; U.uLK.value = d.lk || PB.SCHWARZ; U.uLKs.value.set(1 / (d.lkS || 1), d.lk ? n * (1 + .035 * Math.sin(t * 7.3) + .025 * Math.sin(t * 17.9)) : 0); };

@@ -24,13 +24,13 @@ const O = PB.optik = { an: true, stufe: 1, ton: new T.Vector3(1, 1, 1), sonne: n
 const vs = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', pass = (fs, u) => new T.ShaderMaterial({ vertexShader: vs, fragmentShader: 'varying vec2 v;' + fs, uniforms: u, depthTest: false, depthWrite: false }), W = () => ({ value: null });
 const hell = pass('uniform sampler2D a;uniform vec2 p;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,i==0||i==2?-1.:1.);vec3 k=min(texture2D(a,v+o*p).rgb,vec3(6.));float m=max(k.r,max(k.g,k.b));c+=k*smoothstep(1.02,1.7,m)*.25;}gl_FragColor=vec4(c,1.);}', { a: W(), p: { value: new T.Vector2() } });
 const weich = pass('uniform sampler2D a;uniform vec2 p;void main(){vec3 c=texture2D(a,v).rgb*.227;c+=(texture2D(a,v+p*1.385).rgb+texture2D(a,v-p*1.385).rgb)*.316;c+=(texture2D(a,v+p*3.231).rgb+texture2D(a,v-p*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}', { a: W(), p: { value: new T.Vector2() } });
-const ende = pass(`uniform sampler2D a,b,d;uniform vec3 ton,so,stim;uniform float strahl,seite;
+const ende = pass(`uniform sampler2D a,b,d;uniform vec3 ton,so,stim;uniform float strahl,seite,blitz;
   void main(){vec3 c=texture2D(a,v).rgb,w=texture2D(d,v).rgb;c+=texture2D(b,v).rgb*.5+w*.85;
     if(strahl>.01){vec2 r=(so.xy-v)*.07,q=v;vec3 g=vec3(0.);float k=1.;for(int i=0;i<12;i++){q+=r;g+=texture2D(d,q).rgb*k;k*=.88;}c+=g*strahl*.16;}
-    float m=max(c.r,max(c.g,c.b));c*=m>.8?(.8+(m-.8)/(1.+(m-.8)*1.35))/m:1.;c*=ton;
-    float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,stim.x),0.);c=mix(c*12.92,1.055*pow(c,vec3(.41667))-.055,step(.0031308,c));c=mix(c,c*c*(3.-2.*c),stim.y);
+    c*=1.+blitz*vec3(.42,.5,.72);float m=max(c.r,max(c.g,c.b));c*=m>.8?(.8+(m-.8)/(1.+(m-.8)*1.35))/m:1.;c*=ton;
+    float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,stim.x),0.);c=mix(c*12.92,1.055*pow(c,vec3(.41667))-.055,step(.0031308,c));c=min(c,1.);c=mix(c,c*c*(3.-2.*c),stim.y);
     vec2 q=(v-.5)*vec2(min(1.,seite),min(1.,1./seite));c*=1.-stim.z*smoothstep(.28,.82,length(q));
-    c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`, { a: W(), b: W(), d: W(), ton: { value: O.ton }, stim: { value: O.stim }, so: { value: O.sonne }, strahl: { value: 0 }, seite: { value: 1 } });
+    c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`, { a: W(), b: W(), d: W(), ton: { value: O.ton }, stim: { value: O.stim }, so: { value: O.sonne }, strahl: { value: 0 }, seite: { value: 1 }, blitz: { value: 0 } });
 const leinwand = new T.Mesh(new T.PlaneGeometry(2, 2), ende), buehne = new T.Scene(), auge = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), gr = new T.Vector2(), hilf = new T.Vector3(); leinwand.frustumCulled = false; buehne.add(leinwand);
 let Z = null; const rt = (w, h, s = 0) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: T.HalfFloatType, samples: s, depthBuffer: !!s, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
 function ziele(w, h) { if (Z && Z.w === w && Z.h === h) return; if (Z) for (const k of 'abcde') Z[k].dispose(); Z = { w, h, a: rt(w, h, 4), b: rt(w / 4, h / 4), c: rt(w / 4, h / 4), d: rt(w / 10, h / 10), e: rt(w / 10, h / 10) }; }
@@ -43,6 +43,6 @@ O.render = (R, s, cam) => {
   const zu = (m, q, a) => { leinwand.material = m; if (a) m.uniforms.a.value = a.texture; R.setRenderTarget(q); R.render(buehne, auge); }, wisch = (a, b, k = 1) => { weich.uniforms.p.value.set(k / a.width, 0); zu(weich, b, a); weich.uniforms.p.value.set(0, k / a.height); zu(weich, a, b); };
   R.setRenderTarget(Z.a); R.render(s, cam); O.info = { calls: R.info.render.calls, tris: R.info.render.triangles }; hell.uniforms.p.value.set(1 / Z.w, 1 / Z.h); zu(hell, Z.b, Z.a); wisch(Z.b, Z.c); weich.uniforms.p.value.set(1 / Z.b.width, 0); zu(weich, Z.d, Z.b); wisch(Z.d, Z.e); wisch(Z.d, Z.e, 1.6);
   hilf.copy(O.richtung || hilf.set(.4, .6, -.6)).multiplyScalar(300).add(cam.position).project(cam); O.sonne.set(hilf.x * .5 + .5, hilf.y * .5 + .5, 0); const vorn = hilf.z < 1 && Math.abs(hilf.x) < 1.4 && Math.abs(hilf.y) < 1.4 ? 1 : 0; O.blende += (vorn - O.blende) * .08;
-  const u = ende.uniforms; u.b.value = Z.b.texture; u.d.value = Z.d.texture; u.strahl.value = O.strahl * O.blende; u.seite.value = gr.x / gr.y; zu(ende, null, Z.a);
+  const u = ende.uniforms; u.b.value = Z.b.texture; u.d.value = Z.d.texture; u.strahl.value = O.strahl * O.blende; u.seite.value = gr.x / gr.y; u.blitz.value = O.blitz || 0; zu(ende, null, Z.a);
 };
 })();

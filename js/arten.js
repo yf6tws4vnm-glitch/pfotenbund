@@ -372,8 +372,8 @@ function hirschchen({ k, b, geweih, huf, auge, art, gr = 1 }) {
 }
 PB.figurVon = m => {
   const A = PB.ARTEN[m.art];
-  if (A.tier) { const r = { ...m.rezept, aspekt: m.aspekt || null, ...(m.band && PB.BAENDER[m.band] ? { band: PB.BAENDER[m.band].f } : {}) }; return new PB.Figur(tier(r), JSON.stringify(r)); }
-  const R = REZ[m.art](m); return new PB.Figur(PB.finster ? PB.finster(R, m.art) : R, m.art + (m.f1 || '') + (m.f2 || '')).schiller(m.glanz);
+  const mit = f => { f.art = m.art; return f; }; if (A.tier) { const r = { ...m.rezept, aspekt: m.aspekt || null, ...(m.band && PB.BAENDER[m.band] ? { band: PB.BAENDER[m.band].f } : {}) }; return mit(new PB.Figur(tier(r), JSON.stringify(r))); }
+  const R = REZ[m.art](m); return mit(new PB.Figur(PB.finster ? PB.finster(R, m.art) : R, m.art + (m.f1 || '') + (m.f2 || '')).schiller(m.glanz));
 };
 PB.mensch = av => new PB.Figur(PB.menschRezept(av), 'mensch' + JSON.stringify(av || {}));
 PB.REZ = REZ; PB.rz = { H, glueh, kern, beine, gesicht, schwanz, hirschchen, tier, mix, mische };

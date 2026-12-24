@@ -14,17 +14,40 @@ const stufen = (() => {
   const t = new T.DataTexture(d, n, 1, T.RedFormat); t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; return t;
 })();
 const SCHWARZ = PB.SCHWARZ = new T.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); SCHWARZ.needsUpdate = true;
-const U = PB.U = { uLK: { value: SCHWARZ }, uLKs: { value: new T.Vector2(1, 0) }, uZeit, uRausch: { value: null }, uWolk: { value: 0 }, uWolkF: { value: new T.Color('#8f9fd8') }, uNacht: { value: 0 }, uLampe: { value: new T.Vector4(0, -99, 0, 0) }, uDurch: { value: 0 }, uStoer: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, .01)) } };
+const U = PB.U = { uLK: { value: SCHWARZ }, uLKs: { value: new T.Vector2(1, 0) }, uZeit, uRausch: { value: null }, uWolk: { value: 0 }, uWolkF: { value: new T.Color('#8f9fd8') }, uNacht: { value: 0 }, uLampe: { value: new T.Vector4(0, -99, 0, 0) }, uDurch: { value: 0 }, uStoer: { value: Array.from({ length: 8 }, () => new T.Vector4(0, -99, 0, .01)) },
+  uDP: { value: Array.from({ length: 6 }, () => new T.Vector4(0, -99, 0, .01)) }, uDF: { value: Array.from({ length: 6 }, () => new T.Vector3()) }, uDn: { value: 0 }, uFi: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, .01, -99)) }, uFn: { value: 0 },
+  uNass: { value: 0 }, uSp: { value: SCHWARZ }, uSpM: { value: new T.Matrix4() }, uSpY: { value: new T.Vector4() }, uSoR: { value: new T.Vector3(0, 1, 0) }, uSoF: { value: new T.Vector3() } };
+/* Bausteine für bewegtes Licht (glanz.js füllt die Werte): uDP = Ort + Reichweite, uDF = Farbe, uFi = Figuren, die Schatten werfen (x, z, Radius, Oberkante) */
+const GL = PB.GL = {
+  licht: 'uniform vec4 uDP[6];uniform vec3 uDF[6];uniform int uDn;float dAb(float q){q=max(0.,1.-q);return q*q*.86+.14*smoothstep(.34,.4,q)*q;}\n',
+  /* Schatten einer Figur im Licht L auf dem Punkt p: Strahl gegen aufrechte Walzen, weicher mit dem Abstand */
+  schatten: 'uniform vec4 uFi[6];uniform int uFn;float wurf(vec3 p,vec3 L){float o=1.;vec2 v=L.xz-p.xz;float vv=dot(v,v)+1e-4;for(int j=0;j<6;j++){if(j>=uFn)break;vec4 c=uFi[j];if(distance(c.xy,L.xz)<c.z+.16)continue;vec2 k=c.xy-p.xz;float t=clamp(dot(k,v)/vv,0.,1.),d=length(k-v*t),y=p.y+t*(L.y-p.y),w=.1+.055*length(k);o*=1.-smoothstep(c.z+w,c.z-w,d)*smoothstep(c.w+.12,c.w-.3,y)*smoothstep(9.,3.,length(k));}return o;}\n',
+  /* Spiegelbild und Glanzpunkte: uSpY = Höhe der Spiegelfläche, Stärke, Regen, Art (0 Wasser, 1 Öl, 2 Eis) */
+  spiegel: 'uniform sampler2D uSp;uniform mat4 uSpM;uniform vec4 uSpY;uniform vec3 uSoR,uSoF;vec3 spB(vec3 p,vec2 wo){vec4 q=uSpM*vec4(p,1.);return texture2D(uSp,clamp(q.xy/q.w+wo*clamp(12./q.w,.2,1.3),.003,.997)).rgb;}\nvec3 dGl(vec3 p,vec3 bl,vec3 n,float h){vec3 r=reflect(-bl,n),s=vec3(0.);for(int i=0;i<6;i++){if(i>=uDn)break;vec3 v=uDP[i].xyz-p;float d=length(v);s+=uDF[i]*pow(max(dot(r,v/d),0.),h)*smoothstep(1.7,.2,d/uDP[i].w);}return s;}\n',
+  pfuetze: 'float pfuetze(vec2 p){float n=texture2D(uRausch,p*.043+.17).r+.3*(texture2D(uRausch,p*.19).r-.5),s=mix(.69,.565,uNass);return smoothstep(s,s+.022,n)*smoothstep(.02,.12,uNass);}\n',
+  ringe: 'vec2 ringe(vec2 p){vec2 s=vec2(0.);for(int i=0;i<2;i++){vec2 q=p*(1.25+float(i)*.7)+float(i)*3.7,z=floor(q),f=fract(q)-.5;float h=fract(sin(dot(z,vec2(12.9898,78.233)))*43758.5453),t=fract(uZeit*.85+h*7.),e;f+=vec2(h-.5,fract(h*17.)-.5)*.5;e=length(f);s+=f/(e+.02)*sin((e-t*.46)*46.)*smoothstep(.1,0.,abs(e-t*.46))*(1.-t);}return s;}\n'
+};
 /* Anime-Schattierung mit gemalter Oberfläche, Sonnenkante und ziehenden Wolkenschatten.
    boden: Wiese/Wege bekommen feine Struktur · laub: Blätterkarten behalten runde Normalen · glanz: harter Lichtpunkt */
 /* Was zwischen Kamera und Held steht, wird gerastert durchsichtig: Zylinder um die Blickachse */
 const DURCH = `if(uDurch>.01){ vec3 ax=uLampe.xyz-cameraPosition; float al=length(ax); ax/=al; vec3 zu=vPW-cameraPosition; float tf=dot(zu,ax); if(tf<al-1.3){ float ab=length(zu-ax*tf),sicht=smoothstep(1.5,2.7,ab)+smoothstep(al-2.4,al-1.3,tf); sicht=mix(1.,sicht,uDurch); if(sicht<.98&&sicht<=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))+.01) discard; } }`;
+/* Nasser Boden: alles dunkelt nach und glänzt, in Mulden stehen Pfützen mit Spiegelbild. Öl schillert, Eis bleibt hell und matt */
+const NASS = `
+      if(uNass>.01){ vec3 bl=normalize(cameraPosition-vPW); float fr=pow(1.-max(bl.y,0.),2.2),pf=pfuetze(vPW.xz)*smoothstep(.955,.985,nW.y),eis=step(1.5,uSpY.w),oel=step(.5,uSpY.w)*(1.-eis);
+        vec2 kr=vec2(texture2D(uRausch,vPW.xz*.19+uZeit*.004).r,texture2D(uRausch,vPW.zx*.17-uZeit*.003).r)-.5,wo=kr*.05*(1.-pf)+kr.yx*(.012+eis*.03)*pf; if(uSpY.z>.02) wo+=ringe(vPW.xz)*.013*uSpY.z*pf;
+        vec3 sp=mix(uHim*.85,spB(vPW,wo),uSpY.y)*mix(1.,.86,oel); sp=mix(vec3(dot(sp,vec3(.33)))*vec3(1.06,1.,.9),sp,mix(1.,.62,oel)); vec3 na=normalize(vec3(kr.x*.5*(1.-pf)+wo.x*4.,1.,kr.y*.5*(1.-pf)+wo.y*4.)),un=outgoingLight*mix(1.,.8,uNass*(1.-eis));
+        un+=(sp*.1*fr+dGl(vPW,bl,na,16.)*.3)*uNass; vec3 gr=mix(un*mix(.42,.2,oel),mix(un,vec3(dot(un,vec3(.33)))*vec3(.86,1.04,1.24),.75),eis);
+        if(oel>.5){ vec3 ir=.5+.5*cos(6.283*(vec3(0.,.33,.67)+texture2D(uRausch,vPW.xz*.12+uZeit*.004).r*3.+fr*1.4)); gr+=ir*(.012+.07*dot(sp,vec3(.33))); }
+        gr=mix(gr,sp,(.2+.7*fr)*mix(1.,.62,eis))+dGl(vPW,bl,na,300.)*1.1+uSoF*pow(max(dot(reflect(-bl,na),uSoR),0.),240.)*.8; outgoingLight=mix(un,gr,pf); }`,
+/* Glatte Flächen wie Marmor und nasse Planken spiegeln schwach, aber nur nahe der Spiegelhöhe */
+BLANK = `
+      { float bk=max(uBlank,uNass*.3)*smoothstep(.93,.985,nW.y); if(bk>.01){ vec3 bl=normalize(cameraPosition-vPW); float fr=.25+.75*pow(1.-max(bl.y,0.),2.2); vec2 kr=(texture2D(uRausch,vPW.xz*.4).rg-.5)*.02; outgoingLight=mix(outgoingLight,spB(vPW,kr),bk*fr*uSpY.y*smoothstep(1.7,.9,abs(vPW.y-uSpY.x)))+dGl(vPW,bl,normalize(vec3(kr.x*3.,1.,kr.y*3.)),40.)*bk*.8; } }`;
 PB.toon = (o = {}) => {
-  const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, ...rest } = o;
+  const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, blank = 0, ...rest } = o, fest = !laub && !figur;
   const m = new T.MeshToonMaterial({ gradientMap: stufen, ...rest });
   m.onBeforeCompile = s => {
-    s.uniforms.uRim = { value: rim }; s.uniforms.uWind = { value: wind }; s.uniforms.uMal = { value: malen }; s.uniforms.uGlanz = { value: glanz }; Object.assign(s.uniforms, U); if (figur) s.uniforms.uSch = m.userData.sch ||= { value: 0 };
-    s.vertexShader = 'uniform float uWind,uZeit;varying vec3 vPW,vPO;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.uRim = { value: rim }; s.uniforms.uWind = { value: wind }; s.uniforms.uMal = { value: malen }; s.uniforms.uGlanz = { value: glanz }; s.uniforms.uBlank = { value: blank }; Object.assign(s.uniforms, U); if (figur) s.uniforms.uSch = m.userData.sch ||= { value: 0 };
+    s.vertexShader = 'uniform float uWind,uZeit;varying vec3 vPW,vPO;\n' + (laub ? GL.licht + 'varying vec3 vDL;\n' : '') + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vPO=position;
       #ifdef USE_INSTANCING
         vec3 wp=instanceMatrix[3].xyz; float wk=uWind*max(0.,position.y);
@@ -35,8 +58,8 @@ PB.toon = (o = {}) => {
       #ifdef USE_INSTANCING
         wq=instanceMatrix*wq;
       #endif
-      vPW=(modelMatrix*wq).xyz;`);
-    s.fragmentShader = (figur ? 'uniform float uSch;' : '') + 'uniform sampler2D uLK;uniform vec2 uLKs;uniform vec4 uLampe;uniform float uDurch;uniform float uRim,uMal,uZeit,uWolk,uGlanz;uniform sampler2D uRausch;uniform vec3 uWolkF;varying vec3 vPW,vPO;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (figur || boden ? '' : DURCH)).replace('#include <map_fragment>', '#include <map_fragment>\n' + (boden ? `
+      vPW=(modelMatrix*wq).xyz;${laub ? 'vDL=vec3(0.);for(int i=0;i<6;i++){if(i>=uDn)break;vDL+=uDF[i]*dAb(distance(vPW,uDP[i].xyz)/uDP[i].w)*.72;}' : ''}`);
+    s.fragmentShader = (figur ? 'uniform float uSch;' : '') + 'uniform sampler2D uLK;uniform vec2 uLKs;uniform vec4 uLampe;uniform float uDurch;uniform float uRim,uMal,uZeit,uWolk,uGlanz;uniform sampler2D uRausch;uniform vec3 uWolkF;varying vec3 vPW,vPO;\n' + (laub ? 'varying vec3 vDL;\n' : GL.licht) + (boden ? GL.schatten : '') + (fest ? 'uniform float uNass,uBlank;uniform vec3 uHim;\n' + GL.spiegel : '') + (boden ? GL.pfuetze + GL.ringe : '') + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (figur || boden ? '' : DURCH)).replace('#include <map_fragment>', '#include <map_fragment>\n' + (boden ? `
       { float g1=texture2D(uRausch,vPW.xz*.31).g,g2=texture2D(uRausch,vPW.zx*.083+.3).r,g3=texture2D(uRausch,vPW.xz*.021).r;
         vec3 gk=diffuseColor.rgb*(.86+.17*smoothstep(.42,.58,g1)+.12*smoothstep(.46,.56,g2)); gk=mix(gk,gk*vec3(1.12,1.08,.82),smoothstep(.45,.7,g3)*.6); diffuseColor.rgb=mix(diffuseColor.rgb,gk,float(${boden})); }` : `
       { vec3 no=abs(cross(dFdx(vPO),dFdy(vPO))); no/=max(max(no.x,no.y),max(no.z,1e-9)); no*=no*no; no/=no.x+no.y+no.z; float st=texture2D(uRausch,vPO.xy*vec2(1.1,.8)+vPO.z*.13).g*no.z+texture2D(uRausch,vPO.zy*vec2(1.1,.8)+.37).g*no.x+texture2D(uRausch,vPO.xz*.62+.71).r*no.y; diffuseColor.rgb*=1.+(smoothstep(.36,.64,st)-.5)*uMal; }`))
@@ -53,9 +76,13 @@ PB.toon = (o = {}) => {
       ${figur ? 'if(uSch>.5){ float fu=texture2D(uRausch,vPO.xy*2.3+vPO.z).b,tw=sin(uZeit*3.+fu*60.+vPO.y*9.); outgoingLight+=vec3(1.5,1.25,.6)*smoothstep(.86,.96,fu)*smoothstep(.2,1.,tw)+diffuseColor.rgb*smoothstep(.5,.8,rimF)*.7; }' : ''}
       float ws=texture2D(uRausch,vPW.xz*.0065+vec2(uZeit*.0042,uZeit*.0026)).r; outgoingLight*=mix(vec3(1.),uWolkF,smoothstep(.55,.64,ws)*uWolk*${figur ? '.3' : '1.'});
       { float ld=distance(vPW,uLampe.xyz),lf=uLampe.w*(.55*smoothstep(7.5,1.2,ld)+.3*smoothstep(4.6,4.2,ld)+.22*smoothstep(7.4,7.,ld)); outgoingLight+=diffuseColor.rgb*vec3(1.08,.68,.34)*lf; }
+      ${laub ? 'outgoingLight+=diffuseColor.rgb*vDL;' : `vec3 nW=(vec4(normalize(normal),0.)*viewMatrix).xyz,dl=vec3(0.); float lSch=1.;
+      for(int i=0;i<6;i++){ if(i>=uDn) break; vec3 v=uDP[i].xyz-vPW; float d=length(v),q=d/uDP[i].w; if(q<1.){ float a=dAb(q)*(smoothstep(-.3,.42,dot(nW,v/d))*.88+.12);
+        ${boden ? 'if(i<3){ float o=wurf(vPW,uDP[i].xyz); lSch*=mix(1.,o,min(1.,a*2.)*.75); a*=mix(.16,1.,o); }' : ''} dl+=uDF[i]*a; } }
+      outgoingLight+=(diffuseColor.rgb*.94+.015)*dl;`}
       if(uLKs.y>.01){ vec2 lu=vec2(vPW.x,-vPW.z)*uLKs.x+.5; vec3 lk=texture2D(uLK,lu).rgb; float lh=smoothstep(8.5,2.6,vPW.y)*uLKs.y*${laub ? '.62' : boden ? '.9' : '1.05'};
-        ${boden || laub ? '' : `const vec3 su=vec3(1.); float le=.7*uLKs.x,l0=dot(lk,su); vec2 lg=vec2(dot(texture2D(uLK,lu+vec2(le,0.)).rgb,su)-l0,l0-dot(texture2D(uLK,lu+vec2(0.,le)).rgb,su)); float ll=length(lg); vec3 nw=(vec4(normalize(normal),0.)*viewMatrix).xyz; lh*=mix(1.,smoothstep(-.35,.5,dot(nw.xz,lg/(ll+1e-4))+.35*nw.y)*1.25+.12,smoothstep(.004,.05,ll));`}
-        outgoingLight+=(diffuseColor.rgb*.92+.035)*lk*lh; }
+        ${boden || laub ? '' : `const vec3 su=vec3(1.); float le=.7*uLKs.x,l0=dot(lk,su); vec2 lg=vec2(dot(texture2D(uLK,lu+vec2(le,0.)).rgb,su)-l0,l0-dot(texture2D(uLK,lu+vec2(0.,le)).rgb,su)); float ll=length(lg); lh*=mix(1.,smoothstep(-.35,.5,dot(nW.xz,lg/(ll+1e-4))+.35*nW.y)*1.25+.12,smoothstep(.004,.05,ll));`}
+        outgoingLight+=(diffuseColor.rgb*.92+.035)*lk*lh${laub ? '' : '*lSch'}; }${boden ? NASS : fest ? BLANK : ''}
       #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => `pb-toon${boden ? 'b' + boden : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}`;
@@ -78,7 +105,7 @@ PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0, figur = 0) => {
         transformed.x+=sin(uZeit*1.7+wp.x*.35+wp.z*.22)*wk; transformed.z+=cos(uZeit*1.3+wp.z*.4)*wk*.6;
       #endif`);
   };
-  m.customProgramCacheKey = () => 'pb-kontur' + (figur ? 'f' : '');
+  m.userData.kontur = 1; m.customProgramCacheKey = () => 'pb-kontur' + (figur ? 'f' : '');
   return m;
 };
 /* Einfache Requisite mit Kontur */
