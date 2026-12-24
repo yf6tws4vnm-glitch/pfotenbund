@@ -22,6 +22,9 @@ N.auf('hallo', d => {
   if (neu) { UI.meld(`${P.name} ist da! Ihr spielt jetzt zusammen.`); PB.ton.fx('bund'); hallo(); if (!N.host && P.insel !== st().insel) SP().folgeZu = P.insel; } KO.figuren(); chip(); if (st().offen && st().offen.mit === P.id) N.sende('stand', { tid: st().offen.tid });
 });
 N.auf('team', d => { const P = KO.P; if (!P) return; const t = RG.sauberTeam(d?.team); if (t.length) P.team = t; P.besiegt = sauberBesiegt(d?.besiegt); KO.figuren(); });
+/* Atempause vor dem Endgegner: gilt für beide Teams, auch wenn nur einer die Leibgarde besiegt hat */
+KO.luft = () => { if (KO.zusammen()) { KO.team(); N.sende('luft', 1); } };
+N.auf('luft', () => { if (!st() || !hier() || SP().modus === 'kampf') return; PB.unten.rast(st().team); SP().sichere(); KO.team(); UI.meld(`${KO.P.name} hat die Leibgarde besiegt. Dein Team holt Luft: +60 % KP und MP.`, 4200); });
 N.auf('verbunden', ({ neu }) => { hallo(); if (!neu) { UI.meld('Wieder verbunden.'); if (letzte) N.sende(...letzte); } chip(); raumBild?.(); });
 N.auf('getrennt', () => { if (KO.P) { KO.P.frei = false; KO.P.zeit = 0; } UI.meld('Verbindung unterbrochen. Ich verbinde neu …'); chip(); });
 N.auf('ende', w => { const war = KO.P; KO.raeume(); KO.P = null; for (const k of offen) raus.add(k); letzte = null; antwort?.({ weg: 1 }); if (angebot) { angebot.w?.zu(); angebot = null; } const t = GRUND[w]; if (t && war) UI.meld(w === 'gegangen' ? `${war.name} ${t}` : t, 4200); raumBild?.(t && w !== 'gegangen' ? t : ''); chip(); });

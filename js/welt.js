@@ -232,11 +232,12 @@ const symb = art => PB.bild('fx' + art, 96, 96, g => {
   g.fill();
 });
 const ART = { Licht: 'stern', Schatten: 'ring', Feuer: 'flamme', Natur: 'blatt', Wasser: 'tropfen', Wind: 'bogen', Eis: 'flocke', Erde: 'stein' };
+const AUFRECHT = { zzz: 1, herz: 1, note: 1 }; /* Buchstaben, Herzen und Noten dürfen nicht kopfstehen */
 FX.stoss = (s, p, farbe, art = 'stern', n = 16, o = {}) => {
   for (let i = 0; i < n; i++) {
-    const m = new T.Sprite(new T.SpriteMaterial({ map: art === 'rauch' ? PB.schein() : symb(art), color: i % 3 || o.rein ? farbe : '#ffffff', transparent: true, depthWrite: false, rotation: Math.random() * 6 }));
+    const m = new T.Sprite(new T.SpriteMaterial({ map: art === 'rauch' ? PB.schein() : symb(art), color: i % 3 || o.rein ? farbe : '#ffffff', transparent: true, depthWrite: false, rotation: AUFRECHT[art] ? (Math.random() - .5) * .5 : Math.random() * 6 }));
     m.position.copy(p); const a = Math.random() * 6.283, u = Math.random() * 2 - .6, k = (o.kraft || 3) * (.4 + Math.random() * .8);
-    m.layers.enable(1); s.add(m); FX.L.push({ m, v: new T.Vector3(Math.cos(a) * k, u * k * .8 + (o.hoch || 0), Math.sin(a) * k), t: 0, d: (o.dauer || .7) * (.7 + Math.random() * .6), g: o.schwer ?? 4, gr: (o.gr || .3) * (.6 + Math.random() * .8), dr: (Math.random() - .5) * 9 });
+    m.layers.enable(1); s.add(m); FX.L.push({ m, v: new T.Vector3(Math.cos(a) * k, u * k * .8 + (o.hoch || 0), Math.sin(a) * k), t: 0, d: (o.dauer || .7) * (.7 + Math.random() * .6), g: o.schwer ?? 4, gr: (o.gr || .3) * (.6 + Math.random() * .8), dr: (Math.random() - .5) * (AUFRECHT[art] ? .6 : 9) });
   }
 };
 FX.regen = (s, p, el) => { const f = PB.ELEMENTE[el].f; for (let i = 0; i < 22; i++) { const m = new T.Sprite(new T.SpriteMaterial({ map: symb(ART[el]), color: i % 3 ? f : '#fff', transparent: true, depthWrite: false })), x = p.x + (Math.random() - .5) * 3, z = p.z + (Math.random() - .5) * 4; m.position.set(x - 2, 4.5 + Math.random() * 3.5, z); m.layers.enable(1); s.add(m); FX.L.push({ m, v: new T.Vector3(3.6, -10, 0), t: -Math.random() * .4, d: .55, g: 0, gr: .5, dr: 6 }); } };
