@@ -339,5 +339,5 @@ PB.figurVon = m => {
   return new PB.Figur(REZ[m.art](m), m.art + (m.f1 || '') + (m.f2 || '')).schiller(m.glanz);
 };
 PB.mensch = av => new PB.Figur(PB.menschRezept(av), 'mensch' + JSON.stringify(av || {}));
-PB.REZ = REZ;
+PB.REZ = REZ; PB.rz = { H, glueh, kern, beine, gesicht, schwanz, hirschchen, tier, mix, mische };
 })();

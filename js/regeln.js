@@ -17,7 +17,7 @@ PB.neu = (art, lv, o = {}) => { const A = ARTEN[art], m = { id: neueId(), art, n
 PB.xpBis = lv => Math.round(lv * lv * 4.2 + 14);
 /* gibt Liste der Stufenaufstiege zurück */
 PB.gibXp = (m, xp) => { const L = []; m.xp += xp; while (m.xp >= PB.xpBis(m.lv) && m.lv < 50) { m.xp -= PB.xpBis(m.lv); m.lv++; const v = m.max.kp, w = m.max.mp, n = PB.lerne(m); PB.werte(m); if (m.kp > 0) { m.kp += m.max.kp - v; m.mp += m.max.mp - w; } L.push({ lv: m.lv, neu: n }); } return L; };
-PB.fusionArt = (a, b) => { for (const [x, y, z] of PB.FUSION) if (x.includes(a.art) && y.includes(b.art) || x.includes(b.art) && y.includes(a.art)) return z; return 'Jungdrache'; };
+PB.fusionArt = (a, b) => { const g = PB.wurzel || (q => q), p = g(a.art), q = g(b.art); for (const [x, y, z] of PB.FUSION) if (x.includes(p) && y.includes(q) || x.includes(q) && y.includes(p)) return z; return 'Jungdrache'; };
 PB.verschmelze = (a, b, erbe, koop) => {
   const art = koop ? 'Zwillingsfuchs' : PB.fusionArt(a, b), H = PB.HAUPTF, lv = Math.max(1, Math.round((a.lv + b.lv) / 2)), o = { bonus: Math.min(.5, Math.max(a.bonus || 0, b.bonus || 0) + .05), plus: Math.max(a.plus || 0, b.plus || 0) + 1 };
   if (art === 'Jungdrache' || koop) { o.f1 = H[a.art]; o.f2 = H[b.art] === H[a.art] ? '#ffcf6a' : H[b.art]; } if (art === 'Jungdrache') o.el = a.el;
@@ -52,7 +52,7 @@ RG.auto = (S, u) => {
 };
 function gegnerWahl(S, u) {
   const A = ARTEN[u.m.art], G = lebt(S, 0); if (A.boss) { const f = A.plan[(S.runde - 1) % A.plan.length]; return f ? { art: 'faeh', f, z: aus(G).u } : { art: 'angriff', z: aus(G).u }; }
-  if (S.typ === 'cup' || W() < .35) return RG.auto(S, u); return { art: 'angriff', z: aus(G).u };
+  if (S.typ === 'cup' || S.typ === 'trainer' || W() < .35) return RG.auto(S, u); return { art: 'angriff', z: aus(G).u };
 }
 RG.warnung = S => { const b = S.E.find(u => u.seite === 1 && u.kp > 0 && ARTEN[u.m.art].boss); if (!b) return null; const A = ARTEN[b.m.art]; return A.plan[(S.runde - 1) % A.plan.length] === A.plan[2] ? { u: b.u, text: `${b.m.name} ${A.warn}. Schützen hilft!` } : null; };
 RG.freundPunkte = (u, z) => 13.5 * Math.min(1.9, u.m.ang / Math.max(1, z.m.abw)) * (1 + (1 - z.kp / z.m.max.kp) * 1.2 + (z.st.schlaf ? .25 : 0) + (z.honig || 0)) * ARTEN[z.m.art].rate;
@@ -65,7 +65,7 @@ RG.runde = (S, B) => {
   const bund = (b, n) => { if (b < 2) S.bund[b] = Math.min(100, S.bund[b] + n); };
   const hau = (u, z, f) => { const r = schaden(u, z, f); z.kp = Math.max(0, z.kp - r.d); bund(u.bes, 5); bund(z.bes, 100 * r.d / z.m.max.kp * .35); const wach = z.st.schlaf && z.kp > 0 && W() < .6; if (wach) delete z.st.schlaf; if (z.kp <= 0) z.st = {}; return { ...stand(z), d: r.d, w: r.w, k: r.k, ko: z.kp <= 0 }; };
   const gibStatus = (u, z, s, c = 1) => { if (z.kp <= 0) return null; const boss = ARTEN[z.m.art].boss, ok = W() < c * (boss ? (s === 'schlaf' ? .25 : .7) : 1); if (ok) z.st[s] = s === 'schlaf' ? (boss ? 1 : 2) : 3; return { ...stand(z), s, ok }; };
-  if (P.some(b => B[b]?.art === 'flucht') && !['boss', 'duell', 'cup'].includes(S.typ)) { if (W() < .88) { ev.push({ t: 'flucht' }); S.erg = 'flucht'; return ev; } sag('Kein Durchkommen!'); }
+  if (P.some(b => B[b]?.art === 'flucht') && !['boss', 'duell', 'cup', 'trainer'].includes(S.typ)) { if (W() < .88) { ev.push({ t: 'flucht' }); S.erg = 'flucht'; return ev; } sag('Kein Durchkommen!'); }
   for (const b of P) { const it = B[b]?.item, D = it && DINGE[it.was]; if (!D) continue; const Z = D.alle ? lebt(S, S.typ === 'duell' ? b : 0) : [finde(S, it.z)].filter(Boolean), L = [];
     for (const z of Z) { if (D.heil && z.kp > 0) { const h = Math.min(z.m.max.kp - z.kp, Math.round(Math.max(D.min, z.m.max.kp * D.heil))); z.kp += h; L.push({ ...stand(z), h }); } if (D.mp) { z.mp = Math.min(z.m.max.mp, z.mp + D.mp); L.push({ ...stand(z), wort: '+' + D.mp + ' MP' }); } if (D.wieder && z.kp <= 0) { z.kp = Math.ceil(z.m.max.kp * D.wieder); L.push({ ...stand(z), h: z.kp, auf: 1 }); } if (D.honig) { z.honig = (z.honig || 0) + D.honig; L.push({ ...stand(z), wort: 'Lecker!' }); } } ev.push({ t: 'item', b, was: it.was, L }); }
   /* Bundkraft: alle eigenen Tiere greifen zugleich an */
@@ -105,7 +105,7 @@ RG.sauberMonster = m => {
 RG.sauberS = S => {
   if (!S || !Array.isArray(S.E) || S.E.length > 9) return null; const E = [];
   for (const u of S.E) { const A = u?.m && Object.hasOwn(ARTEN, u.m.art) ? ARTEN[u.m.art] : null; if (!A || !/^[019]-[019]-\d$/.test(u.u)) return null; const q = A.boss ? { id: 'w', art: u.m.art, el: A.el, faeh: Object.values(A.f), lv: Math.round(zahl(u.m.lv, 1, 60, 1)) } : RG.sauberMonster({ ...u.m, kp: 0, mp: 0 }); if (!q) return null; q.name = text(u.m.name, 18) || A.n; q.max = { kp: zahl(u.m.max?.kp, 1, 9999, 1), mp: zahl(u.m.max?.mp, 0, 999, 0) }; for (const k of ['ang', 'abw', 'tem', 'wei']) q[k] = zahl(u.m[k], 0, 999, 1); const st = {}; for (const k in PB.STATUS) if (u.st?.[k]) st[k] = zahl(u.st[k], 0, 9, 1); E.push({ u: u.u, seite: u.seite ? 1 : 0, bes: [0, 1, 9].includes(u.bes) ? u.bes : 9, m: q, kp: zahl(u.kp, 0, 9999, 0), mp: zahl(u.mp, 0, 999, 0), st, honig: zahl(u.honig, 0, 9, 0), schutz: 0, ...(u.weg ? { weg: 1 } : {}) }); }
-  return { typ: ['wild', 'boss', 'cup', 'duell'].includes(S.typ) ? S.typ : 'wild', runde: Math.round(zahl(S.runde, 1, 999, 1)), E, bund: [zahl(S.bund?.[0], 0, 100, 0), zahl(S.bund?.[1], 0, 100, 0)], neu: (Array.isArray(S.neu) ? S.neu : []).slice(0, 4).map(RG.sauberMonster).filter(Boolean), erg: ['sieg', 'niederlage', 'flucht', 'sieg0', 'sieg1'].includes(S.erg) ? S.erg : null, koop: !!S.koop };
+  return { typ: ['wild', 'boss', 'cup', 'duell', 'trainer'].includes(S.typ) ? S.typ : 'wild', runde: Math.round(zahl(S.runde, 1, 999, 1)), E, bund: [zahl(S.bund?.[0], 0, 100, 0), zahl(S.bund?.[1], 0, 100, 0)], neu: (Array.isArray(S.neu) ? S.neu : []).slice(0, 4).map(RG.sauberMonster).filter(Boolean), erg: ['sieg', 'niederlage', 'flucht', 'sieg0', 'sieg1'].includes(S.erg) ? S.erg : null, koop: !!S.koop };
 };
 RG.sauberTeam = T => (Array.isArray(T) ? T : []).slice(0, 3).map(RG.sauberMonster).filter(Boolean);
 })();

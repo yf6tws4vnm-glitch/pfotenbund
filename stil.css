@@ -81,3 +81,12 @@ input[type=text],select{background:#fff;border:3px solid var(--tinte);border-rad
   .logo{font-size:56px}#titel{padding-top:var(--o)}#titel .kn{font-size:16px;padding:6px 16px}.fen{padding:12px 16px}.fen h2{font-size:20px}.steck{grid-template-columns:130px 1fr}.werk canvas.dreh{max-height:52vh;width:auto;display:block;margin:auto}.sag{min-height:70px}.sag p{font-size:16px}#fenster.unten img{width:78px;height:78px}.paar img{max-height:34vh}
 }
 @media(prefers-reduced-motion:reduce){#linien,#schnitt .band{animation:none}#linien.an{opacity:.25}}
+
+/* Uhr, Angeln, Dorf */
+#uhr{margin-top:-6px;padding:1px 10px;border:3px solid var(--tinte);border-radius:99px;background:#fff8ea;font-weight:900;font-size:14px;line-height:1.35;white-space:nowrap}
+#angeln{display:none;position:fixed;inset:0;z-index:30;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:0 20px calc(env(safe-area-inset-bottom,0px) + 70px);touch-action:none;text-align:center;cursor:pointer}
+#angeln p{margin:0;padding:9px 20px;border:4px solid var(--tinte);border-radius:18px;background:#fff8ea;font-weight:900;font-size:19px}#angeln small{padding:3px 14px;border-radius:99px;background:rgba(43,29,46,.78);color:#fff;font-weight:800;font-size:14px;letter-spacing:.02em}
+#angeln .biss{background:var(--rot,#e2506a);color:#fff;font-size:34px;padding:10px 38px;animation:biss .18s ease-out infinite alternate}@keyframes biss{to{transform:scale(1.12) rotate(-2deg)}}
+#angeln .leiste{position:relative;width:min(440px,84vw);height:34px;border:4px solid var(--tinte);border-radius:99px;background:linear-gradient(#ffe9b8,#f4c98a);overflow:hidden}#angeln .leiste i{position:absolute;top:0;bottom:0;background:linear-gradient(#8fe07a,#4fb85a)}#angeln .leiste b{position:absolute;top:-4px;bottom:-4px;width:8px;margin-left:-4px;background:var(--tinte);border-radius:4px}
+.herzen{color:#e2506a;font-size:22px;letter-spacing:3px;margin:0}.herzen span{opacity:.22}.gross.fisch img{width:min(250px,64vw);height:auto}
+@media(prefers-reduced-motion:reduce){#angeln .biss{animation:none}}

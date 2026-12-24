@@ -314,6 +314,14 @@ PB.Figur = class {
     else if (z === 'treffer') { const p = Math.min(1, zt / .4), a = 1 - p; pz = -.22 * s(p * Math.PI); rx = -.34 * a; rz = s(zt * 50) * .09 * a; if (p >= 1) this.setze('ruhe'); }
     else if (z === 'ko') { const p = Math.min(1, zt / .5); rz = 1.45 * p * p; y = .16 * p + s(p * Math.PI) * .2; if (R.gang === 'schweb') y = .25; }
     else if (z === 'schlaf') { this.dreh('kopf', .4, 0, .12); sq = .95 + s(t * 1.4) * .03; }
+    else if (z === 'sitz') { y = this.sitzH ?? .07; this.dreh('beinL', -1.32, .16); this.dreh('beinR', -1.32, -.16); this.dreh('armL', -.55, 0, -.06); this.dreh('armR', -.55, 0, .06); this.dreh('brust', s(t * 1.3) * .03 + .04); }
+    else if (z === 'reit') { y = this.sitzH ?? .5; this.dreh('beinL', -.95, 0, .62); this.dreh('beinR', -.95, 0, -.62); this.dreh('armL', -.8 - f * .15, 0, -.18); this.dreh('armR', -.8 - f * .15, 0, .18); this.dreh('brust', .06 + f * .14); rx = 0; }
+    else if (z === 'friss') { const a = Math.min(1, zt * 2); this.dreh('kopf', (.55 + s(t * 9) * .1) * a, s(t * .8) * .2); rx = R.gang === 'vier' ? .06 * a : .14 * a; sq += s(t * 9) * .012; }
+    else if (z === 'arbeit') { const p = zt / 1.05 % 1, a = p < .62 ? s(p / .62 * 1.5708) : 1 - s((p - .62) / .16 * 1.5708) * (p < .78) - (p >= .78); this.dreh('armR', -.75 - 1.7 * a, 0, -.1); this.dreh('armL', -.85 - .5 * a, 0, -.12); this.dreh('brust', .3 - .3 * a, -.18 * a); this.dreh('kopf', .16 - .1 * a); }
+    else if (z === 'halt') { this.dreh('armR', -1.05 + s(t * 1.1) * .05, 0, .1); this.dreh('armL', -.95 + s(t * 1.1) * .05, 0, -.14); this.dreh('kopf', .1, s(t * .5) * .14); }
+    else if (z === 'musik') { this.dreh('armL', -1.0, 0, -.42); this.dreh('armR', -.85 + s(t * 9) * .16, 0, .3); this.dreh('kopf', s(t * 4.2) * .07, s(t * 2.1) * .12, s(t * 2.1) * .1); rz = s(t * 2.1) * .05; y += Math.abs(s(t * 4.2)) * .025; }
+    else if (z === 'tanz') { const h = Math.abs(s(zt * 4.6)); y += h * .17; ry = s(zt * 1.15) * 2.6; this.dreh('armL', -1.5 - s(zt * 4.6) * 1.2, 0, .35); this.dreh('armR', -1.5 + s(zt * 4.6) * 1.2, 0, -.35); this.dreh('beinL', s(zt * 4.6) * .5); this.dreh('beinR', -s(zt * 4.6) * .5); }
+    else if (z === 'zeig') { this.dreh('armR', -1.55 + s(t * 2.3) * .22, 0, -.12 + s(t * 1.7) * .12); this.dreh('armL', -.2, 0, .14); }
     else if (z === 'sieg') { y += Math.abs(s(zt * 6.5)) * .24; ry = s(zt * 3.2) * .3; this.dreh('armL', -2.7, 0, .3); this.dreh('armR', -2.7, 0, -.3); }
     W.position.set(0, y, pz); W.rotation.set(rx, ry, rz); W.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
   }

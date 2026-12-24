@@ -87,7 +87,7 @@ const B_ = {
 /* Wasserfläche und Wasserfall für Brunnen */
 const WASSER = () => new T.ShaderMaterial({ transparent: true, uniforms: { uZeit: PB.uZeit, uRausch: U.uRausch, uLicht: U.uLicht }, vertexShader: 'varying vec3 v;void main(){vec4 w=modelMatrix*vec4(position,1.);v=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}', fragmentShader: 'varying vec3 v;uniform float uZeit;uniform vec3 uLicht;uniform sampler2D uRausch;void main(){float n=texture2D(uRausch,v.xz*.21+uZeit*.03).b+texture2D(uRausch,v.zx*.17-uZeit*.025).b;vec3 c=mix(vec3(.10,.48,.80),vec3(.36,.82,.94),smoothstep(.6,1.2,n));c+=vec3(.8)*smoothstep(1.3,1.45,n);gl_FragColor=vec4(c*uLicht,.92);\n#include <colorspace_fragment>\n}' });
 const FALL = () => new T.ShaderMaterial({ transparent: true, side: T.DoubleSide, depthWrite: false, uniforms: { uZeit: PB.uZeit, uRausch: U.uRausch, uLicht: U.uLicht }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float uZeit;uniform vec3 uLicht;uniform sampler2D uRausch;void main(){float n=texture2D(uRausch,vec2(u.x*3.,u.y*.3-uZeit*.55)).r,m=texture2D(uRausch,vec2(u.x*6.,u.y*.5-uZeit*.8)).r;float a=smoothstep(.42,.6,n*.6+m*.45);gl_FragColor=vec4(mix(vec3(.55,.86,.97),vec3(1.),smoothstep(.55,.68,m))*uLicht,a*.8);\n#include <colorspace_fragment>\n}' });
-PB.BAUTEN = B_;
+PB.BAUTEN = B_; PB.bh = { stell, stoss, lache, mix };
 
 /* ---------- Wo was steht: [Art, x, z, Drehung, freier Umkreis, Optionen] ---------- */
 const zu = (x, z, a, b) => Math.atan2(a - x, b - z);

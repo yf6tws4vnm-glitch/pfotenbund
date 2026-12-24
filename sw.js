@@ -1,5 +1,5 @@
 /* Pfotenbund offline: eigene Dateien zuerst aus dem Netz (damit beide Geräte dieselbe Version haben), sonst aus dem Speicher */
-const LAGER = 'pfotenbund-1', DATEIEN = ['./', 'index.html', 'stil.css', 'manifest.webmanifest', 'vendor/three-r186.global.js', ...'daten regeln form optik arten natur bauten welt leben ton ui netz kampf koop spiel'.split(' ').map(n => `js/${n}.js`), 'bilder/katzen.png', 'bilder/symbol-192.png'];
+const LAGER = 'pfotenbund-2', DATEIEN = ['./', 'index.html', 'stil.css', 'manifest.webmanifest', 'vendor/three-r186.global.js', ...'daten sammlung regeln form optik arten formen natur bauten welt leben ton ui dorf netz kampf koop abenteuer spiel'.split(' ').map(n => `js/${n}.js`), 'bilder/katzen.png', 'bilder/symbol-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(LAGER).then(c => Promise.all(DATEIEN.map(d => c.add(new Request(d, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k !== LAGER && k.startsWith('pfotenbund-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
