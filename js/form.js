@@ -45,7 +45,7 @@ const NASS = `
 BLANK = `
       { float bk=max(uBlank,uNass*.3)*smoothstep(.93,.985,nW.y); if(bk>.01){ vec3 bl=normalize(cameraPosition-vPW); float fr=.25+.75*pow(1.-max(bl.y,0.),2.2); vec2 kr=(texture2D(uRausch,vPW.xz*.4).rg-.5)*.02; outgoingLight=mix(outgoingLight,spB(vPW,kr),bk*fr*uSpY.y*smoothstep(1.7,.9,abs(vPW.y-uSpY.x)))+dGl(vPW,bl,normalize(vec3(kr.x*3.,1.,kr.y*3.)),40.)*bk*.8; } }`;
 PB.toon = (o = {}) => {
-  const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, blank = 0, haar = 0, ...rest } = o, fest = !laub && !figur;
+  const { rim = .22, wind = 0, malen = .16, boden = 0, laub = 0, glanz = 0, figur = 0, blank = 0, haar = 0, fell = 0, ...rest } = o, fest = !laub && !figur;
   const m = new T.MeshToonMaterial({ gradientMap: stufen, ...rest });
   m.onBeforeCompile = s => {
     s.uniforms.uRim = { value: rim }; s.uniforms.uWind = { value: wind }; s.uniforms.uMal = { value: malen }; s.uniforms.uGlanz = { value: glanz }; s.uniforms.uBlank = { value: blank }; Object.assign(s.uniforms, U); if (figur) s.uniforms.uSch = m.userData.sch ||= { value: 0 };
@@ -107,7 +107,12 @@ PB.toon = (o = {}) => {
       #include <opaque_fragment>`);
     if (haar) { const h = PB.haare.glsl; s.vertexShader = h.v0 + s.vertexShader.replace('#include <skinnormal_vertex>', '#include <skinnormal_vertex>' + h.v1); s.fragmentShader = h.f0 + s.fragmentShader.replace('#include <opaque_fragment>', h.f1 + '#include <opaque_fragment>'); }
   };
-  m.customProgramCacheKey = () => `pb-toon${boden ? 'b' + boden : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}${haar ? 'h' : ''}`;
+  /* Fellbüschel: sechs Haare nebeneinander, jedes verschieden lang und hell; an der Wurzel dunkler. Weit weg reicht die glatte Form */
+  if (fell) { const vor = m.onBeforeCompile; m.onBeforeCompile = s => { vor(s); s.vertexShader = 'attribute vec3 fe;varying vec3 vFe;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFe=fe;'); s.fragmentShader = 'varying vec3 vFe;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if(vFe.y>=0.){ float hx=(vFe.x*.5+.5)*6.+vFe.z*9.,lx=abs(fract(hx)-.5)*2.,nah=1.-smoothstep(.3,.85,fwidth(hx)),z1=fract(sin(floor(hx)*12.99+vFe.z*78.2)*43758.5),z2=fract(z1*57.3);
+        if(vFe.y>mix(.97-.34*abs(vFe.x),(1.-.3*vFe.x*vFe.x)*(.64+.36*z1)*(1.-.24*lx*lx),nah)) discard;
+        diffuseColor.rgb*=mix(.78,1.05,smoothstep(0.,.6,vFe.y))*mix(1.,(.9+.2*z2)*(1.-.22*lx*lx),nah); }`); }; }
+  m.customProgramCacheKey = () => `pb-toon${fell ? 'F' : ''}${boden ? 'b' + boden : ''}${laub ? 'l' : ''}${glanz ? 'g' : ''}${figur ? 'f' : ''}${haar ? 'h' : ''}`;
   return m;
 };
 PB.kontur = (dicke = .012, farbe = '#2b1d2e', wind = 0, figur = 0) => {
@@ -474,16 +479,18 @@ function glaette(G, R) { const A = G.attributes, P = A.position.array, N = A.nor
 /* ---------- Langes Fell: kleine Büschel folgen der Wuchsrichtung und hängen an denselben Knochen wie die Haut ----------
    R.fell(x, y, z, knochen, nx, ny, nz) → null oder [Länge, Dichte 0–1, Richtung x, y, z, Abstehen] */
 function buesche(G, R) {
-  const A = G.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, I = A.skinIndex.array, W = A.skinWeight.array, n = P.length / 3, p = [], no = [], c = [], si = [], sw = [], ind = []; let s = 4711; const r = () => { s = s * 16807 % 2147483647; return s / 2147483647; }, dichte = ((R.h * (PB.grob || 1)) / .024) ** 2 * (PB.grob > 1 ? .7 : 1);
+  const A = G.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, I = A.skinIndex.array, W = A.skinWeight.array, n = P.length / 3, p = [], no = [], c = [], si = [], sw = [], ind = [], fe = []; let s = 4711; const r = () => { s = s * 16807 % 2147483647; return s / 2147483647; }, dichte = ((R.h * (PB.grob || 1)) / .024) ** 2 * (PB.grob > 1 ? .7 : 1);
   const V = (x, y, z) => new T.Vector3(x, y, z), nn = V(), f = V(), q = V(), b = V();
   for (let i = 0; i < n; i++) {
     const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; nn.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); const e = R.fell(x, y, z, R.kn[I[i * 4]][0], nn.x, nn.y, nn.z), w = r(); if (!e || w > e[1] * dichte) continue;
-    const L = e[0] * (.72 + r() * .56), B = L * (.3 + r() * .12); f.set(e[2] + (r() - .5) * .5, e[3] + (r() - .5) * .5, e[4] + (r() - .5) * .5); f.addScaledVector(nn, -f.dot(nn)); if (f.lengthSq() < 1e-4) continue; f.normalize().addScaledVector(nn, e[5]).normalize(); q.crossVectors(nn, f).normalize(); b.set(x, y, z).addScaledVector(nn, -.012);
-    const o = n + p.length / 3, t = .92 + r() * .14, hell = Math.max(C[i * 3], C[i * 3 + 1]) > .3 ? .2 : .05, pu = (l, k, h, v, u) => { p.push(b.x + f.x * l + q.x * k + nn.x * h, b.y + f.y * l + q.y * k + nn.y * h, b.z + f.z * l + q.z * k + nn.z * h); const m = V(nn.x + f.x * v, nn.y + f.y * v, nn.z + f.z * v).normalize(); no.push(m.x, m.y, m.z); for (let j = 0; j < 3; j++) c.push(lerp(C[i * 3 + j] * t, 1, u)); for (let j = 0; j < 4; j++) { si.push(I[i * 4 + j]); sw.push(W[i * 4 + j]); } };
-    pu(0, -B * .7, 0, 0, 0); pu(0, B * .7, 0, 0, 0); pu(L * .5, -B * .75, L * .07, .1, hell * .4); pu(L * .5, B * .75, L * .07, .1, hell * .4); pu(L, 0, -L * .05, .25, hell); for (const [a, d, g] of [[0, 1, 2], [1, 3, 2], [2, 3, 4]]) ind.push(o + a, o + d, o + g, o + a, o + g, o + d);
+    const L = e[0] * (.76 + r() * .6), B = L * (.3 + r() * .12), sa = r(); f.set(e[2] + (r() - .5) * .5, e[3] + (r() - .5) * .5, e[4] + (r() - .5) * .5); f.addScaledVector(nn, -f.dot(nn)); if (f.lengthSq() < 1e-4) continue; f.normalize().addScaledVector(nn, e[5]).normalize(); q.crossVectors(nn, f).normalize(); b.set(x, y, z).addScaledVector(nn, -.012);
+    const o = n + p.length / 3, t = .92 + r() * .14, hell = Math.max(C[i * 3], C[i * 3 + 1]) > .3 ? .2 : .05, pu = (l, k, h, v, u, fu, fv) => { fe.push(fu, fv, sa); p.push(b.x + f.x * l + q.x * k + nn.x * h, b.y + f.y * l + q.y * k + nn.y * h, b.z + f.z * l + q.z * k + nn.z * h); const m = V(nn.x + f.x * v, nn.y + f.y * v, nn.z + f.z * v).normalize(); no.push(m.x, m.y, m.z); for (let j = 0; j < 3; j++) c.push(lerp(C[i * 3 + j] * t, 1, u)); for (let j = 0; j < 4; j++) { si.push(I[i * 4 + j]); sw.push(W[i * 4 + j]); } };
+    pu(0, -B * .7, 0, 0, 0, -1, 0); pu(0, B * .7, 0, 0, 0, 1, 0); pu(L * .5, -B * .78, L * .07, .1, hell * .4, -1, .5); pu(L * .5, B * .78, L * .07, .1, hell * .4, 1, .5); pu(L * 1.04, -B * .44, -L * .05, .25, hell, -1, 1); pu(L * 1.04, B * .44, -L * .05, .25, hell, 1, 1); for (const [a, d, g] of [[0, 1, 2], [1, 3, 2], [2, 3, 4], [3, 5, 4]]) ind.push(o + a, o + d, o + g, o + a, o + g, o + d);
   }
   const Q = new T.BufferGeometry(), zus = (a, L, K) => { const u = new K(a.length + L.length); u.set(a); u.set(L, a.length); return u; };
   Q.setAttribute('position', new T.BufferAttribute(zus(P, p, Float32Array), 3)); Q.setAttribute('normal', new T.BufferAttribute(zus(N, no, Float32Array), 3)); Q.setAttribute('color', new T.BufferAttribute(zus(C, c, Float32Array), 3)); Q.setAttribute('skinIndex', new T.BufferAttribute(zus(I, si, Uint16Array), 4)); Q.setAttribute('skinWeight', new T.BufferAttribute(zus(W, sw, Float32Array), 4));
+  /* fe: quer über das Büschel −1 bis 1, Wurzel bis Spitze 0 bis 1, Zufallszahl. Die Haut selbst hat −1 als Länge */
+  const haut = new Float32Array(P.length); for (let i = 1; i < haut.length; i += 3) haut[i] = -1; Q.setAttribute('fe', new T.BufferAttribute(zus(haut, fe, Float32Array), 3));
   Q.setIndex([...Array.from(G.index.array), ...ind]); G.computeBoundingBox(); Q.boundingBox = G.boundingBox.clone(); return Q;
 }
 
@@ -530,7 +537,7 @@ PB.Figur = class {
     this.g = new T.Group(); this.k = n => this.bones[map[n]];
     this.innen = new T.Group(); this.g.add(this.innen); this.innen.add(this.bones[0]); this.innen.scale.setScalar(R.gr);
     this.innen.updateMatrixWorld(true);
-    const sk = new T.Skeleton(this.bones); this.mat = PB.toon({ vertexColors: true, figur: 1, rim: .26, malen: .05 });
+    const sk = new T.Skeleton(this.bones); this.mat = PB.toon({ vertexColors: true, figur: 1, rim: .26, malen: .05, fell: c.fell === c.geo ? 0 : 1 });
     const m = new T.SkinnedMesh(c.fell, this.mat), k = new T.SkinnedMesh(c.geo, PB.kontur(R.dicke || .011, R.linie || '#2b1d2e', 0, 1));
     m.castShadow = m.receiveShadow = true;
     const HM = c.haar ? [new T.SkinnedMesh(c.haar, haarMat ||= gemeinsam(PB.toon({ vertexColors: true, figur: 1, haar: 1, malen: 0, rim: .3 }))), new T.SkinnedMesh(c.haar, haarRand ||= gemeinsam(PB.kontur(.0046, '#140e10', 0, 1)))] : []; if (HM.length) HM[0].castShadow = HM[0].receiveShadow = true;

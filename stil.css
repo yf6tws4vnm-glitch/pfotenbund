@@ -441,3 +441,4 @@ body.kampf:not(.fenster) #meldungen{top:calc(var(--o) + 56px)}@media(min-width:6
 /* Hochkant liegt der Kampfhinweis unten, damit die Gegner sichtbar bleiben */
 @media(orientation:portrait) and (max-width:600px){body.kampf #lehrkarte{top:auto;bottom:calc(var(--u0) + 4px);left:var(--l0);right:var(--r0);width:auto;z-index:42}}
 .liste .hk b{max-width:100%;font-size:clamp(11.5px,min(1.55vw,15px),15px)}@media(max-width:700px){.liste .hk b{font-size:12.5px}}
+body:has(.ortsname) .blase{opacity:0}

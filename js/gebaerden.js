@@ -33,10 +33,11 @@ const spiele = (L, t) => { let i = 0; while (i < L.length && L[i][0] <= t) i++; 
 const vor = (a, b = a) => ({ beinVL: a, beinVR: b });
 const HIEBE = {
   vier: {
-    biss: { h: .08, A: { y: -.16, z: -.26, rx: .05, kopf: [.1, 0, 0], schw1: [-.5, 0, 0], '+ohr*': [-.5] }, T: { y: .05, z: .46, rx: -.08, kopf: [-.32, 0, .3], brust: [-.12] }, N: { y: -.05, z: .36, rx: .1, kopf: [.42, .5, -.3], brust: [.08, .15, 0] }, zerr: 1 },
-    pranke: { h: .08, A: { y: -.02, z: -.12, rx: -.42, ry: -.18, kopf: [.32, -.25, 0], beinVR: [-1.9, 0, -.55], knieVR: [.9], beinVL: [-.5, 0, .1], knieVL: [.9] }, T: { y: .04, z: .32, rx: -.14, ry: .22, kopf: [.12, .2, 0], beinVR: [-1.15, 0, .5], knieVR: [.1], beinVL: [-.2], knieVL: [.6] }, N: { z: .24, rx: .08, ry: .36, kopf: [-.05, .1, 0], beinVR: [-.15, 0, .55], knieVR: [.2] } },
+    biss: { h: .08, A: { y: -.22, z: -.4, rx: .1, kopf: [-.05, 0, 0], brust: [.06], schw1: [-.6, 0, 0], '+ohr*': [-.7] }, T: { y: .1, z: .7, rx: -.2, kopf: [-.3, 0, .35], brust: [-.16], 'beinV*': [-.8, 0, .15], 'knieV*': [.4], schw1: [.4] }, N: { y: -.06, z: .54, rx: .14, kopf: [.5, .6, -.4], brust: [.1, .18, 0], schw1: [.1, -.5] }, e: .32, zerr: 1 },
+    /* Katzenhieb: auf die Hinterbeine, Pranke hoch, dann fällt das ganze Gewicht in den Schlag */
+    pranke: { h: .09, A: { y: .04, z: -.3, rx: -.82, ry: -.42, rz: .1, brust: [-.12, -.12], kopf: [.62, .12, -.1], beinVR: [-2.35, 0, -.85], knieVR: [.7], fussVR: [-.5], beinVL: [-1.1, 0, .15], knieVL: [1.2], schw1: [.55, .3], schw2: [.3, .3], '+ohr*': [-.6] }, T: { y: .06, z: .62, rx: -.1, ry: .22, rz: -.14, brust: [.08, .12], kopf: [-.05, -.28, .12], beinVR: [-1.35, 0, .7], knieVR: [.02], fussVR: [.3], beinVL: [-.35], knieVL: [.7], schw1: [-.3, -.5], schw2: [0, -.5] }, N: { y: -.1, z: .5, rx: .2, ry: .42, rz: -.08, brust: [.12, .12], kopf: [-.25, -.4, 0], beinVR: [.25, 0, .75], knieVR: [.3], schw1: [-.2, -.7], schw2: [0, -.6] }, e: .34 },
     stampf: { h: .1, A: { y: .02, z: -.16, rx: -.8, kopf: [.55], 'beinV*': [-1.5, 0, .2], 'knieV*': [1.3], schw1: [.5] }, T: { y: -.16, z: .26, rx: .12, sq: -.1, kopf: [.25] }, N: { y: -.1, z: .22, rx: .05, sq: -.04, kopf: [-.1] }, e: .34 },
-    kopf: { h: .08, A: { y: -.08, z: -.36, rx: .1, kopf: [.55], brust: [.1], schw1: [-.4] }, T: { y: .04, z: .52, rx: -.12, kopf: [-.42], brust: [-.12] }, N: { z: .38, kopf: [-.1], rx: .04 } },
+    kopf: { h: .08, A: { y: -.16, z: -.44, rx: .16, kopf: [.7], brust: [.14], schw1: [-.5], '+ohr*': [-.6] }, T: { y: .12, z: .68, rx: -.26, kopf: [-.6], brust: [-.18], schw1: [.5] }, N: { y: -.05, z: .5, kopf: [.1], rx: .08 }, e: .32 },
     sprung: { h: .2, A: { y: -.22, z: -.26, sq: -.08, kopf: [-.12], schw1: [.4], '+ohr*': [-.5] }, M: { y: .62, z: .2, rx: -.34, lu: 1, 'beinV*': [-1.2, 0, .1], 'knieV*': [.7], 'beinH*': [.8], 'knieH*': [-.3], schw1: [-.5] }, T: { y: .22, z: .5, rx: .3, lu: 1, 'beinV*': [-.85], 'knieV*': [.1], 'beinH*': [.5], kopf: [.2] }, N: { y: -.16, z: .3, sq: -.08 } },
     schweif: { h: .22, dreh: 1, A: { y: -.1, ry: -.6, rx: .04, schw1: [0, .7], schw2: [0, .5], kopf: [0, .5] }, T: { y: .05, z: .22, ry: 3.6, schw1: [-.15, -.7], schw2: [0, -.6], schw3: [0, -.5], kopf: [0, -.3] }, N: { z: .16, ry: 5.9, schw1: [0, -.3] } },
     speien: { h: .1, halt: .2, A: { y: -.1, z: -.2, rx: -.12, brust: [-.14], kopf: [-.55], sq: .04 }, T: { y: -.06, z: .16, rx: .1, brust: [.1], kopf: [.12], sq: -.04, '+ohr*': [-.4] }, N: { y: -.05, z: .06, rx: .05, kopf: [.05] } },
@@ -112,10 +113,10 @@ const ablauf = (q, V, d = 1) => {
 
 /* ---------- Getroffen, gefallen, gewonnen ---------- */
 const TREFFER = {
-  vier: [{ z: -.2, y: -.06, rx: -.14, rz: .1, brust: [-.1, .15], kopf: [-.35, .5, .3], '+ohr*': [-.6], schw1: [-.5] }, { z: -.12, y: -.05, rx: .09, kopf: [.3, -.2, -.1] }],
-  zwei: [{ z: -.2, rx: -.24, ry: .25, brust: [-.2, .2], kopf: [-.4, .4, .1], 'arm*': [.4, 0, .9], 'ell*': [-.7] }, { z: -.12, rx: .14, y: -.05, brust: [.14], kopf: [.3], 'arm*': [-.5, 0, .3], 'ell*': [-.8] }],
+  vier: [{ z: -.26, y: .05, rx: -.34, rz: .16, brust: [-.16, .22], kopf: [-.5, .65, .4], 'beinV*': [-.7, 0, .15], 'knieV*': [.6], '+ohr*': [-.7], schw1: [-.6], schw2: [-.3] }, { z: -.14, y: -.12, rx: .14, sq: -.05, kopf: [.45, -.25, -.12], '+ohr*': [-.4] }],
+  zwei: [{ z: -.28, rx: -.32, ry: .32, brust: [-.26, .26], kopf: [-.48, .5, .14], 'arm*': [.5, 0, 1.1], 'ell*': [-.6] }, { z: -.12, rx: .14, y: -.05, brust: [.14], kopf: [.3], 'arm*': [-.5, 0, .3], 'ell*': [-.8] }],
   schweb: [{ z: -.4, y: -.05, rx: -.5, rz: .4, 'fl*': [0, -.4, .9], 'arm*': [.5, .4, .4] }, { z: -.2, y: -.1, rx: .2, rz: -.15 }],
-  huepf: [{ z: -.24, sq: -.24, rx: -.28, rz: .15, 'arm*': [0, 0, 1.3] }, { z: -.12, sq: .16, rx: .1, y: .06 }]
+  huepf: [{ z: -.32, sq: -.28, rx: -.36, rz: .2, 'arm*': [0, 0, 1.4] }, { z: -.12, sq: .16, rx: .1, y: .06 }]
 };
 for (const g in TREFFER) TREFFER[g] = TREFFER[g].map(bau);
 const mal = (p, k) => misch(LEER, p, k);

@@ -111,11 +111,11 @@ SK.ende = cam => { if (cam) { cam.zoom = 1; cam.updateProjectionMatrix(); } H = 
 
 /* ---------- Einschlag ---------- */
 /* Rückstoß: das Ziel rutscht weg und federt zurück */
-const rueck = (z, s, w) => { if (z.schiebt || z.kp <= 0 && !w) return; z.schiebt = 1; const x = z.basis.x; return H.tween(320, k => { z.f.g.position.x = x + s * w * (k < .25 ? raus(k / .25) : 1 - rein((k - .25) / .75) * 1); }).then(() => { z.schiebt = 0; z.f.g.position.x = x; }); };
+const rueck = (z, s, w) => { if (z.schiebt || z.kp <= 0 && !w) return; z.schiebt = 1; const x = z.basis.x; return H.tween(460, k => { z.f.g.position.x = x + s * w * (k < .18 ? raus(k / .18) : k < .42 ? 1 : 1 - (q => q * q * (3 - 2 * q))((k - .42) / .58)); }).then(() => { z.schiebt = 0; z.f.g.position.x = x; }); };
 SK.einschlag = (z, el, o = {}) => {
   if (!H) return; const p = H.mitte(z), g = gr(z), k = o.stark || 0, x = o.krit || o.ko, P = pal(el); stern(p, el, (1.25 + .42 * k + (x ? 1 : 0)) * g, 250 + 40 * k); if (k || x) stern(p, el, (2 + .5 * k) * g, 420, { farbe: 1 }); spruehen(p, el, 9 + 7 * k + (x ? 8 : 0), { kraft: 4 + k }); glanzpunkte(p, el, 8 + 8 * k + (x ? 10 : 0), { kraft: 7 + k * 1.5 }); funken(p, P[0], 'strich', 5 + 4 * k, { kraft: 9 + 2 * k, dauer: .28, gr: .9, schwer: 0, hell: 2.6 }); druck(boden(z), el, (1.5 + .65 * k) * g, 420 + 60 * k); leucht(p, P[1], 5 + 1.6 * k, 1 + .35 * k, .45);
   if (k > 1 || x) { kuppel(p, el, (1.2 + .45 * k) * g, 360); staub(boden(z, .25), el === 'Schatten' ? '#2a1838' : '#8a7a70', 7 + 3 * k); H.ton('knall'); } if (k > 1 || o.krit) { truemmer(boden(z, .3), el === 'Eis' ? '#c4ecff' : '#4e4248', 7 + 5 * k, { split: el === 'Eis', kraft: 3.4 + k, hoch: 5 + k, gr: .11 + .03 * k, glut: el === 'Feuer' ? '#ff5a10' : 0 }); rissig(boden(z, .045), el, (1.1 + .5 * k) * g); }
-  if (!o.still) rueck(z, o.s || 1, .16 + .13 * k + (x ? .22 : 0)); SK.zoom(.025 + .022 * k + (x ? .05 : 0)); SK.halt(x ? 120 : 34 + 20 * k); if (o.krit || o.letzt) rahmen();
+  if (!o.still) rueck(z, o.s || 1, (z.gross ? .14 : .3) + .16 * k + (x ? .3 : 0)); SK.zoom(.025 + .022 * k + (x ? .05 : 0)); SK.halt(x ? 120 : 34 + 20 * k); if (o.krit || o.letzt) rahmen();
 };
 
 /* ---------- Aufladen ---------- */

@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.18.0';
-PB.NEU = 'Neue Menüs aus einem Guss: Mit der Leiste wechselst du mit einem Tipp zwischen Team, Inventar, Kleidung, Karte und Buch. Im Kampf verdeckt dir niemand mehr die Sicht.';
+PB.VERSION = '2.19.0';
+PB.NEU = 'Fell aus echten Haaren, feiner Regen mit Aufschlägen und wuchtigere Angriffe: Katzen steigen auf die Hinterbeine, Getroffene prallen zurück.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
