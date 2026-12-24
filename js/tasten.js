@@ -9,7 +9,7 @@ const knoepfe = w => [...w.querySelectorAll('button:not(:disabled),label.kn,sele
 
 /* ---------- Auswahlrahmen ---------- */
 const fokus = b => { document.querySelectorAll('.fokus').forEach(q => q.classList.remove('fokus')); if (!b) return; b.classList.add('fokus'); if (b.tagName !== 'SELECT') b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
-const erster = w => w.querySelector('.liste .kn:not(:disabled)') || w.querySelector('.kn.rot:not(:disabled)') || knoepfe(w)[0];
+TA.fokus = fokus; const erster = w => w.querySelector('.liste .kn:not(:disabled)') || w.querySelector('.kn.rot:not(:disabled)') || knoepfe(w)[0];
 const waehle = (dx, dy) => {
   const w = kasten(); if (!w) return; TA.steuer = true; L.add('steuer'); const B = knoepfe(w), a = w.querySelector('.fokus'); if (!a) return fokus(erster(w)); const m = b => { const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r]; }, [x, y, ra] = m(a); let best = null, bw = 1e9;
   for (const b of B) { if (b === a) continue; const [p, q, r] = m(b), vor = (p - x) * dx + (q - y) * dy; if (vor < 6) continue; const quer = dx ? Math.max(0, Math.max(r.top - ra.bottom, ra.top - r.bottom)) + Math.abs(q - y) * .3 : Math.max(0, Math.max(r.left - ra.right, ra.left - r.right)) + Math.abs(p - x) * .3, k = vor + quer * 3; if (k < bw) { bw = k; best = b; } }
@@ -46,6 +46,6 @@ TA.tick = dt => {
   if ((takt += dt) > .12) { takt = 0; stand(); kA.classList.toggle('da', !!SP()?.nahe); }
   const g = navigator.getGamepads ? [...navigator.getGamepads()].find(q => q && q.connected) : null; TA.x = TA.y = 0; if (!g) return; const an = i => !!g.buttons[i]?.pressed, neu = (k, v) => { const alt = GP0[k]; GP0[k] = v; return v && !alt; }, tot = v => Math.abs(v) < .18 ? 0 : v; let x = tot(g.axes[0] || 0) + an(15) - an(14), y = tot(g.axes[1] || 0) + an(13) - an(12);
   if (neu('a', an(0))) TA.a(); if (neu('b', an(1))) TA.b(); if (neu('x', an(2)) && SP().frei()) PB.abenteuer.reiten(); if (neu('st', an(9)) && SP().frei()) SP().menue(); TA.renn = dauer || !!bAb || an(1) || an(5);
-  if (kasten()) { const r = Math.abs(x) > .5 ? [Math.sign(x), 0] : Math.abs(y) > .5 ? [0, Math.sign(y)] : null, k = r + ''; if (!r) GP0.r = ''; else if (GP0.r !== k || (GP0.w -= dt) < 0) { GP0.w = GP0.r === k ? .15 : .38; GP0.r = k; waehle(...r); } } else { TA.x = x; TA.y = y; SP().umsehen(tot(g.axes[2] || 0) * dt * 2.6, tot(g.axes[3] || 0) * dt * 1.6); }
+  if (kasten()) { const r = Math.abs(x) > .5 ? [Math.sign(x), 0] : Math.abs(y) > .5 ? [0, Math.sign(y)] : null, k = r + ''; if (!r) GP0.r = ''; else if (GP0.r !== k || (GP0.w -= dt) < 0) { GP0.w = GP0.r === k ? .15 : .38; GP0.r = k; waehle(...r); } } else { TA.x = x; TA.y = y; SP().umsehen(tot(g.axes[2] || 0) * dt * 2.6 * (PB.stand?.einst.kam || 100) / 100, tot(g.axes[3] || 0) * dt * 1.6); }
 };
 })();

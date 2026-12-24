@@ -136,3 +136,9 @@ body.steuer .fokus{outline:4px solid var(--gold);outline-offset:2px;background:#
 @media(orientation:landscape) and (max-width:779px){body.fenster:not(.kampf) .kreuz{display:none}}
 @media(orientation:landscape) and (max-height:500px){.blase{font-size:14.5px;max-width:min(440px,50vw);padding:4px 11px}.lxkopf h2{font-size:18px}.lxkopf+.bal+.lxtext{display:none}.lexikon .reihe{flex-wrap:nowrap;overflow-x:auto;gap:8px;margin-top:6px}.lexikon .reihe .kn{white-space:nowrap;flex:none;min-height:38px;padding:4px 11px;font-size:13.5px}.lexikon .fen{padding:10px 14px}.lexikon .fen>.reihe:last-child{margin:4px -14px -10px;padding:6px 14px 10px;bottom:-10px;flex:none}.lxseite{padding:4px}.lxpose .kn,.lxposen .kn{font-size:12px}}
 body.fenster #stick,body.kampf #stick{display:none!important}
+
+/* Einstellungen */
+.einst h3{margin:16px 0 6px;font-size:17px;border-bottom:3px solid var(--papier2);padding-bottom:3px}.einst h3:first-child{margin-top:4px}.einst .klein{font-size:13px;color:var(--leise);margin:2px 0 8px}
+.regler,.stufen{display:flex;align-items:center;gap:9px;margin:8px 0}.regler>span,.stufen>span{width:100px;flex:none;font-weight:800}.regler .kn{min-width:44px;padding:4px 0;font-size:21px;line-height:1;flex:none}.regler input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--rot);touch-action:none}.regler b{width:52px;text-align:right;flex:none}
+.stufen>div{display:flex;flex-wrap:wrap;gap:7px;flex:1}.stufen .kn{flex:1 0 auto;padding:6px 12px;min-width:60px}.stufen .kn.an{background:var(--tinte);color:#fff}
+@media(max-width:620px){.regler{flex-wrap:wrap}.regler>span{width:100%;margin-bottom:-5px}.stufen>span{width:88px;font-size:14px}.stufen .kn{padding:5px 8px;font-size:13.5px;min-width:52px}}
