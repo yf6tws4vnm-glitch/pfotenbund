@@ -147,3 +147,7 @@ body.fenster #stick,body.kampf #stick{display:none!important}
 .regler,.stufen{display:flex;align-items:center;gap:9px;margin:8px 0}.regler>span,.stufen>span{width:100px;flex:none;font-weight:800}.regler .kn{min-width:44px;padding:4px 0;font-size:21px;line-height:1;flex:none}.regler input{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--rot);touch-action:none}.regler b{width:52px;text-align:right;flex:none}
 .stufen>div{display:flex;flex-wrap:wrap;gap:7px;flex:1}.stufen .kn{flex:1 0 auto;padding:6px 12px;min-width:60px}.stufen .kn.an{background:var(--tinte);color:#fff}
 @media(max-width:620px){.regler{flex-wrap:wrap}.regler>span{width:100%;margin-bottom:-5px}.stufen>span{width:88px;font-size:14px}.stufen .kn{padding:5px 8px;font-size:13.5px;min-width:52px}}
+
+/* Unterlinden */
+.wuerfel{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0}.wuerfel svg{width:44px;height:44px;animation:wurf .28s ease-out}.wuerfel svg:nth-child(odd){rotate:-5deg}.wuerfel svg:nth-child(3n){rotate:6deg}@keyframes wurf{from{transform:translateY(-14px) rotate(-70deg)}}.akte{width:100%;border-collapse:collapse;font-size:15px}.akte td{padding:5px 4px;border-bottom:2px solid var(--papier2)}.akte td+td{text-align:right}
+.tiefe{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0}.tiefe b{font-size:14px}

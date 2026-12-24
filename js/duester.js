@@ -34,6 +34,7 @@ const ORTE = {
   glut: [['gerippe', 28, 10, ['Eine Bergziege. Oder drei. Nach der Lawine war das Interesse gering.', 'In den Rippen klemmt ein Helm. Er ist noch warm. Hier ist alles noch warm.']], ['kaefig', -20, 14, ['Der hier hat dem Vorarbeiter widersprochen. Er hatte übrigens recht.']], ['baum', -32, -4, ['Verkohlt. Trotzdem hat jemand „Rasen betreten verboten“ darangenagelt.']]],
   koralle: [['gerippe', -30, -12, ['Ein Wal, der sich verlaufen hat. Lio hat ihm zu Ehren einen getrunken. Dann noch neun.'], 1.5], ['kaefig', 20, 18, ['Ein Pirat. An seinem Finger steckt noch ein Ring. Du überlegst kurz. Er auch.']]],
   frost: [['gerippe', -26, 12, ['Ein Mammut. Es hat sich hingelegt, um kurz auszuruhen. Das machen hier viele.'], 1.6], ['baum', 28, -14, ['Zwischen den Wurzeln sitzt eine Schneefigur mit Schal. Es ist keine Schneefigur.']]],
+  unterlinden: [['gerippe', 30, 19, ['Das ist Bernd. Er wollte nie etwas anderes werden.'], 1.2], ['baum', -32, 10, ['Eine Wurzel, die sich für einen Baum hält. Niemand hat es ihr gesagt.']]],
   sterne: [['gerippe', 28, -10, ['Es hat zu viele Augenhöhlen. Du hörst auf zu zählen, als eine blinzelt.'], 1.3], ['baum', -30, 14, ['Der Baum wächst nach unten. Die Wurzeln greifen nach den Sternen. Er wirkt zufriedener als du.']], ['kaefig', 14, 22, ['Der Käfig ist leer und von innen verschlossen.']]]
 };
 
@@ -55,10 +56,10 @@ function irrlichter(W, x, z, r) { const L = []; for (let i = 0; i < 7; i++) { co
 let D = null; const nach = (n, f) => { const alt = AB[n]; AB[n] = (...a) => { const r = alt(...a); f(...a); return r; }; };
 nach('baue', (W, id) => {
   D = { L: [] }; const r = wuerfel(911 + id.length * 77), sitz = [];
-  if (W.friedhof) { const F = W.friedhof; sitz.push(...F.sitz); D.L.push(...F.L.map(([x, z, n]) => ({ x, z, r: 1.15, t: n < 0 ? 'Offenes Grab' : 'Grabstein lesen', s: n < 0 ? ['Das Grab ist leer. Auf dem Holzschild steht noch kein Name. Der Pinsel liegt schon bereit.', 'Es ist ziemlich genau so lang wie du.'] : [GRAEBER[n % GRAEBER.length]], titel: n < 0 ? 'Offenes Grab' : 'Grabstein' }))); irrlichter(W, F.x, F.z, r); }
+  if (W.friedhof) { const F = W.friedhof; sitz.push(...F.sitz); D.L.push(...F.L.map(([x, z, n]) => ({ x, z, r: n < 0 ? 1.9 : 1.15, t: n < 0 ? 'Offenes Grab' : 'Grabstein lesen', s: n < 0 ? ['Das Grab ist leer. Auf dem Holzschild steht noch kein Name. Der Pinsel liegt schon bereit.', 'Es ist ziemlich genau so lang wie du.'] : [GRAEBER[n % GRAEBER.length]], titel: n < 0 ? 'Offenes Grab' : 'Grabstein', tu: n < 0 ? () => PB.unten.grab() : null }))); irrlichter(W, F.x, F.z, r); }
   for (const [a, x, z, s, k] of ORTE[id] || []) { const p = PB.freierPlatz(W, x, z, a === 'gerippe' ? 2.4 * (k || 1) : 1.8); if (!p) continue; sitz.push(...ART[a](W, ...p, r() * 6.28, r, k)); D.L.push({ x: p[0], z: p[1], r: a === 'gerippe' ? 2.6 * (k || 1) : 2, t: 'Ansehen', s, titel: { baum: 'Toter Baum', gerippe: 'Gerippe', kaefig: 'Hungerkäfig' }[a] }); }
   const R = []; for (const p of sitz) if (R.length < 11 && r() < .7) R.push(rabe(W, p, r)); if (R.length) rabenflug(W, R); W.raben = R;
 });
 nach('raeume', () => { D = null; });
-nach('orte', (W, L) => { for (const q of D?.L || []) L.push({ x: q.x, z: q.z, r: q.r, t: () => q.t, tu: () => UI.hinweis(q.titel, `<p>${UI.esc(aus(q.s))}</p>`, 'Weitergehen') }); });
+nach('orte', (W, L) => { for (const q of D?.L || []) L.push({ x: q.x, z: q.z, r: q.r, t: () => q.t, tu: q.tu || (() => UI.hinweis(q.titel, `<p>${UI.esc(aus(q.s))}</p>`, 'Weitergehen')) }); });
 })();
