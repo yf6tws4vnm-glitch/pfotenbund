@@ -1,10 +1,105 @@
-/* Pawbound offline: eigene Dateien zuerst aus dem Netz (damit beide Geräte dieselbe Version haben), sonst aus dem Speicher */
-const LAGER = 'pfotenbund-25', DATEIEN = ['./', 'index.html', 'stil.css', 'manifest.webmanifest', 'vendor/three-r186.global.js', ...'start daten sammlung legenden stollen reaktion regeln form gang optik arten formen bergtiere schrecken neuland kleintiere schurken attacken beute mensch kleidung natur weite bauten arenen rostmark letzteglut grenzen gelaende welt leben ton zeichen ui oberflaeche dorf unterwegs netz reakschau spektakel kampf koop abenteuer feinde markt lexikon geschichte duester unterlinden mordfall kielholm schlacke schlackenheim leichenschau stimmung licht glanz kopfgeld inventar karte lehrgang umsturz ausguck schrank spuren schleichen zimmer ereignis tasten einstellungen staende halle spiel'.split(' ').map(n => `js/${n}.js`), 'bilder/katzen.png', 'bilder/symbol-192.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(LAGER).then(c => Promise.all(DATEIEN.map(d => c.add(new Request(d, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k !== LAGER && k.startsWith('pfotenbund-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+/* Pawbound offline und immer frisch: Jede Version liegt vollständig in einem eigenen Lager.
+   Erst wenn alle Dateien da sind und ihre Prüfsummen stimmen, darf js/frisch.js auf die neue Version wechseln.
+   So mischen sich nie zwei Versionen, auch nicht bei schlechtem Netz. Die Liste schreibt pruefung/lager.py */
+const LAGER = 'pfotenbund-8148e133fa', DATEIEN = {
+  'index.html': '50fc6408d982c72f',
+  'stil.css': '232e83fdcfe3c3b6',
+  'manifest.webmanifest': 'a4facede8d09070f',
+  'js/start.js': '5f7c5ef147e24ec2',
+  'js/frisch.js': '9c558e6932b9bf41',
+  'vendor/three-r186.global.js': '2afcdd90a49f6be0',
+  'js/daten.js': '102bdea463d685b0',
+  'js/sammlung.js': '30cc901145946de5',
+  'js/legenden.js': '610c08fe121f4e8f',
+  'js/stollen.js': '55e975e7c427e2da',
+  'js/reaktion.js': 'bd6526094ab3c6dd',
+  'js/regeln.js': '692b49d7fe6e0854',
+  'js/form.js': 'eb1182d296672b67',
+  'js/gang.js': '7e18b9e6036a560e',
+  'js/optik.js': '57f520de392a070b',
+  'js/arten.js': 'f7c53f1356449c88',
+  'js/formen.js': '52450e2da34f5bbd',
+  'js/bergtiere.js': 'e62af3a3c36904e9',
+  'js/schrecken.js': 'ab6b7fc97f72ed59',
+  'js/neuland.js': '65d93ee2764785bf',
+  'js/kleintiere.js': '514cc91b0ac1faad',
+  'js/schurken.js': '781db297530d4416',
+  'js/attacken.js': '75bcc06e95b421d3',
+  'js/beute.js': '90a3f779de8b67f5',
+  'js/mensch.js': '17f6a0d6a6bce533',
+  'js/kleidung.js': 'c57e882d7c5fe1f0',
+  'js/natur.js': '33740c8462b04ce0',
+  'js/weite.js': '6f73e2b7ac7f7e98',
+  'js/bauten.js': '3229aee49ba8fb58',
+  'js/arenen.js': 'ec69e5c56a9caa5d',
+  'js/rostmark.js': 'e5bec13249a377c7',
+  'js/letzteglut.js': '207a31647b29e98a',
+  'js/grenzen.js': '9452c4f5efa8f7b5',
+  'js/gelaende.js': 'f124be9c1829b808',
+  'js/welt.js': '3bf6027ac96e6254',
+  'js/leben.js': '4baf1a2bb12c989d',
+  'js/ton.js': 'dfd9f48cc4429471',
+  'js/zeichen.js': '4eb94425e43bfafc',
+  'js/ui.js': '7241d713f23c8f3f',
+  'js/oberflaeche.js': '7fbb2d603ac368fc',
+  'js/einstellungen.js': 'a9f18e91e32cf46d',
+  'js/dorf.js': 'a8ea34396add6b54',
+  'js/unterwegs.js': '3ce1c71355aea165',
+  'js/netz.js': 'f1f6d21675fbdfce',
+  'js/reakschau.js': '5a302fb42d3de06c',
+  'js/spektakel.js': '37c927ba8c52c519',
+  'js/kampf.js': '60700b6f32d593ec',
+  'js/koop.js': 'd85c95a7381fd997',
+  'js/abenteuer.js': 'ba8a7350fab38718',
+  'js/feinde.js': '962ebd71c4c965d7',
+  'js/markt.js': '3934f67ac8cb391b',
+  'js/lexikon.js': 'f7d3110c910a7d7d',
+  'js/geschichte.js': '600a7337d649ca3e',
+  'js/duester.js': 'dc6f95244a6bad7c',
+  'js/unterlinden.js': '98a79bec6c18ecfb',
+  'js/mordfall.js': '7c838e2abf31385c',
+  'js/kielholm.js': 'd9fa01de8e84d581',
+  'js/schlacke.js': '85f654e4012fcf68',
+  'js/schlackenheim.js': 'bf795f3bc87ef244',
+  'js/leichenschau.js': 'f201d8663d01b25f',
+  'js/stimmung.js': 'cb5151ec6e704981',
+  'js/licht.js': 'ba3b2202336cc006',
+  'js/glanz.js': 'cc2ea4a7dff549cd',
+  'js/kopfgeld.js': 'fc1d3040e54960a3',
+  'js/inventar.js': '2c83bd48bef4c6e6',
+  'js/karte.js': 'e0e21a73f39b21bd',
+  'js/lehrgang.js': 'd856885ed17765b7',
+  'js/umsturz.js': '2243337794a83bff',
+  'js/ausguck.js': 'c738da8b5159be65',
+  'js/schrank.js': 'e1f476e619e1153f',
+  'js/spuren.js': '9f9a8ea9668f2e27',
+  'js/schleichen.js': '410bbb271d257404',
+  'js/zimmer.js': '90ec65ab2705dbc0',
+  'js/ereignis.js': '0d4b03e065ff84f3',
+  'js/tasten.js': '641e8fe0868f6d5e',
+  'js/staende.js': '836b54ca44aa34bc',
+  'js/halle.js': '9ee20afa39697068',
+  'js/spiel.js': '065c4ea891946763',
+  'bilder/katzen.png': '95fceaa8f80f9cc6',
+  'bilder/symbol-192.png': '77f9410c08982fd6'
+};
+const voll = d => new URL(d, self.registration.scope).href, meine = k => k.startsWith('pfotenbund-');
+const summe = async r => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await r.clone().arrayBuffer()))].slice(0, 8).map(x => x.toString(16).padStart(2, '0')).join('');
+/* Unveränderte Dateien kommen aus dem alten Lager, nur der Rest wird geladen */
+async function hole(d, soll, alt) {
+  for (const c of alt) { const r = await c.match(voll(d)); if (r && await summe(r) === soll) return r; }
+  for (const cache of ['no-cache', 'reload']) { const r = await fetch(new Request(voll(d), { cache })); if (r.ok && await summe(r) === soll) return r; }
+  throw Error('Noch nicht überall angekommen: ' + d);
+}
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(LAGER), alt = await Promise.all((await caches.keys()).filter(k => meine(k) && k !== LAGER).map(k => caches.open(k))), L = Object.entries(DATEIEN), von = L.length; let da = 0;
+  const sag = async () => { for (const q of await self.clients.matchAll({ includeUncontrolled: true })) q.postMessage({ t: 'laedt', da, von }); };
+  const arbeite = async () => { for (let q; q = L.shift();) { const [d, soll] = q, r = await hole(d, soll, [c, ...alt]); await c.put(voll(d), r.clone()); if (d === 'index.html') await c.put(voll('./'), r); da++; if (da % 6 === 0 || da === von) sag(); } };
+  await Promise.all(Array.from({ length: 8 }, arbeite));
+})()));
+self.addEventListener('message', e => { if (e.data === 'wechsle') self.skipWaiting(); });
+self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (meine(k) && k !== LAGER) await caches.delete(k); await self.clients.claim(); })()));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  const ausLager = () => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('index.html') : undefined));
-  if (/vendor\/|bilder\//.test(u.pathname)) { e.respondWith(ausLager().then(r => r || fetch(e.request))); return; }
-  e.respondWith(Promise.race([fetch(e.request, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(no, 5000))]).then(r => { if (r.ok) { const k = r.clone(); caches.open(LAGER).then(c => c.put(u.origin + u.pathname, k)); } return r; }).catch(() => ausLager().then(r => r || Response.error())));
+  e.respondWith((async () => { const c = await caches.open(LAGER), r = await c.match(e.request, { ignoreSearch: true }); if (r) return r; try { return await fetch(e.request); } catch (x) { const h = e.request.mode === 'navigate' && await c.match(voll('index.html')); if (h) return h; throw x; } })());
 });

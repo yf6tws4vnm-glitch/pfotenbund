@@ -18,7 +18,7 @@ const sauberFotos = f => { const o = {}; let n = 0; for (const k in f || {}) { i
 const sauberInsel = i => Object.hasOwn(PB.INSELN, i || '') ? i : 'hafen', sauberBesiegt = L => (Array.isArray(L) ? L : []).filter(a => Object.hasOwn(PB.ARTEN, a) && PB.ARTEN[a].boss);
 N.auf('hallo', d => {
   if (!st() || !d) return; const neu = !KO.P, P = KO.P ||= { spur: [], folge: [], zeit: 0, frei: false, x: 0, z: 0, r: 0, v: 0 }; P.id = String(d.id || '').slice(0, 12); P.name = RG.text(d.name, 12) || 'Freund'; P.avatar = RG.sauberAvatar(d.avatar); P.team = RG.sauberTeam(d.team); P.fotos = sauberFotos(d.fotos); P.insel = sauberInsel(d.insel); P.x = Z(d.x, -70, 70, P.x); P.z = Z(d.z, -70, 70, P.z); P.besiegt = sauberBesiegt(d.besiegt); if (!P.team.length) P.team = [PB.neu('Moosling', 1)];
-  if (String(d.v) !== PB.VERSION) UI.meld('Ihr habt verschiedene Spielversionen. Schließt das Spiel beide einmal ganz und öffnet es neu.', 7000);
+  if (String(d.v) !== PB.VERSION) UI.meld('Ihr habt verschiedene Spielversionen. Geht beide einmal zum Titelbild. Dort holt sich das Spiel die neueste von selbst.', 7000);
   if (neu) { UI.meld(`${P.name} ist da! Ihr spielt jetzt zusammen.`); PB.ton.fx('bund'); hallo(); if (!N.host && P.insel !== st().insel) SP().folgeZu = P.insel; } KO.figuren(); chip(); if (st().offen && st().offen.mit === P.id) N.sende('stand', { tid: st().offen.tid });
 });
 N.auf('team', d => { const P = KO.P; if (!P) return; const t = RG.sauberTeam(d?.team); if (t.length) P.team = t; P.besiegt = sauberBesiegt(d?.besiegt); KO.figuren(); });
