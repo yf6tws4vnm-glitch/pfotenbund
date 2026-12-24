@@ -18,7 +18,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Dorfleben:** Bewohner mit Tagesablauf, Aufträge, Angeln, Reiten, Läden, Händler in jeder Region und ein Wanderhändler
 - **Häuser von innen:** Alle acht Häuser in Lindental lassen sich betreten. Nachts schlafen die Bewohner: geduckt schleichen, Dielen meiden, nicht aufwecken. Acht versteckte Loszettel führen zu einer kleinen Geschichte mit zwei Enden. Geht auch zu zweit
 - **Eigenes Haus:** In Lindental steht Nr. 9 zum Verkauf. 68 Möbel und Trophäen frei stellen, Wände, Boden und Stoffe färben, zweimal ausbauen. Ausgeschlafen gibt es mehr Erfahrung und Taler, Monster aus dem Lager lernen im Schlaf. Zu zweit besucht man sich und schreibt ins Gästebuch. Und jemand wohnt da schon
-- **Unterlinden:** Kneipe, Amt für Abgänge, Würfeltisch, Briefe der Toten an ihre Familien und „Der Abstieg“: Kämpfe ohne Heilung (nur nach jeder fünften Tiefe eine Rast), aufhören oder alles verlieren
+- **Unterlinden:** Kneipe, Amt für Abgänge, Würfeltisch, Briefe der Toten an ihre Familien und „Der Abstieg“: Kämpfe ohne Heilung (nur nach jeder fünften Tiefe eine Rast), aufhören oder alles verlieren. Mit freiwilligen Auflagen für mehr Beute, allein oder zu zweit
 - **Kielholm:** eine Stadt aus gestrandeten Schiffen. Alle halbe Stunde geschieht ein neuer Mord: Tatort untersuchen, sieben Verdächtige befragen, richtig anklagen. Dazu Krabbenrennen, Strandgut und ein Leuchtfeuer, über das du entscheidest. Zu zweit führt ihr ein gemeinsames Notizbuch.
 - **Schlackenheim:** eine Bergbaustadt, die nie die Sonne gesehen hat. Unter Tage schürfst du nach Erz, während Grubengas und eine mürbe Decke warten. Die Schmiedin macht daraus elf Anhänger, das Lohnbüro zieht dir die Luft ab, und in Schacht 9 klopft es seit vierzig Jahren.
 - **Absicht und Deckung:** Jeder Gegner zeigt vor der Runde, was er vorhat und wen es trifft. Schwächen, Reaktionen und kritische Treffer schlagen seine Deckung weg. Ohne Deckung taumelt er, setzt aus und nimmt mehr Schaden. Wer sich schützt, lässt gezielte Angriffe abprallen
@@ -99,6 +99,9 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/kielholm.js`, `js/mordfall.js` | die Stadt aus Schiffen; Mordfälle mit immer genau einer Lösung |
 | `js/schlacke.js`, `js/schlackenheim.js`, `js/stollen.js`, `js/bergtiere.js` | die Bergbaustadt: Bauten, Bewohner und Geschichte, Schürfen und Anhänger, Tiere von unter Tage |
 | `js/kopfgeld.js` | Steckbriefe, Eigenarten, Totenmarken, Verträge |
+| `js/abstieg.js` | Der Abstieg, nur Regeln: Auflagen, Gegner, Topf, Preise |
+| `js/schacht.js` | Der Abstieg im Spiel: Kalle, Auswahl der Auflage, Ablauf allein und zu zweit |
+| `js/aufgaben.js` | Aufgaben im Pfotenbuch: Zählen im Kampf und in der Welt, Lohn, Anzeige |
 | `js/licht.js` | Lichtkarte: Laternen, Fenster, Feuer und Lava beleuchten die Umgebung; Fackeln |
 | `js/legenden.js`, `js/markt.js`, `js/lexikon.js` | Legenden, Händler, Pfotenbuch |
 | `js/abenteuer.js` | Angeln, Reiten, Eier, Herausforderer, Tauschhof |

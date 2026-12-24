@@ -80,8 +80,8 @@ Tr('stuhlbein', 'Der letzte Stuhl', 'boden', .6, .6, 'Vom Vorsitz. Er hat nur no
 Tr('stundenglas', 'Zerbrochene Stunde', 'klein', .3, .3, 'Der Sand läuft heraus, aber er wird nicht weniger.', s => !!s.schurken?.stunde?.e, { wie: 'Die letzte Stunde anhalten' });
 Tr('pokal', 'Turnierpokal', 'klein', .26, .26, 'Innen klebt noch etwas vom Vorbesitzer.', s => Object.keys(s.cups || {}).length > 0, { wie: 'Ein Turnier gewinnen' });
 Tr('goldpokal', 'Der große Pokal', 'klein', .34, .34, 'Alle Turniere gewonnen. Ronja hat geweint. Kai auch, aber anders.', s => Object.keys(s.cups || {}).length >= PB.CUPS.length, { wie: 'Alle Turniere gewinnen' });
-Tr('grubenlampe', 'Kalles Grubenlampe', 'klein', .24, .24, 'Zeigt immer nach unten.', s => (s.unten?.tief || 0) >= 10, { wie: 'Im Abstieg Tiefe 10 schaffen' });
-Tr('knochenkrone', 'Krone aus der Tiefe', 'klein', .34, .34, 'Passt dir. Das hätte dir zu denken geben sollen.', s => (s.unten?.tief || 0) >= 15, { wie: 'Im Abstieg Tiefe 15 schaffen' });
+Tr('grubenlampe', 'Kalles Grubenlampe', 'klein', .24, .24, 'Zeigt immer nach unten.', s => Math.max(s.unten?.tief || 0, s.unten?.tief2 || 0) >= 10, { wie: 'Im Abstieg Tiefe 10 schaffen' });
+Tr('knochenkrone', 'Krone aus der Tiefe', 'klein', .34, .34, 'Passt dir. Das hätte dir zu denken geben sollen.', s => Math.max(s.unten?.tief || 0, s.unten?.tief2 || 0) >= 15, { wie: 'Im Abstieg Tiefe 15 schaffen' });
 Tr('fischtafel', 'Fang des Lebens', 'wand', .95, .45, 'Acht Fischarten. Dieser hier singt um Mitternacht.', s => Object.keys(s.fische || {}).length >= 8, { wie: 'Acht Fischarten angeln' });
 Tr('losurne', 'Die Losurne', 'klein', .34, .34, 'Acht Zettel, eine Meinung. Sie steht jetzt lieber bei dir.', s => !!s.dorf?.losende, { wie: 'Das Geheimnis der Lose aufdecken' });
 for (const id in WO.MOEBEL) WO.MOEBEL[id].id = id;

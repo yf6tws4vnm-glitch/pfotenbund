@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.20.0';
-PB.NEU = 'Kämpfe mit mehr Taktik: Siegel auf großen Angriffen brechen, Bundkraft mit drei Wirkungen, Schützen sammelt Kraft. Zu zweit seht ihr, was der andere vorhat.';
+PB.VERSION = '2.21.0';
+PB.NEU = 'Den Abstieg in Unterlinden gibt es jetzt auch zu zweit und mit Auflagen für mehr Beute. Das Pfotenbuch stellt Aufgaben zu jeder Art. Beim Herzbund zählt, wie stark der Schenkende ist.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

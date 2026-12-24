@@ -1,8 +1,7 @@
 // Aufruf: jsc pruefung/abstieg.js – Der Abstieg in Unterlinden: Tiefe 5, 10 und 15 erreichbar, aber nicht geschenkt
-globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'taktik', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'attacken', 'beute', 'punkte']) load('js/' + f + '.js');
-const RG = PB.regeln, { INSELN, REIHE } = PB, UN = {}; let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } };
+globalThis.window = globalThis; for (const f of ['daten', 'sammlung', 'legenden', 'stollen', 'reaktion', 'regeln', 'taktik', 'abstieg', 'lagen', 'schrecken', 'neuland', 'kleintiere', 'schurken', 'attacken', 'beute', 'punkte']) load('js/' + f + '.js');
+const RG = PB.regeln, UN = PB.abstieg; let n = 0, f = 0; const ok = (b, t) => { n++; if (!b) { f++; print('FEHLER ' + t); } };
 { const q = readFile('js/kopfgeld.js'), a = q.indexOf('PB.ZUG = {'), e = q.indexOf('\n};', a) + 3; new Function('PB', q.slice(a, e))(PB); }
-{ const q = readFile('js/unterlinden.js'), a = q.indexOf('UN.gegner = '), e = q.indexOf('const MARKE', a); new Function('UN', 'PB', 'REIHE', 'INSELN', q.slice(a, e))(UN, PB, REIHE, INSELN); }
 ok(UN.gegner(1, 20, 2).length === 1 && UN.gegner(5, 20, 2).length === 2 && UN.gegner(10, 20, 2).length === 2 && UN.gegner(11, 20, 2).length === 3, 'Zahl der Gegner'); ok(UN.gegner(10, 30, 5)[0].zug && !UN.gegner(3, 30, 5)[0].zug, 'Eigenarten ab Tiefe 4'); for (let t = 1; t < 25; t++) for (const m of UN.gegner(t, 1, 0)) ok(m.lv >= 2 && m.kp > 0, 'Gegner Tiefe ' + t);
 { const T = [{ kp: 0, mp: 3, max: { kp: 100, mp: 20 } }, { kp: 90, mp: 20, max: { kp: 100, mp: 20 } }]; UN.rast(T); ok(T[0].kp === 60 && T[0].mp === 15 && T[1].kp === 100 && T[1].mp === 20, 'Rast'); }
 /* mittel: Heilmittel, die unter 40 % KP benutzt werden */

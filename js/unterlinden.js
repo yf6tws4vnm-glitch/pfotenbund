@@ -152,24 +152,8 @@ const DANACH = [
 for (const [n, brief, wer, neu] of DANACH) { const S_ = PB.DORFLEUTE[n].sagt; for (const [k, L] of Object.entries(neu)) { const d = Object.getOwnPropertyDescriptor(S_, k), alt = d?.get || (() => d?.value || []); Object.defineProperty(S_, k, { enumerable: true, configurable: true, get: () => { const q = st()?.unten; return q?.brief[brief] >= 2 && (!wer || q.wer === wer) ? L : alt(); } }); } }
 PB.LINDENTAL.ziel = () => { const o = oben()[0]; return o ? ['Post von unten', `Gib den Brief von ${o[0]} ab: ${o[1].an.join(' oder ')}.`] : null; };
 
-/* ---------- Der Abstieg: ohne Heilung immer tiefer, aufhören oder alles verlieren ---------- */
-UN.gegner = (tiefe, mittel, sterne, r = Math.random) => { const L = [...new Set(REIHE.slice(0, Math.min(5, sterne + 1)).flatMap(i => INSELN[i].wild.map(w => w[0])))], n = tiefe < 3 ? 1 : tiefe < 11 ? 2 : 3, lv = Math.max(3, Math.round((mittel - 3 + tiefe * .5) * (n > 2 ? .78 : 1))); return Array.from({ length: n }, (_, i) => PB.neu(L[r() * L.length | 0], Math.max(2, lv - i), tiefe % 5 === 0 && !i ? { bonus: .18 } : {})).map((m, i) => { if (!i && tiefe > 3) { const Z = Object.keys(PB.ZUG); m.zug = Z[r() * Z.length | 0]; m.name += ` · ${PB.ZUG[m.zug].n}`; } return m; }); };
-/* Rast nach jeder fünften Tiefe: 60 % zurück, auch für Gefallene */
-UN.rast = (T, a = .6) => { for (const m of T) { m.kp = Math.min(m.max.kp, Math.round(m.kp + m.max.kp * a)); m.mp = Math.min(m.max.mp, Math.round(m.mp + m.max.mp * a)); } };
-UN.topf = (tiefe, mittel) => Math.round((20 + mittel * 3) * (.7 + tiefe * .3));
-const MARKE = { 5: { band: 'grab' }, 10: { sternenherz: 1, grabbrand: 3 }, 15: { band: 'stern' } };
-async function abstieg() {
-  const S = SP(), s = st(), i = await UI.ja('Der Abstieg', `<p>Runde um Runde wird es schwerer. Dazwischen heilt niemand, nur nach jeder fünften Tiefe steht eine Bank. Nach jedem Sieg fragst du dich, ob du noch eine schaffst.</p><p>Hörst du auf, gehört dir der ganze Topf. Verlierst du, bekommt ihn Kalle. Deinen Tieren passiert nichts, und deinen Beutel darfst du benutzen.</p><p class="mitte">Dein Rekord: <b>Tiefe ${u().tief}</b></p><p><small>Tiefe 5, 10 und 15 haben beim ersten Mal einen besonderen Preis. Ab Tiefe 4 haben die Gegner üble Eigenarten, ab Tiefe 11 kommen sie zu dritt.</small></p>`, 'Hinuntersteigen', 'Oben bleiben'); if (!i) return;
-  const mittel = s.team.reduce((a, m) => a + m.lv, 0) / s.team.length, T1 = s.team.map(m => { const q = JSON.parse(JSON.stringify(m)); q.kp = q.max.kp; q.mp = q.max.mp; return q; }); let topf = 0;
-  for (let t = 1; ; t++) {
-    const K = PB.regeln.neuerKampf({ typ: 'cup', gruppen: [T1, []], gegner: S.namen(UN.gegner(t, mittel, S.sterne())) }), e = await S.kampf({ typ: 'cup', S: K, cup: 1, ansage: `Der Abstieg: Tiefe ${t}` });
-    if (!e?.gew) { PB.ton.fx('zu'); await UI.rede('Kalle', [topf ? `Aus. Der Topf mit ${topf} Talern gehört mir. Danke für die Unterhaltung.` : 'Schon vorbei? Ich hatte mich gerade hingesetzt.', aus(['Nicht traurig sein. Hier unten haben alle mal verloren. Einmal reicht ja.', 'Du blutest auf meinen Boden. Macht nichts. Der ist das gewohnt.', 'Komm wieder, wenn die Wunden zu sind. Oder vorher, ist lustiger.'])]); return; }
-    for (const q of e.S.E.filter(q => q.bes === 0)) { const m = T1.find(k => k.id === q.m.id); if (m) { m.kp = Math.max(0, Math.min(m.max.kp, Math.round(q.kp))); m.mp = Math.min(m.max.mp, Math.round(q.mp)); } }
-    topf += UN.topf(t, mittel); if (t > u().tief) { u().tief = t; if (MARKE[t]) { PB.ton.fx('stern'); u().marken += t; await UI.hinweis(`Tiefe ${t}!`, `<p>Kalle pfeift durch die Zähne. Er hat noch die meisten.</p><p class="mitte"><b>Erhalten: ${S.lohn(MARKE[t])} und ${t} Totenmarken</b></p>`); } S.sichere(); }
-    if (t % 5 === 0) { UN.rast(T1); await UI.hinweis('Die Bank', `<p>${['Auf der Bank sitzt schon jemand. Er rührt sich nicht. Du setzt dich dazu. Er ist ein guter Zuhörer.', 'Die nächste Bank. Jemand hat Striche hineingeritzt. Bei vierzig hören sie auf, mitten im Strich.', 'Diese Bank ist noch warm. Hier unten sollte nichts warm sein.'][Math.min(2, t / 5 - 1)]}</p><p class="mitte"><b>Dein Team erholt sich: 60 % KP und MP</b></p>`, 'Aufstehen'); }
-    if (!await UI.ja(`Tiefe ${t} geschafft`, `<p class="lohn">Im Topf: <b>${topf}</b> Taler</p><div class="tiefe">${T1.map(m => `<div><b>${esc(m.name)}</b>${UI.bal(m.kp, m.max.kp)}${UI.bal(m.mp, m.max.mp, 'mp')}</div>`).join('')}</div><p>Nächste Runde: noch einmal <b>${UN.topf(t + 1, mittel)}</b> Taler${MARKE[t + 1] && t + 1 > u().tief ? ' und ein besonderer Preis' : ''}. ${(t + 1) % 5 === 0 ? '<b>Dort unten wartet etwas Großes.</b>' : ''}</p>`, `Weiter hinunter`, `Aufhören und ${topf} Taler nehmen`)) { S.lohn({ taler: topf }); PB.ton.fx('taler'); UI.meld(`Du nimmst ${topf} Taler mit nach oben.`, 3600); S.sichere(); await UI.rede('Kalle', [aus(['Klug. Langweilig, aber klug. Kluge Leute sind hier unten selten.', 'Aufgehört? Freiwillig? Das trage ich ins Buch ein. In ein anderes.'])]); return; }
-  }
-}
+/* Der Abstieg selbst: Regeln in abstieg.js, Ablauf in schacht.js */
+UN.rast = PB.abstieg.rast;
 
 /* ---------- Einundzwanzig mit Knochen ---------- */
 const AUGEN = [[4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]], wuerfel = w => `<svg viewBox="0 0 44 44" role="img" aria-label="${w}"><rect x="2" y="2" width="40" height="40" rx="9" fill="#f3ecd8" stroke="#2b1d2e" stroke-width="3"/>${AUGEN[w - 1].map(i => `<circle cx="${12 + i % 3 * 10}" cy="${12 + (i / 3 | 0) * 10}" r="3.7" fill="${w === 1 ? '#b0182c' : '#2b1d2e'}"/>`).join('')}</svg>`; UN.wurf = (r = Math.random) => 1 + Math.floor(r() * 6); UN.lene = (r = Math.random) => { const L = []; let s = 0; while (s < 18) { const w = UN.wurf(r); L.push(w); s += w; } return L; }; const summe = L => L.reduce((a, b) => a + b, 0), bild = L => `<p class="wuerfel">${L.map(wuerfel).join('')}</p>`;
@@ -204,7 +188,7 @@ async function amt() {
   }
 }
 const TUN = {
-  Mathilde: schenke, Kalle: abstieg, Lene: knochen21, Ottilie: amt,
+  Mathilde: schenke, Kalle: () => PB.schacht.kalle(), Lene: knochen21, Ottilie: amt,
   Emil: () => AB.theke('Emils Aschebrot', [{ k: 'aschebrot', preis: 30 }, { k: 'zimtbrot', preis: 34 }, { k: 'beere', preis: 14 }], '<p>Kein Umtausch. Es hat sich auch noch nie jemand beschwert. Nicht mehr.</p>'),
   Veit: () => AB.theke('Veits Kettenschmiede', [{ b: 'grab', preis: 460 }, { b: 'kette', preis: 460 }], '<p>Meine Bänder geben viel und nehmen etwas. Wie das Leben, nur umgekehrt.</p>')
 };
