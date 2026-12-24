@@ -345,3 +345,9 @@ input,select{background:#120e10;color:var(--tinte)}#mini{border-color:#3a302c;bo
 @media(max-height:500px) and (orientation:landscape){.lxbuecher .kn{grid-template-columns:auto auto;justify-content:center;column-gap:6px;padding:4px}.lxbuecher .zn{grid-row:1/3}.lxbuecher .kn b,.lxbuecher .kn small{justify-self:start}}
 .lxkarte i.epunkt{left:auto;right:5px;top:5px;color:#1a1210;text-shadow:none}
 .lxbuehne{border-width:3px;border-color:#4a3b36;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--e) 62%,#2a2226),#1a1517 86%)}.lxbuehne.dunkel{background:radial-gradient(circle at 50% 40%,#3a3336,#171315 82%)}.lxbuehne .lxhilfe{color:#e8dccb;text-shadow:0 1px 2px #000}
+
+/* Schleichen: Ränder werden dunkel, der Rest hält den Atem an */
+#ui::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 52%,transparent 46%,rgba(6,4,14,.62) 100%);opacity:0;transition:opacity .35s}body.leise.welt #ui::before{opacity:1}
+/* Querformat am Handy: Knöpfe zu zweit unter der Karte, damit sie A und B nicht verdecken */
+@media(max-height:480px){body.welt #rechts{display:grid;grid-template-columns:auto auto;justify-items:center;gap:7px}#rechts #mini,#rechts #uhr{grid-column:1/-1}}
+#gesten{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 96px)}

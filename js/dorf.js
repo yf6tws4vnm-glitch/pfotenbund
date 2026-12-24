@@ -78,6 +78,8 @@ PB.DORFLEUTE = {
   Fenja: { beruf: 'Musikantin', haus: 'Fenja', look: B('#ffd9bd', '#8f6ad8', 'lang', '#ff9ec4', '#6fe0ff', '#4a3a6a', '#8f6ad8'), tag: [[9.6, 'l5', 'musik'], [12.2, 'b4', 'musik'], [14.4, 'teich', 'musik'], [17.8, 'buehne', 'musik'], [22.5, 'haus']], sagt: { musik: ['Das Lied hat vierhundertzwölf Strophen. Ich spiele heute nur die ersten.', 'Der Refrain ist zum Mitweinen!'], geh: ['Ich summe, damit ich das Summen von unten nicht höre.'] } }
 };
 for (const [n, q] of Object.entries(PB.DORFLEUTE)) PB.LEUTE[n] = q.look;
+/* Sitzflächen, die nicht auf Bankhöhe liegen (Meter über dem Boden) */
+const SITZ = { dorf: { f1: .42, f3: .43, f5: .48, f7: .46, f8: .46, f9: .46, f10: .47, l1: .53, l3: .48, bank1: .49, bank2: .49 }, unterlinden: { t1: .46, t2: .54 }, kielholm: { t1: .44, t2: .56 } };
 const jetztSlot = (tag, h) => { let s = null; for (const q of tag) if (q[0] <= h && (!s || q[0] > s[0])) s = q; return s || tag.reduce((a, q) => q[0] > a[0] ? q : a); };
 
 /* Kleine Gespräche unter den Bewohnern */
@@ -96,14 +98,14 @@ const teil = (g, f, d = .01) => PB.teil(g, f, d), GERAET = {
   buch: () => { const G = new T.Group(), a = teil(new T.BoxGeometry(.2, .02, .26), '#d8553f'), b = teil(new T.BoxGeometry(.18, .02, .24), '#fff8e8', .004); b.position.y = .016; G.add(a, b); G.position.set(.1, 0, .06); return G; }
 };
 const VORLAGE = {};
-PB.geraet = (f, art) => { f.ger?.removeFromParent(); f.ger = null; f.gerArt = art; if (!art) return; const G = (VORLAGE[art] ||= GERAET[art]()).clone(); G.position.x += -.125; G.position.y += -.27; G.position.z += .05; f.k('armR').add(G); f.ger = G; };
+PB.geraet = (f, art) => { f.ger?.removeFromParent(); f.ger = null; f.gerArt = art; if (!art) return; const G = (VORLAGE[art] ||= GERAET[art]()).clone(); { const e = f.k('ellR'); /* Hand am Unterarm */ G.position.x += e ? -.02 : -.125; G.position.y += e ? -.25 : -.27; G.position.z += .05; (e || f.k('armR')).add(G); } f.ger = G; };
 const HAND = { hammer: 'hammer', angel: 'angel', giess: 'giess', runde: 'laterne', musik: 'laute', lies: 'buch' }, POSE = { hammer: 'arbeit', arbeit: 'arbeit', giess: 'halt', angel: 'halt', musik: 'musik', sitz: 'sitz', tanz: 'tanz', lies: 'halt', lehr: 'zeig', fuetter: 'zeig' };
 
 /* ---------- Leben im Dorf ---------- */
 /* C: { leute, O, HAUS, NETZ, PLAUSCH, RUNDE, route, amboss, spiel, orte, tiere } */
 PB.stadtLeben = (W, C) => {
-  const { O, HAUS, NETZ, PLAUSCH, RUNDE, route } = C; W.stadt = C; const N = W.bewohner = Object.entries(C.leute).map(([name, q], i) => { const f = PB.mensch(q.look), k = q.groesse || 1, s = PB.schild(name, '#ffffff', .6); f.g.scale.setScalar(k); f.sitzH = k < .8 ? .22 : .07; s.scale.multiplyScalar(1 / k); s.position.y = 2.25 / k + (k < .8 ? -.55 : 0); f.g.add(s); W.s.add(f.g); return { name, q, f, k, i, pfad: [], drin: false, ziel: null, rede: 3 + i, sch: s, ph: R() * 9 }; }); W.wegmit.push(...N.map(n => n.f));
-  const ort = (n, s) => (s[1] === 'haus' ? O['h' + n.q.haus] : O[s[1]]) || O['h' + n.q.haus] || [0, 9.2, 0, 0], da = (n, s) => { n.pfad = []; n.angekommen = true; const o = ort(n, s); n.drin = s[1] === 'haus'; n.f.g.rotation.y = Math.atan2(o[2] - n.f.g.position.x, o[3] - n.f.g.position.z); n.f.setze(n.drin ? 'ruhe' : POSE[s[2]] || 'ruhe'); const h = s[2] === 'arbeit' && s[1].startsWith('feld') ? 'hacke' : HAND[s[2]] || null; if (n.f.gerArt !== h) PB.geraet(n.f, h); }, hin = (n, x, z) => { const p = n.f.g.position; p.set(x, W.boden(x, z), z); };
+  const { O, HAUS, NETZ, PLAUSCH, RUNDE, route } = C; W.stadt = C; const N = W.bewohner = Object.entries(C.leute).map(([name, q], i) => { const f = PB.mensch(q.look), k = q.groesse || 1, s = PB.schild(name, '#ffffff', .6); f.g.scale.setScalar(k); s.scale.multiplyScalar(1 / k); s.position.y = 2.25 / k + (k < .8 ? -.55 : 0); f.g.add(s); W.s.add(f.g); return { name, q, f, k, i, pfad: [], drin: false, ziel: null, rede: 3 + i, sch: s, ph: R() * 9 }; }); W.wegmit.push(...N.map(n => n.f));
+  const ort = (n, s) => (s[1] === 'haus' ? O['h' + n.q.haus] : O[s[1]]) || O['h' + n.q.haus] || [0, 9.2, 0, 0], da = (n, s) => { n.pfad = []; n.angekommen = true; const o = ort(n, s); n.drin = s[1] === 'haus'; n.f.g.rotation.y = Math.atan2(o[2] - n.f.g.position.x, o[3] - n.f.g.position.z); n.f.sitz = SITZ[W.id]?.[s[1]] ?? .51; n.f.setze(n.drin ? 'ruhe' : POSE[s[2]] || 'ruhe'); const h = s[2] === 'arbeit' && s[1].startsWith('feld') ? 'hacke' : HAND[s[2]] || null; if (n.f.gerArt !== h) PB.geraet(n.f, h); }, hin = (n, x, z) => { const p = n.f.g.position; p.set(x, W.boden(x, z), z); };
   const H0 = PB.stunde(); for (const n of N) { n.slot = jetztSlot(n.q.tag, H0); const o = ort(n, n.slot); hin(n, o[0], o[1]); da(n, n.slot); }
   let plauschT = 3, plausch = null, zzz = 2, funke = 0; const spielt = () => SP()?.modus === 'welt' && !PB.ui.offen();
   W.pose = n => { if (n.angekommen) da(n, n.slot); else n.f.setze('ruhe'); };

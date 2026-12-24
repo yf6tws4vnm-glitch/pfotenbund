@@ -393,7 +393,7 @@ function buesche(G, R) {
 const geoCache = new Map();
 PB.Figur = class {
   constructor(R, key) {
-    this.R = R; const map = this.map = {}; R.kn.forEach((k, i) => map[k[0]] = i);
+    this.R = R; PB.gang?.gelenke(R); const map = this.map = {}; R.kn.forEach((k, i) => map[k[0]] = i);
     let c = key && geoCache.get(key);
     if (!c) {
       R.prims.forEach(p => { p.b = map[p.bn]; if (p.b === undefined) throw Error('Knochen fehlt: ' + p.bn); });
@@ -408,7 +408,7 @@ PB.Figur = class {
         }
       };
       c = { geo: PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
-      c.teile = (R.teile || []).map(q => zierGeo(R, q, R.kn[map[q.b]])); if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (key) geoCache.set(key, c);
+      c.teile = (R.teile || []).map(q => zierGeo(R, q, R.kn[map[q.b]])); if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (PB.gang) { PB.gang.beuge(c.geo, R, map); if (c.fell !== c.geo) PB.gang.beuge(c.fell, R, map); c.teile.forEach((q, i) => { const g = q.fest || q.glut; if (g) q.an = PB.gang.halter(R, map, R.teile[i].b, g); }); } if (key) geoCache.set(key, c);
     }
     this.bones = R.kn.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; const q = p ? R.kn[map[p]] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); return b; });
     R.kn.forEach(([, p], i) => p && this.bones[map[p]].add(this.bones[i]));
@@ -434,7 +434,7 @@ PB.Figur = class {
       z.position.copy(a).add(b).multiplyScalar(.5).sub(new T.Vector3(q[2], q[3], q[4])); z.scale.y = a.distanceTo(b); z.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize()); this.k(h.k).add(z);
     }
     for (const q of R.kugeln) { const p = R.kn[map[q.k]], o = PB.teil(new T.SphereGeometry(q.r, 16, 12), q.c, .007); o.position.set(q.p[0] - p[2], q.p[1] - p[3], q.p[2] - p[4]); this.k(q.k).add(o); const s = new T.Mesh(new T.SphereGeometry(q.r * .3, 8, 6), new T.MeshBasicMaterial({ color: '#4a2a2a' })); s.position.set(0, -q.r * .35, q.r * .85); o.add(s); }
-    c.teile.forEach((q, i) => { const k = this.k(R.teile[i].b); if (q.fest) { const e = new T.Mesh(q.fest, zierMat ||= PB.toon({ vertexColors: true, figur: 1, malen: 0, rim: .3 })); e.castShadow = true; k.add(e, new T.Mesh(q.fest, zierRand ||= PB.kontur(.0035, '#140e10', 0, 1))); } if (q.glut) k.add(new T.Mesh(q.glut, zierGlut ||= new T.MeshBasicMaterial({ vertexColors: true }))); });
+    c.teile.forEach((q, i) => { let k = this.k(q.an ? q.an[0] : R.teile[i].b); if (q.an && q.an[0] !== R.teile[i].b) { const v = new T.Group(); v.position.set(q.an[1], q.an[2], q.an[3]); k.add(v); k = v; } if (q.fest) { const e = new T.Mesh(q.fest, zierMat ||= PB.toon({ vertexColors: true, figur: 1, malen: 0, rim: .3 })); e.castShadow = true; k.add(e, new T.Mesh(q.fest, zierRand ||= PB.kontur(.0035, '#140e10', 0, 1))); } if (q.glut) k.add(new T.Mesh(q.glut, zierGlut ||= new T.MeshBasicMaterial({ vertexColors: true }))); });
     this.t = Math.random() * 9; this.zust = 'ruhe'; this.zt = 0; this.tempo = 0; this.blinz = 1 + Math.random() * 3; this.blitz = 0; this.auge('');
   }
   auge(z) { if (this.az === z) return; this.az = z; for (const { e, d } of this.augen) e.material.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', d.stil || ''); }
@@ -442,43 +442,6 @@ PB.Figur = class {
   schiller(v) { (this.mat.userData.sch ||= { value: 0 }).value = v ? 1 : 0; return this; }
   setze(z) { if (this.zust !== z) { this.zust = z; this.zt = 0; } }
   dreh(n, x = 0, y = 0, z = 0) { const i = this.map[n]; if (i !== undefined) this.bones[i].rotation.set(x, y, z); }
-  tick(dt) {
-    const t = this.t += dt, zt = this.zt += dt, R = this.R, W = this.bones[0], s = Math.sin, z = this.zust, S = this.tempo;
-    this.blinz -= dt; const zu = z === 'ko' ? 'ko' : z === 'sieg' ? 'froh' : z === 'schlaf' || this.blinz < .13 ? 'zu' : ''; if (this.blinz < 0) this.blinz = 1.6 + Math.random() * 3.4; this.auge(zu);
-    this.blitz = Math.max(0, this.blitz - dt * 4); this.mat.emissive.setRGB(this.blitz, this.blitz, this.blitz);
-    let y = 0, sq = 1 + s(t * 2.4) * .014, rx = 0, rz = 0, pz = 0, ry = 0; const f = Math.min(1, S / 2.2), g = t * (R.schritt || 10) * (1 + S * .05);
-    if (R.gang === 'vier') {
-      const a = f * .75; this.dreh('beinVL', s(g) * a); this.dreh('beinHR', s(g + .4) * a); this.dreh('beinVR', -s(g) * a); this.dreh('beinHL', -s(g + .4) * a);
-      y = Math.abs(s(g)) * .05 * f; this.dreh('brust', s(g * 2) * .04 * f, 0, s(g) * .03 * f); this.dreh('kopf', s(t * 1.1) * .04 - f * .04, s(t * .6) * .16 * (1 - f), s(t * .9) * .05);
-      const w = z === 'sieg' ? 7 : 2.1; this.dreh('schw1', s(t * 1.3) * .08, s(t * w) * .22, 0); this.dreh('schw2', 0, s(t * w - .8) * .28, 0); this.dreh('schw3', s(t * w * .7) * .12, s(t * w - 1.6) * .34, 0);
-      const o = s(t * 1.9) > .97 ? .22 : 0; this.dreh('ohrL', 0, 0, -o); this.dreh('ohrR', 0, 0, o * .5);
-    } else if (R.gang === 'zwei') {
-      this.dreh('beinL', s(g) * f * .85); this.dreh('beinR', -s(g) * f * .85); this.dreh('armL', -s(g) * f * .8, 0, .1 + s(t * 2) * .03); this.dreh('armR', s(g) * f * .8, 0, -.1 - s(t * 2) * .03);
-      y = Math.abs(s(g)) * .05 * f; this.dreh('brust', f * .12, s(g) * .1 * f, 0); this.dreh('kopf', s(t * 1.2) * .03 - f * .08, s(t * .5) * .12 * (1 - f), s(t * .8) * .03);
-      this.dreh('schw1', 0, s(t * 2) * .2); this.dreh('schw2', 0, s(t * 2 - .8) * .3); /* Umhang weht beim Laufen, Aufziehschlüssel dreht sich */ this.dreh('umh1', .05 + f * .5 + s(t * 2.3) * .035, 0, s(t * 1.1) * .03); this.dreh('umh2', f * .22 + s(t * (2.3 + f * 6) - .9) * (.05 + f * .09)); this.dreh('dreh1', 0, 0, t * (1.2 + f * 3)); const fl = s(t * (z === 'ruhe' ? 3 : 9)) * .3; this.dreh('flL', 0, fl, .1 + fl * .5); this.dreh('flR', 0, -fl, -.1 - fl * .5);
-    } else if (R.gang === 'schweb') {
-      y = (R.tief ? .02 : .22) + s(t * 1.8) * .09; sq = 1 + s(t * 3.6) * .045; rx = f * .2;
-      for (let i = 0; i < 8; i++) this.dreh('ar' + i, s(t * 2.6 + i) * .22, 0, s(t * 2.2 + i * 1.7) * .22);
-      const fl = s(t * 11) * .75; this.dreh('flL', 0, .2, fl * .8); this.dreh('flR', 0, -.2, -fl * .8);
-    } else {
-      const h = Math.abs(s(g * .5)); y = h * .24 * f; sq = 1 + s(t * 2.6) * .025 + (h - .4) * .16 * f; this.dreh('kopf', s(t * 1.3) * .05, 0, s(t * 1.7) * .06);
-      this.dreh('beinL', s(g) * f * .5); this.dreh('beinR', -s(g) * f * .5); this.dreh('armL', 0, 0, s(t * 3) * .2); this.dreh('armR', 0, 0, -s(t * 3) * .2);
-    }
-    if (z === 'angriff') { const p = Math.min(1, zt / .5), a = s(p * Math.PI); y += a * .38; rx = p < .35 ? -.32 * p / .35 : .5 * a; this.dreh('beinVL', -1.3 * a); this.dreh('beinVR', -.8 * a); this.dreh('armR', -2.6 * a); this.dreh('armL', -1.6 * a); if (p >= 1) this.setze('ruhe'); }
-    else if (z === 'zauber') { const p = Math.min(1, zt / .8), a = s(p * Math.PI); y += a * .16; sq += a * .09; this.dreh('kopf', -.42 * a); this.dreh('armL', -2.4 * a, 0, .5 * a); this.dreh('armR', -2.4 * a, 0, -.5 * a); if (p >= 1) this.setze('ruhe'); }
-    else if (z === 'treffer') { const p = Math.min(1, zt / .4), a = 1 - p; pz = -.22 * s(p * Math.PI); rx = -.34 * a; rz = s(zt * 50) * .09 * a; if (p >= 1) this.setze('ruhe'); }
-    else if (z === 'ko') { const p = Math.min(1, zt / .5); rz = 1.45 * p * p; y = .16 * p + s(p * Math.PI) * .2; if (R.gang === 'schweb') y = .25; }
-    else if (z === 'schlaf') { this.dreh('kopf', .4, 0, .12); sq = .95 + s(t * 1.4) * .03; }
-    else if (z === 'sitz') { y = this.sitzH ?? .07; this.dreh('beinL', -1.32, .16); this.dreh('beinR', -1.32, -.16); this.dreh('armL', -.55, 0, -.06); this.dreh('armR', -.55, 0, .06); this.dreh('brust', s(t * 1.3) * .03 + .04); }
-    else if (z === 'reit') { y = this.sitzH ?? .5; this.dreh('beinL', -.95, 0, .62); this.dreh('beinR', -.95, 0, -.62); this.dreh('armL', -.8 - f * .15, 0, -.18); this.dreh('armR', -.8 - f * .15, 0, .18); this.dreh('brust', .06 + f * .14); rx = 0; }
-    else if (z === 'friss') { const a = Math.min(1, zt * 2); this.dreh('kopf', (.55 + s(t * 9) * .1) * a, s(t * .8) * .2); rx = R.gang === 'vier' ? .06 * a : .14 * a; sq += s(t * 9) * .012; }
-    else if (z === 'arbeit') { const p = zt / 1.05 % 1, a = p < .62 ? s(p / .62 * 1.5708) : 1 - s((p - .62) / .16 * 1.5708) * (p < .78) - (p >= .78); this.dreh('armR', -.75 - 1.7 * a, 0, -.1); this.dreh('armL', -.85 - .5 * a, 0, -.12); this.dreh('brust', .3 - .3 * a, -.18 * a); this.dreh('kopf', .16 - .1 * a); }
-    else if (z === 'halt') { this.dreh('armR', -1.05 + s(t * 1.1) * .05, 0, .1); this.dreh('armL', -.95 + s(t * 1.1) * .05, 0, -.14); this.dreh('kopf', .1, s(t * .5) * .14); }
-    else if (z === 'musik') { this.dreh('armL', -1.0, 0, -.42); this.dreh('armR', -.85 + s(t * 9) * .16, 0, .3); this.dreh('kopf', s(t * 4.2) * .07, s(t * 2.1) * .12, s(t * 2.1) * .1); rz = s(t * 2.1) * .05; y += Math.abs(s(t * 4.2)) * .025; }
-    else if (z === 'tanz') { const h = Math.abs(s(zt * 4.6)); y += h * .17; ry = s(zt * 1.15) * 2.6; this.dreh('armL', -1.5 - s(zt * 4.6) * 1.2, 0, .35); this.dreh('armR', -1.5 + s(zt * 4.6) * 1.2, 0, -.35); this.dreh('beinL', s(zt * 4.6) * .5); this.dreh('beinR', -s(zt * 4.6) * .5); }
-    else if (z === 'zeig') { this.dreh('armR', -1.55 + s(t * 2.3) * .22, 0, -.12 + s(t * 1.7) * .12); this.dreh('armL', -.2, 0, .14); }
-    else if (z === 'sieg') { y += Math.abs(s(zt * 6.5)) * .24; ry = s(zt * 3.2) * .3; this.dreh('armL', -2.7, 0, .3); this.dreh('armR', -2.7, 0, -.3); }
-    W.position.set(0, y, pz); W.rotation.set(rx, ry, rz); W.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
-  }
+  /* tick(dt) steht in gang.js */
 };
 })();

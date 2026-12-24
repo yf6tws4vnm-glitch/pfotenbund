@@ -42,6 +42,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 | Umsehen | rechte Bildhälfte ziehen | Maus ziehen | rechter Stick |
 | Ansprechen, bestätigen, springen | A | E, Eingabe, Leertaste | A |
 | Zurück, rennen | B (halten: rennen, tippen: Dauerlauf) | Esc, Umschalt | B |
+| Schleichen | Stick leicht drücken oder Ohr-Knopf | C | Stick leicht drücken |
 
 Ton, Grafik, Kampftempo, Blut und Kamera stehen im Menü unter „Einstellungen“.
 
@@ -67,6 +68,8 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/reaktion.js`, `js/reakschau.js` | 14 Elementreaktionen: Daten und ihr Schauspiel |
 | `js/leichenschau.js` | Doktor Moder, Sterbebuch, Spurgläser |
 | `js/form.js`, `js/arten.js` | Figuren aus Rezepten (weiche Formen → Netz → Skelett) |
+| `js/gang.js` | Laufanimation: Knie, Ellbogen, Knöchel, Gangarten, feste Füße am Boden, Sitzen, Liegen |
+| `js/spuren.js`, `js/schleichen.js` | Abdrücke, Schrittgeräusche, Laufstaub; Schleichen, Hörweite, Überrumpeln |
 | `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
 | `js/glanz.js` | bewegtes Licht mit Schatten, Nässe, Spiegelbild, Gewitter |
 | `js/gelaende.js`, `js/ausguck.js` | Hügel und Kuppen; Ausgucke mit Rundblick |
