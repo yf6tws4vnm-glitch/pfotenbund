@@ -35,6 +35,7 @@ const ORTE = {
   koralle: [['gerippe', -30, -12, ['Ein Wal, der sich verlaufen hat. Lio hat ihm zu Ehren einen getrunken. Dann noch neun.'], 1.5], ['kaefig', 20, 18, ['Ein Pirat. An seinem Finger steckt noch ein Ring. Du überlegst kurz. Er auch.']]],
   frost: [['gerippe', -26, 12, ['Ein Mammut. Es hat sich hingelegt, um kurz auszuruhen. Das machen hier viele.'], 1.6], ['baum', 28, -14, ['Zwischen den Wurzeln sitzt eine Schneefigur mit Schal. Es ist keine Schneefigur.']]],
   unterlinden: [['gerippe', 30, 19, ['Das ist Bernd. Er wollte nie etwas anderes werden.'], 1.2], ['baum', -32, 10, ['Eine Wurzel, die sich für einen Baum hält. Niemand hat es ihr gesagt.']]],
+  kielholm: [['gerippe', -33, -3, ['Ein Wal. Quast hat angefragt, ob man darin wohnen kann.'], 1.1], ['kaefig', 7.5, -8, ['Der hier hat beim Krabbenrennen betrogen. Steht dran. Aal sagt, das war ein Missverständnis unter Kollegen.', 'Dorsch leert den Käfig immer freitags. Welchen Freitag, ist nicht geregelt.']], ['baum', -7.5, -17, ['Der einzige Baum in Kielholm, der noch nie ein Schiff war. Er sieht besorgt aus.']]],
   sterne: [['gerippe', 28, -10, ['Es hat zu viele Augenhöhlen. Du hörst auf zu zählen, als eine blinzelt.'], 1.3], ['baum', -30, 14, ['Der Baum wächst nach unten. Die Wurzeln greifen nach den Sternen. Er wirkt zufriedener als du.']], ['kaefig', 14, 22, ['Der Käfig ist leer und von innen verschlossen.']]]
 };
 

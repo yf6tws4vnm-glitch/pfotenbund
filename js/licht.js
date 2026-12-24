@@ -7,6 +7,7 @@ const T = THREE, PB = window.PB, U = PB.U, warm = '#ffb052', glut = '#ff7a30', g
 const LAMPEN = {
   laterne: [[0, 0, 8.5, warm, 1]], totenlicht: [[.4, 0, 7, gruen, .8]], haus: [[.95, 2.9, 4.6, warm, .75], [2.9, 0, 3.4, warm, .5]], iglu: [[0, 2.8, 4, warm, .7]], schenke: [[1, 3.6, 6.5, warm, .95], [4.2, .6, 3.4, warm, .5]], amt: [[0, 3, 5.5, '#ffe0a0', .8]],
   feuer: [[0, 0, 9, glut, 1]], feuerplatz: [[0, 0, 9.5, glut, 1]], ofen: [[0, 1.6, 4.6, glut, .85]], esse: [[0, 0, 5.6, glut, .9]], brutstube: [[0, 2.6, 5, warm, .7]], uhrturm: [[0, 2.2, 4, warm, .5]], leuchtturm: [[0, 3, 5.5, warm, .6]], stand: [[0, 1, 3.4, warm, .4]], knochentisch: [[0, 0, 3.6, gruen, .7]],
+  schiffslampe: [[.8, 0, 8.5, warm, 1]], wrackhaus: o => o?.leer ? [] : [[.95, 2.9, 4.6, warm, .7], [2.9, .2, 3.2, warm, .45]], nassesgrab: [[1.6, 3.8, 7, warm, .95], [4.3, 0, 3.4, warm, .5]], wache: [[-1, 3, 4.4, warm, .6]], kapelle: [[0, 4.2, 5.5, '#ffc070', .85]], leuchtfeuer: [[0, 0, 9, '#7affb0', .5]], krabbenbahn: [[0, 0, 7, warm, .55]], galion: [[1, 1.4, 6.5, gruen, .55]],
   fackel: [[0, 0, 8, glut, .9]], kampflicht: [[0, .5, 13, '#ffb468', .62]],
   pilz: o => [[0, 0, 5, o?.f || '#e2506a', .6]], sternrad: [[0, 0, 7, '#d8a8ff', .6]], bogen: [[0, 0, 5, '#a88cff', .45]], ankerkette: [[0, 0, 8.5, gruen, .55]], leiter: [[0, 0, 5, '#ffe0a8', .8]], grube: [[-5, 0, 5, gruen, .5], [5, 0, 5, gruen, .5]], gruberund: [[-10.6, -5.4, 9, gruen, .9], [-4, -9.6, 9, gruen, .9], [4, -9.6, 9, gruen, .9], [10.6, -5.4, 9, gruen, .9]]
 };

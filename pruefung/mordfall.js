@@ -1,0 +1,8 @@
+// Aufruf: jsc pruefung/mordfall.js – prüft, dass jeder Mordfall genau eine Lösung hat, dazu Kisten und Krabbenrennen
+globalThis.window = globalThis; load('js/daten.js'); load('js/sammlung.js'); load('js/mordfall.js'); const M = PB.mord, N = Object.keys(M.MERK), t = {}, F = []; let nur = 0, lueg = 0, tl = 0;
+const Z = [...Array(20000).keys(), ...Array.from({ length: 5000 }, (_, i) => 2990000 + i)];
+for (const z of Z) { const f = M.fall(z); if (!f) { F.push('kein Fall ' + z); continue; } const L = M.loesung(f); if (L.length !== 1 || L[0] !== f.t) F.push(`Fall ${z}: ${L} statt ${f.t}`); t[f.t] = (t[f.t] || 0) + 1; if (N.filter(n => !M.aussage(f, n).mit).length !== 3) F.push('Alleinige ' + z); if (f.passt.length < 2) nur++; const n = Object.keys(f.luegt); if (n.length) lueg++; if (f.t in f.luegt) tl++; if (!M.OPFER[f.opfer] || !M.WAFFE[f.waffe] || !M.TATORT[f.ort]) F.push('Text ' + z); if (JSON.stringify(M.fall(z)) !== JSON.stringify(f)) F.push('nicht gleich ' + z); }
+print('Fälle', Z.length, 'Täter', JSON.stringify(t)); print('nur durch Spuren lösbar', nur, '· Fälle mit falschem Alibi', (100 * lueg / Z.length).toFixed(0) + '% · Täter lügt über den Ort', (100 * tl / Z.length).toFixed(0) + '%');
+const k = {}; for (let i = 0; i < 9000; i++) for (const q of M.kisten(i)) k[q.art] = (k[q.art] || 0) + 1; print('Kisten', JSON.stringify(k));
+let a = 0, lo = 9, hi = 0; for (let z = 0; z < 4000; z++) { const Q = M.quoten(z); for (const q of Q) { a = Math.max(a, q.p * q.q); lo = Math.min(lo, q.q); hi = Math.max(hi, q.q); } } print('Krabben: beste Erwartung', a.toFixed(3), 'Quoten', lo, 'bis', hi); if (a >= 1) F.push('Krabbenrennen lohnt sich endlos');
+print(F.length ? 'FEHLER ' + F.length + '\n' + F.slice(0, 8).join('\n') : 'alles in Ordnung');
