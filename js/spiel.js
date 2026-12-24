@@ -42,7 +42,7 @@ function mensch(name, x, z) { const f = PB.mensch(PB.LEUTE[name]); f.g.position.
 function raeume() { [...folge, ...wild.map(w => w.f), ...leute.map(l => l.f), waechter, ...schau].forEach(f => f?.weg()); folge = []; wild = []; leute = []; schau = []; waechter = null; folgeKey = ''; AB.raeume(); KO.raeume(); W?.leben?.weg(); PB.fx.L.forEach(q => q.m.removeFromParent()); PB.fx.L = []; held?.g.removeFromParent(); if (W) PB.entsorge(W.s); W = null; }
 async function baue(id) {
   raeume(); W = await PB.baueInsel(id, guete(), p => UI.laden(p * .7)); const c = W.c; for (const [i, [art, x, z, lv]] of c.wild.entries()) { const w = { i, art, art0: art, x0: x, z0: z, lv0: lv, f: PB.figurVon({ art }), t: 0 }; W.s.add(w.f.g); setzWild(w); wild.push(w); if (i % 2) { UI.laden(.7 + .25 * i / c.wild.length); await warte(0); } }
-  if (id === 'hafen') { mensch('Nana Wolke', ...W.nana); mensch('Pip', ...W.laden); mensch('Ronja', ...W.turnier); } else if (c.boss) { mensch(...c.npc); waechter = PB.figurVon({ art: c.bossArt }); waechter.g.position.set(c.boss[0], W.boden(...c.boss), c.boss[1]); W.s.add(waechter.g); }
+  if (id === 'hafen') { mensch(PB.geschichte.amHafen(), ...W.nana); mensch('Pip', ...W.laden); mensch('Ronja', ...W.turnier); } else if (c.boss) { mensch(...c.npc); waechter = PB.figurVon({ art: c.bossArt }); waechter.g.position.set(c.boss[0], W.boden(...c.boss), c.boss[1]); W.s.add(waechter.g); }
   AB.baue(W, id);
 }
 async function reise(id, { still, pos } = {}) {
@@ -78,14 +78,14 @@ function orteBau() {
 }
 async function trotzdem() {
   const c = W.c, B = ARTEN[c.bossArt]; if (W.siegelZu) { const f = c.splitter.length - splitterZahl(W.id); UI.meld(`Das Siegel hält. Es ${f === 1 ? 'fehlt noch ein Sternsplitter' : `fehlen noch ${f} Sternsplitter`}.`); return; } const koop = KO.zusammen();
-  if (!await UI.ja(st.besiegt[c.bossArt] ? `Noch einmal gegen ${B.n}?` : 'Bereit für den Wächter?', `${B.n} ist Stufe ${B.lv}, Element ${UI.elem(B.el)}. ${koop ? `${esc(KO.P.name)} kämpft mit. Der Wächter ist dafür stärker.` : N.an && KO.P ? `${esc(KO.P.name)} ist gerade nicht bei dir. Du kämpfst allein.` : 'Heile dein Team vorher am Schrein.'}<br>Kündigt er etwas an, hilft <b>Schützen</b>.`, 'Herausfordern', 'Noch nicht')) return;
+  if (!await UI.ja(st.besiegt[c.bossArt] ? PB.geschichte.erloest(c.bossArt) ? `Gegen die Erinnerung an ${B.n}?` : `Noch einmal gegen ${B.n}?` : 'Bereit für den Wächter?', `${B.n} ist Stufe ${B.lv}, Element ${UI.elem(B.el)}. ${koop ? `${esc(KO.P.name)} kämpft mit. Der Wächter ist dafür stärker.` : N.an && KO.P ? `${esc(KO.P.name)} ist gerade nicht bei dir. Du kämpfst allein.` : 'Heile dein Team vorher am Schrein.'}<br>Kündigt er etwas an, hilft <b>Schützen</b>.`, 'Herausfordern', 'Noch nicht')) return;
   if (!await KO.begegnung('boss', { boss: true, gegner: bossGegner() }) && modus === 'welt') kampf({ typ: 'boss', boss: true, gegner: bossGegner() });
 }
 const bossGegner = () => [PB.neu(W.c.bossArt, ARTEN[W.c.bossArt].lv)];
 async function reden(name) {
   const l = leute.find(q => q.name === name); if (l) l.f.setze('sieg'); setTimeout(() => l?.f.setze('ruhe'), 900); if (name === 'Pip') return laden(); if (name === 'Ronja') return turnier();
-  if (name === 'Nana Wolke') { if (!st.npc.Nana) { await UI.rede(name, TEXTE.prolog); st.npc.Nana = 1; ziel(); sichere(); return; } return UI.rede(name, TEXTE.hafen[sterne()]); }
-  const q = TEXTE.insel[W.id], s = st.npc[name] || 0; if (s < 2 && st.gefangen[q.wunsch]) { await UI.rede(name, s ? q.dank : [...q.hallo.slice(0, 2), ...q.dank]); st.npc[name] = 2; UI.meld('Erhalten: ' + lohn(q.lohn), 3600); PB.ton.fx('taler'); sichere(); return; } if (!s) { await UI.rede(name, q.hallo); st.npc[name] = 1; sichere(); return; } return UI.rede(name, s === 2 ? (st.besiegt[W.c.bossArt] ? q.nach : q.hallo.slice(1, 2)) : [q.hallo[q.hallo.length - 1]]);
+  if (name === 'Nana Wolke') { if (!st.npc.Nana) { await UI.rede(name, TEXTE.prolog); st.npc.Nana = 1; ziel(); sichere(); return; } return PB.geschichte.hafenRede(name); } if (name === 'Kasimir') return PB.geschichte.hafenRede(name);
+  const q = TEXTE.insel[W.id], s = st.npc[name] || 0; if (s < 2 && st.gefangen[q.wunsch]) { await UI.rede(name, s ? q.dank : [...q.hallo.slice(0, 2), ...q.dank]); st.npc[name] = 2; UI.meld('Erhalten: ' + lohn(q.lohn), 3600); PB.ton.fx('taler'); sichere(); return; } if (!s) { await UI.rede(name, q.hallo); st.npc[name] = 1; sichere(); return; } return UI.rede(name, s === 2 ? (st.besiegt[W.c.bossArt] ? PB.geschichte.nach(q) : q.hallo.slice(1, 2)) : [q.hallo[q.hallo.length - 1]]);
 }
 
 /* ---------- Laden, Turnier, Schrein ---------- */
@@ -132,13 +132,13 @@ async function kampf(o) {
 /* Ergebnis in den Spielstand übernehmen, noch vor der Siegeskulisse */
 async function nach(e, o) {
   const { S, gew } = e, meine = S.E.filter(u => u.bes === (o.ich || 0)); if (o.typ === 'duell') { if (gew) st.duelle++; return; } if (o.typ !== 'cup') for (const u of meine) { const m = finde(u.m.id); if (m) { m.kp = Math.round(u.kp); m.mp = Math.min(m.max.mp, Math.round(u.mp)); } }
-  if (!gew) { if (e.erg === 'niederlage' && o.typ !== 'cup') heile(); return; } st.siege++; const L = RG.lohn(S), fak = o.typ === 'cup' ? .8 : 1, xp = Math.round(L.xp * fak), taler = Math.round(L.taler * fak); st.taler += taler; const erg = st.team.map(m => ({ m, auf: PB.gibXp(m, xp) })); st.lager.forEach(m => PB.gibXp(m, Math.round(xp * .4))); for (const m of st.team) m.kp = Math.max(m.kp, Math.ceil(m.max.kp * .15));
+  if (!gew) { if (e.erg === 'niederlage' && o.typ !== 'cup') heile(); return; } st.siege++; const L = RG.lohn(S), fak = o.typ === 'cup' ? .8 : 1, xp = Math.round(L.xp * fak), taler = Math.round(L.taler * fak * (1 + PB.geschichte.sold())); st.taler += taler; const erg = st.team.map(m => ({ m, auf: PB.gibXp(m, xp) })); st.lager.forEach(m => PB.gibXp(m, Math.round(xp * .4))); for (const m of st.team) m.kp = Math.max(m.kp, Math.ceil(m.max.kp * .15), Math.min(m.max.kp, m.kp + Math.round(m.max.kp * PB.geschichte.heil())));
   e.neu = S.neu.map(q => { const m = PB.neu(q.art, q.lv, { bonus: q.bonus || 0, ...(q.glanz ? { glanz: 1 } : {}) }); return fuege(m); }); if (o.boss) { e.erst = !st.besiegt[W.c.bossArt]; st.besiegt[W.c.bossArt] = 1; st.gefangen[W.c.bossArt] = 1; } sichere(); if (erg.some(q => q.auf.length)) PB.ton.fx('stufe'); UI.team(st.team); await UI.ergebnis({ xp, taler, L: erg });
 }
 async function danach(e, o) {
   if (e.erg === 'niederlage' && o.typ !== 'cup') { const [x, z] = W.c.schrein; held.g.position.set(x + 5.4, 0, z + 2.5); W.schieb(held.g.position); spur = []; UI.meld('Am Schrein seid ihr wieder zu Kräften gekommen.'); } if (o.typ === 'duell') UI.meld(e.gew ? `Gewonnen! Duellsiege: ${st.duelle}` : 'Verloren. Revanche?');
   for (const m of e.neu || []) await UI.vorstellung(m, `${m.name} ist jetzt dein Freund!`, `<p class="mitte">${UI.elem(m.el)} ${st.team.includes(m) ? 'Kämpft ab sofort im Team.' : 'Wartet im Lager.'}<br>${esc(ARTEN[m.art].info)}</p>`);
-  if (e.erst) { PB.ton.fx('stern'); const a = W.c.bossArt, n = REIHE[W.c.nr]; await UI.hinweis(a === 'Umbraxis' ? 'Der Sternenbund lebt!' : `Stern ${sterne()} von 5`, `<p class="mitte sterne">${'★'.repeat(sterne())}<span>${'★'.repeat(5 - sterne())}</span></p><p>${esc(TEXTE.sieg[a])}</p>${n ? `<p>Das Tor hinter dem Wächter führt weiter: <b>${INSELN[n].n}</b>.</p>` : `<p><b>${esc(st.name)}, du hast die Geschichte von Pfotenbund geschafft${KO.P ? `, zusammen mit ${esc(KO.P.name)}` : ''}.</b> Im Turnierhof warten der Sternenpokal und die stärksten Gegner.</p>`}`); ziel(); }
+  if (e.erst) { PB.ton.fx('stern'); const a = W.c.bossArt, n = REIHE[W.c.nr]; await UI.hinweis(a === 'Umbraxis' ? 'Der letzte Stern' : `Stern ${sterne()} von 5`, `<p class="mitte sterne">${'★'.repeat(sterne())}<span>${'★'.repeat(5 - sterne())}</span></p><p>${esc(TEXTE.sieg[a])}</p>${n ? `<p>Das Tor hinter dem Wächter führt weiter: <b>${INSELN[n].n}</b>.</p>` : ''}`); await PB.geschichte.nachWaechter(a); ziel(); }
   if (o.typ !== 'duell' && o.typ !== 'cup') await AB.nachKampf();
 }
 
@@ -194,7 +194,7 @@ let schau = [], einbau = null; addEventListener('beforeinstallprompt', e => { e.
 let raumWunsch = N.sauberCode((location.hash.match(/raum=([a-z0-9]+)/i) || [])[1] || ''); if (raumWunsch.length !== 6) raumWunsch = ''; addEventListener('hashchange', () => { const c = N.sauberCode((location.hash.match(/raum=([a-z0-9]+)/i) || [])[1] || ''); if (c.length === 6) { raumWunsch = c; if (modus === 'titel') knoepfe(); else if (frei() && !N.code) nachRaum(); } });
 async function titel() {
   modus = 'laden'; document.body.classList.remove('welt'); UI.laden(0, 'Pfotenbund'); await warte(30); const s = lies(); st = PB.stand = null; held?.weg(); held = null; raeume(); W = await PB.baueInsel('hafen', guete(), p => UI.laden(p)); W.tore.forEach(t => t.auf(t.nr === 0)); const P = s ? s.team : [], z = 20;
-  schau = (P.length ? P : [{ art: 'Mondpfote', rezept: PB.KATZE1 }, { art: 'Sternpfote', rezept: PB.KATZE2 }]).map((m, i, L) => { const f = PB.figurVon(m), x = (i - (L.length - 1) / 2) * 1.25; f.g.position.set(x, W.boden(x, z), z + (i % 2) * .25); f.g.rotation.y = -x * .25; W.s.add(f.g); return f; }); titelZ = z; modus = 'titel'; $('#titel').style.display = 'flex'; knoepfe(); PB.ton.musik('hafen'); UI.laden(false); UI.blende(false);
+  schau = (P.length ? P : [{ art: 'Mondpfote', rezept: PB.KATZE1 }, { art: 'Sternpfote', rezept: PB.KATZE2 }]).map((m, i, L) => { const f = PB.figurVon(m), x = (i - (L.length - 1) / 2) * 1.25; f.g.position.set(x, W.boden(x, z), z + (i % 2) * .25); f.g.rotation.y = -x * .25; W.s.add(f.g); return f; }); titelZ = z; modus = 'titel'; PB.geschichte.alter(); $('#titel').style.display = 'flex'; knoepfe(); PB.ton.musik('hafen'); UI.laden(false); UI.blende(false);
 }
 let titelZ = 20; function knoepfe() {
   const s = lies(), k = $('#titel .knoepfe'); k.innerHTML = ''; const kn = (x, rot, f) => { const b = UI.el(`<button class="kn ${rot ? 'rot' : ''}">${x}</button>`); b.onclick = () => { PB.ton.start(); PB.ton.fx('wahl'); f(); }; k.append(b); };

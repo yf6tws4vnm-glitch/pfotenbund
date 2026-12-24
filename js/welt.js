@@ -227,7 +227,7 @@ const symb = art => PB.bild('fx' + art, 96, 96, g => {
 const ART = { Licht: 'stern', Schatten: 'ring', Feuer: 'flamme', Natur: 'blatt', Wasser: 'tropfen', Wind: 'bogen', Eis: 'flocke', Erde: 'stein' };
 FX.stoss = (s, p, farbe, art = 'stern', n = 16, o = {}) => {
   for (let i = 0; i < n; i++) {
-    const m = new T.Sprite(new T.SpriteMaterial({ map: symb(art), color: i % 3 ? farbe : '#ffffff', transparent: true, depthWrite: false, rotation: Math.random() * 6 }));
+    const m = new T.Sprite(new T.SpriteMaterial({ map: symb(art), color: i % 3 || o.rein ? farbe : '#ffffff', transparent: true, depthWrite: false, rotation: Math.random() * 6 }));
     m.position.copy(p); const a = Math.random() * 6.283, u = Math.random() * 2 - .6, k = (o.kraft || 3) * (.4 + Math.random() * .8);
     s.add(m); FX.L.push({ m, v: new T.Vector3(Math.cos(a) * k, u * k * .8 + (o.hoch || 0), Math.sin(a) * k), t: 0, d: (o.dauer || .7) * (.7 + Math.random() * .6), g: o.schwer ?? 4, gr: (o.gr || .3) * (.6 + Math.random() * .8), dr: (Math.random() - .5) * 9 });
   }

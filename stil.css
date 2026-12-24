@@ -111,3 +111,6 @@ input[type=text],select{background:#fff;border:3px solid var(--tinte);border-rad
 .paket{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;background:var(--papier2);border:3px dashed rgba(43,29,46,.4);border-radius:16px;padding:9px;margin:5px 0 10px;min-height:46px}.paket>span{background:#fff;border:2.5px solid var(--tinte);border-radius:99px;padding:3px 11px;font-weight:800;font-size:14px}.paket em{color:var(--leise)}.pakete{align-items:stretch}.pakete>div{flex:1;min-width:0;text-align:center}.pakete>span{align-self:center}
 
 .anderswo{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(43,29,46,.82)}
+
+.ab18{position:fixed;inset:0;z-index:98;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(14,8,18,.93)}.ab18 .fen{text-align:center}.ab18 .reihe{justify-content:center}.siegel18{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;background:#b3122a;color:#fff;border:5px solid var(--tinte);font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.zaehlseite{font-size:19px;line-height:1.55;background:#e8d8b0;border-left:6px solid #7a0e1c;padding:16px 18px;border-radius:4px 16px 16px 4px}.ende{font-size:17.5px;line-height:1.55}
