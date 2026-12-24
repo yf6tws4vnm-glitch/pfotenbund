@@ -1,19 +1,19 @@
 /* Pawbound offline und immer frisch: Jede Version liegt vollständig in einem eigenen Lager.
    Erst wenn alle Dateien da sind und ihre Prüfsummen stimmen, darf js/frisch.js auf die neue Version wechseln.
    So mischen sich nie zwei Versionen, auch nicht bei schlechtem Netz. Die Liste schreibt pruefung/lager.py */
-const LAGER = 'pfotenbund-771c022fa0', DATEIEN = {
-  'index.html': '9a223566c9f691c7',
-  'stil.css': 'e1f4b7bfec8e4f62',
+const LAGER = 'pfotenbund-b653eac902', DATEIEN = {
+  'index.html': '561499a4a06e2b15',
+  'stil.css': 'da403d5a0c79aeec',
   'manifest.webmanifest': 'a4facede8d09070f',
   'js/start.js': '5f7c5ef147e24ec2',
   'js/frisch.js': '9c558e6932b9bf41',
   'vendor/three-r186.global.js': '2afcdd90a49f6be0',
-  'js/daten.js': '4bbda669ce32759f',
+  'js/daten.js': '41bf812fef2aa2c5',
   'js/sammlung.js': '30cc901145946de5',
   'js/legenden.js': '610c08fe121f4e8f',
   'js/stollen.js': '55e975e7c427e2da',
   'js/reaktion.js': 'bd6526094ab3c6dd',
-  'js/regeln.js': '692b49d7fe6e0854',
+  'js/regeln.js': '7c9bc354a3dd990c',
   'js/form.js': 'eb1182d296672b67',
   'js/gang.js': '7e18b9e6036a560e',
   'js/optik.js': '57f520de392a070b',
@@ -40,8 +40,9 @@ const LAGER = 'pfotenbund-771c022fa0', DATEIEN = {
   'js/leben.js': '4baf1a2bb12c989d',
   'js/ton.js': 'dfd9f48cc4429471',
   'js/zeichen.js': '4c33f3b3ed68b9bb',
-  'js/ui.js': '5ab1755f3ac32802',
-  'js/oberflaeche.js': '7fbb2d603ac368fc',
+  'js/ui.js': '947f6fe4880e66aa',
+  'js/oberflaeche.js': '89e167572dc1c245',
+  'js/punkte.js': 'a1658321e463abb6',
   'js/einstellungen.js': 'a9f18e91e32cf46d',
   'js/dorf.js': '14d68b2bbe0130cc',
   'js/unterwegs.js': '3ce1c71355aea165',
@@ -68,7 +69,7 @@ const LAGER = 'pfotenbund-771c022fa0', DATEIEN = {
   'js/kopfgeld.js': 'fc1d3040e54960a3',
   'js/inventar.js': '2c83bd48bef4c6e6',
   'js/karte.js': 'e0e21a73f39b21bd',
-  'js/lehrgang.js': 'd856885ed17765b7',
+  'js/lehrgang.js': '508ea0dd2306c937',
   'js/umsturz.js': '2243337794a83bff',
   'js/ausguck.js': 'c738da8b5159be65',
   'js/schrank.js': 'e1f476e619e1153f',
@@ -82,7 +83,7 @@ const LAGER = 'pfotenbund-771c022fa0', DATEIEN = {
   'js/tasten.js': 'bcc0592ebecb2a95',
   'js/staende.js': '836b54ca44aa34bc',
   'js/halle.js': '9ee20afa39697068',
-  'js/spiel.js': '17fb9d7c598d7ef3',
+  'js/spiel.js': '74aaf9e87ed41950',
   'bilder/katzen.png': '95fceaa8f80f9cc6',
   'bilder/symbol-192.png': '77f9410c08982fd6'
 };
