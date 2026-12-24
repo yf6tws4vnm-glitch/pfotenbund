@@ -12,17 +12,23 @@ const punkt = e => `<i class="epunkt" style="--e:${EL[e]?.f || '#a8988a'}">${Z(e
 /* kacheln: [{k, t, z, info, neu}] · klein: ebenso, als Zeile unten. → Schlüssel, 'm:'+id eines Teamtiers oder null */
 /* Lange Wörter nie zerhacken: Die Schrift wird kleiner, bis das längste Wort passt */
 PB.passend = L => { for (const e of L) { e.style.fontSize = ''; if (e.scrollWidth <= e.clientWidth + 1) continue; let g = parseFloat(getComputedStyle(e).fontSize); while (g > 9 && e.scrollWidth > e.clientWidth + 1) e.style.fontSize = (g -= .5) + 'px'; } };
+/* Du und dein Team, gemeinsam in einem Bild: Wer sitzen kann, sitzt */
+const runde = (s, eng) => {
+  const g = new THREE.Group(), L = [[PB.mensch(PB.regeln.sauberAvatar(s.avatar)), 0, -.25, 0]], P = eng ? [[-1.02, .35, .42], [1.02, .35, -.42], [.1, 1.15, .1]] : [[-1.22, .3, .45], [1.22, .3, -.45], [-2.2, -.55, .55]];
+  s.team.slice(0, 3).forEach((m, i) => { const f = PB.figurVon(m); if (m.kp <= 0) f.setze('ko'); else if (f.R.gang === 'vier' && f.hockt?.()) f.setze('hock'); const n = Math.min(1, 1.05 / Math.max(.6, f.R.gr)) * (eng && i === 2 ? .62 : 1); f.g.scale.setScalar(n); L.push([f, ...P[i]]); });
+  for (const [f, x, z, w] of L) { f.t = Math.random() * 9; f.g.position.set(x, 0, z); f.g.rotation.y = w; g.add(f.g); } return { g, tick(dt) { for (const [f] of L) f.tick(dt); }, weg() { for (const [f] of L) f.weg(); } };
+};
+/* kacheln: alle Ziele [{k, t, z, info, neu}]. Bereiche mit eigener Leiste erscheinen nur, wenn dort etwas wartet. → Schlüssel, 'm:'+id eines Teamtiers oder null */
 OB.menue = ({ s, wer, ort, ziel, sterne, kacheln, klein }) => new Promise(ok => {
   document.querySelectorAll('#meldungen .meld').forEach(e => e.remove());
-  const nacht = PB.tag().nacht > .5, er = PB.ereignis?.jetzt(s.insel), kachel = q => `<button class="kn hk ${q.neu ? 'neu' : ''}" data-k="${q.k}">${Z(q.z)}<b>${esc(q.t)}</b><small>${esc(q.info || '')}</small>${q.neu ? '<i class="tupf" aria-label="Neu"></i>' : ''}</button>`;
-  const d = UI.zeig(`<div class="hm"><div class="hmfig"><canvas class="dreh" aria-hidden="true"></canvas></div>
-<div class="hmkopf"><h2>${esc(wer)}</h2><p class="hmort">${esc(ort)}</p><div class="hmwerte"><span>${Z(nacht ? 'mond' : 'sonne')}${PB.uhrzeit()}</span><span>${Z('taler')}${s.taler}</span><span>${Z('stern')}${sterne} / 5</span></div>${er ? `<p class="hmer" style="--e:${er.f}">${Z(er.z)}<span><b>${esc(er.n)}</b> ${esc(er.kurz)}</span></p>` : ''}</div>
-<button class="kn hmziel" data-k="karte">${Z('ziel')}<span><small>${esc(ziel[0])}</small>${esc(ziel[1])}</span></button>
-<div class="hmteam">${s.team.map(m => `<button class="kn hmt ${m.kp <= 0 ? 'ko' : ''}" data-k="m:${esc(m.id)}"><img src="${UI.portraet(m)}" alt=""><span><b>${esc(m.name)}</b><small>Stufe ${m.lv}</small>${UI.bal(m.kp, m.max.kp)}</span></button>`).join('')}${s.team.length < 3 ? `<button class="kn hmt leer" data-k="team"><span><b>Platz frei</b><small>${s.lager.length ? 'Jemanden holen' : 'Freunde finden'}</small></span></button>` : ''}</div>
-<div class="liste hmk">${kacheln.map(kachel).join('')}</div>
-<div class="hmfuss"><button class="kn rot" data-zu>Weiterspielen</button>${klein.map(q => `<button class="kn hms" data-k="${q.k}" aria-label="${esc(q.t)}">${Z(q.z)}<small>${esc(q.t)}</small></button>`).join('')}</div></div>`, true, 'hmfen');
-  const V = UI.vorschau(d.querySelector('.dreh'), () => PB.mensch(PB.regeln.sauberAvatar(s.avatar)), { y: 1, z: .86, w: 4.1 }), ende = k => { V.halt(); PB.ton.fx(k ? 'wahl' : 'zu'); UI.zu(); ok(k); };
-  d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => ende(b.dataset.k)); d.querySelector('[data-zu]').onclick = () => ende(null); if (tastatur()) d.querySelector('.hk')?.focus({ preventScroll: true });
+  const nacht = PB.tag().nacht > .5, er = PB.ereignis?.jetzt(s.insel), B = PB.leiste.bereich, offen = kacheln.filter(q => q.neu && B(q.k) !== 'start'), rest = [...kacheln.filter(q => B(q.k) === 'start'), ...klein.filter(q => q.k !== 'titel')], titel = klein.find(q => q.k === 'titel'), kachel = q => `<button class="kn hk ${q.neu ? 'neu' : ''}" data-k="${q.k}">${Z(q.z)}<b>${esc(q.t)}</b>${q.info ? `<small>${esc(q.info)}</small>` : ''}</button>`;
+  const d = UI.zeig(`<div class="hm"><div class="hmfig"><canvas class="dreh" aria-hidden="true"></canvas><div class="hmkopf"><h2>${esc(wer)}</h2><p class="hmort">${esc(ort)}</p></div><div class="hmwerte"><span>${Z(nacht ? 'mond' : 'sonne')}${PB.uhrzeit()}</span><span>${Z('taler')}${s.taler}</span><span>${Z('stern')}${sterne} / 5</span></div></div>
+<div class="hmteam">${s.team.map(m => `<button class="kn hmt ${m.kp <= 0 ? 'ko' : ''}" data-k="m:${esc(m.id)}" style="--e:${EL[m.el].f}"><img src="${UI.portraet(m)}" alt=""><span><b>${esc(m.name)}</b><small>Stufe ${m.lv}</small>${UI.bal(m.kp, m.max.kp)}${UI.bal(m.mp, m.max.mp, 'mp')}</span></button>`).join('')}${s.team.length < 3 ? `<button class="kn hmt leer" data-k="team"><i>+</i><span><b>Platz frei</b><small>${s.lager.length ? 'Jemanden holen' : 'Freunde finden'}</small></span></button>` : ''}</div>
+<div class="hmtext"><button class="kn hmziel" data-k="karte">${Z('ziel')}<span><small>${esc(ziel[0])}</small>${esc(ziel[1])}</span><em>${Z('karte')}</em></button>${er ? `<p class="hmer" style="--e:${er.f}">${Z(er.z)}<span><b>${esc(er.n)}</b> ${esc(er.kurz)}</span></p>` : ''}${offen.length ? `<div class="hmneu">${offen.map(q => `<button class="kn" data-k="${q.k}">${Z(q.z)}<span><b>${esc(q.t)}</b><small>${esc(q.info || 'Neu')}</small></span></button>`).join('')}</div>` : ''}</div>
+<div class="liste hmk">${rest.map(kachel).join('')}</div>
+<div class="hmfuss"><button class="kn rot" data-zu>Weiterspielen</button>${titel ? `<button class="kn hms" data-k="titel">${Z(titel.z)}<span>${esc(titel.t)}</span></button>` : ''}</div></div>`, true, 'hmfen');
+  const F = d.querySelector('.hmfig'), eng = F.clientWidth < F.clientHeight * 1.5, V = UI.vorschau(d.querySelector('.dreh'), () => runde(s, eng), { schwenk: .22, voll: q => { const w = Math.max(5.7, (eng ? 7.5 : 11.5) / q); F.style.setProperty('--fuss', (51 + 212 / w).toFixed(1) + '%'); return { y: 1.45, z: .98, w }; } }), ende = k => { V.halt(); PB.ton.fx(k ? 'wahl' : 'zu'); UI.zu(); ok(k); };
+  d.querySelectorAll('[data-k]').forEach(b => b.onclick = () => ende(b.dataset.k)); d.querySelector('[data-zu]').onclick = () => ende(null); if (tastatur()) d.querySelector('.hmziel')?.focus({ preventScroll: true });
 });
 
 /* ---------- Team und Lager ---------- */
@@ -64,7 +70,7 @@ const setz = (q, z, t) => { const b = $(q); if (b) { b.innerHTML = Z(z) + (t ? `
 /* Punkt am Menüknopf, wenn dort etwas wartet */
 OB.wartet = an => { const k = $('#menueknopf'); if (k.classList.contains('neu') !== !!an) k.classList.toggle('neu', !!an); };
 /* Bild einer Teamkarte antippen öffnet das Blatt */
-$('#team').addEventListener('click', e => { const S = PB.spiel, i = [...$('#team').children].indexOf(e.target.closest('.karte')); if (S.modus === 'welt' && S.frei() && e.target.tagName === 'IMG' && S.st.team[i]) { PB.ton.fx('klick'); S.teamMenue(S.st.team[i].id); } });
+$('#team').addEventListener('click', e => { const S = PB.spiel, i = [...$('#team').children].indexOf(e.target.closest('.karte')); if (S.modus === 'welt' && S.frei() && e.target.tagName === 'IMG' && S.st.team[i]) { PB.ton.fx('klick'); S.menue('m:' + S.st.team[i].id); } });
 /* Platz, den die Tafeln oben links und rechts belegen. Sprechblasen weichen nach unten aus */
 let ecken = null, wann = 0; OB.oben = (x, h) => { const t = performance.now(); if (!ecken || t - wann > 600) { wann = t; ecken = ['#links', '#rechts'].map(q => { const r = $(q).getBoundingClientRect(); return r.width ? [r.left - 6, r.right + 6, r.bottom + 6] : null; }); } let o = 8; for (const e of ecken) if (e && x + h > e[0] && x - h < e[1]) o = Math.max(o, e[2]); return Math.min(o, innerHeight * .45); };
 })();

@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.17.0';
-PB.NEU = 'Neue Gesichter: Leute bewegen beim Reden den Mund, zeigen Wut, Trauer und Freude. Kleidung hat scharfe Kanten, und das Spiel baut Figuren schneller auf.';
+PB.VERSION = '2.18.0';
+PB.NEU = 'Neue Menüs aus einem Guss: Mit der Leiste wechselst du mit einem Tipp zwischen Team, Inventar, Kleidung, Karte und Buch. Im Kampf verdeckt dir niemand mehr die Sicht.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

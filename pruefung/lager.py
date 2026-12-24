@@ -5,7 +5,7 @@
 import hashlib, os, re, sys
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 html = open('index.html', encoding='utf-8').read()
-namen = ['index.html', 'stil.css', 'manifest.webmanifest'] + re.findall(r'<script[^>]* src="([^"]+)"', html) + ['bilder/katzen.png', 'bilder/symbol-192.png']
+namen = ['index.html', 'stil.css', 'manifest.webmanifest'] + re.findall(r'<script[^>]* src="([^"]+)"', html) + ['bilder/katzen.png', 'bilder/schatten.png', 'bilder/symbol-192.png']
 assert len(namen) == len(set(namen)), 'Datei doppelt in index.html'
 fehlt = [n for n in namen if not os.path.isfile(n)]; assert not fehlt, fehlt
 ohne = [f'js/{f}' for f in sorted(os.listdir('js')) if f.endswith('.js') and f'js/{f}' not in namen]; assert not ohne, f'nicht in index.html: {ohne}'

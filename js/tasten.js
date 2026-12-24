@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const PB = window.PB, UI = PB.ui, $ = s => document.querySelector(s), SP = () => PB.spiel, L = document.body.classList, TA = PB.tasten = { renn: false, x: 0, y: 0, steuer: false };
-const pad = UI.el('<div id="pad"><div class="kreuz" aria-hidden="true"><i class="o"></i><i class="u"></i><i class="l"></i><i class="r"></i><i class="m"></i></div><button class="b" aria-label="B: Zurück oder rennen">B</button><button class="a" aria-label="A: Bestätigen oder handeln">A</button></div>'); document.body.append(pad);
+const pad = UI.el('<div id="pad"><div class="kreuz" aria-hidden="true"><i class="o"></i><i class="u"></i><i class="l"></i><i class="r"></i><i class="m"></i></div><button class="b" aria-label="B: Zurück oder rennen"><b>B</b><small></small></button><button class="a" aria-label="A: Bestätigen oder handeln"><b>A</b><small></small></button></div>'); document.body.append(pad);
 const kA = pad.querySelector('.a'), kB = pad.querySelector('.b'), kreuz = pad.querySelector('.kreuz'), angel = () => $('#angeln').style.display === 'flex';
 const kasten = () => UI.offen() ? $('#fenster') : $('#befehle').children.length ? $('#befehle') : $('#titel').style.display === 'flex' ? $('#titel') : null;
 const knoepfe = w => [...w.querySelectorAll('button:not(:disabled),label.kn,select')].filter(b => b.offsetParent);
@@ -40,12 +40,16 @@ kreuz.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagati
 addEventListener('pointerdown', e => { if (pad.contains(e.target)) return; TA.steuer = false; L.remove('steuer'); fokus(null); }, true);
 
 /* ---------- Sichtbarkeit ---------- */
-const stand = () => { const f = $('#fenster'), eingabe = UI.offen() && f.querySelector('input[type=text],input:not([type]),.werk'); L.toggle('fenster', UI.offen()); L.toggle('pad', !eingabe && (L.contains('welt') || L.contains('kampf') || UI.offen() || angel())); };
+const stand = () => { const f = $('#fenster'), eingabe = UI.offen() && f.querySelector('input[type=text],input:not([type]),.werk'); L.toggle('fenster', UI.offen()); const mitK = !!PB.stand?.einst?.kreuz, rede = f.classList.contains('unten'), wahl = $('#befehle').children.length; L.toggle('kreuzan', mitK);
+  /* Ohne Steuerkreuz gehört der Bildschirm in Menüs und während der Angriffe ganz dem Spiel */
+  L.toggle('pad', !eingabe && (UI.offen() ? mitK || rede : L.contains('welt') || angel() || L.contains('kampf') && (mitK || !!wahl))); beschrifte(rede); };
+/* Unter A und B steht, was sie gerade tun */
+const schild = (b, t) => { const s = b.lastChild; if (s.textContent !== t) s.textContent = t; }, beschrifte = rede => { const w = kasten(), S = SP(); if (TA.sonder && !UI.offen() || angel()) { schild(kA, ''); schild(kB, ''); return; } schild(kA, rede ? 'Weiter' : w ? 'Wählen' : S?.nahe ? 'Los' : 'Springen'); schild(kB, rede ? 'Ende' : w ? 'Zurück' : dauer ? 'Läuft' : 'Rennen'); };
 let takt = 0; const GP0 = {};
 TA.tick = dt => {
   if ((takt += dt) > .12) { takt = 0; stand(); kA.classList.toggle('da', !!SP()?.nahe); }
   const g = navigator.getGamepads ? [...navigator.getGamepads()].find(q => q && q.connected) : null; TA.x = TA.y = 0; if (!g) return; const an = i => !!g.buttons[i]?.pressed, neu = (k, v) => { const alt = GP0[k]; GP0[k] = v; return v && !alt; }, tot = v => Math.abs(v) < .18 ? 0 : v; let x = tot(g.axes[0] || 0) + an(15) - an(14), y = tot(g.axes[1] || 0) + an(13) - an(12);
-  if (neu('a', an(0))) TA.a(); if (neu('b', an(1))) TA.b(); { const s = !UI.offen() && TA.sonder, x2 = neu('x', an(2)), st_ = neu('st', an(9)), y2 = neu('y', an(3)), l = neu('l', an(4)), r = neu('r1', an(5)); if (s) { if (x2) s.x(); if (st_ || y2) s.menue(); if (l || r) s.schulter(r ? 1 : -1); if (TA.sonder && !UI.offen()) s.stock(x, y, dt); return; } if (x2 && SP().frei()) PB.abenteuer.reiten(); if (st_ && SP().frei()) SP().menue(); } TA.renn = dauer || !!bAb || an(1) || an(5);
+  if (neu('a', an(0))) TA.a(); if (neu('b', an(1))) TA.b(); { const s = !UI.offen() && TA.sonder, x2 = neu('x', an(2)), st_ = neu('st', an(9)), y2 = neu('y', an(3)), l = neu('l', an(4)), r = neu('r1', an(5)); if ((l || r) && PB.leiste.hier) PB.leiste.schritt(r ? 1 : -1); if (s) { if (x2) s.x(); if (st_ || y2) s.menue(); if (l || r) s.schulter(r ? 1 : -1); if (TA.sonder && !UI.offen()) s.stock(x, y, dt); return; } if (x2 && SP().frei()) PB.abenteuer.reiten(); if (st_ && SP().frei()) SP().menue(); } TA.renn = dauer || !!bAb || an(1) || an(5);
   if (kasten()) { const r = Math.abs(x) > .5 ? [Math.sign(x), 0] : Math.abs(y) > .5 ? [0, Math.sign(y)] : null, k = r + ''; if (!r) GP0.r = ''; else if (GP0.r !== k || (GP0.w -= dt) < 0) { GP0.w = GP0.r === k ? .15 : .38; GP0.r = k; waehle(...r); } } else { TA.x = x; TA.y = y; SP().umsehen(tot(g.axes[2] || 0) * dt * 2.6 * (PB.stand?.einst.kam || 100) / 100, tot(g.axes[3] || 0) * dt * 1.6); }
 };
 })();
