@@ -9,6 +9,7 @@ const R_ = Object.fromEntries(Object.entries({ ...HAUS, stollen: [-17, -20, -9, 
 const O = {
   theke: R_.Ede(.6, 3, 5), schalter: R_.Pfennig(-.9, 2.8, 5), amboss: [...R_.Gunda(-.95, 2.65).slice(0, 2), ...R_.Gunda(-.95, 1.75).slice(0, 2)], stollen: R_.stollen(-.4, 3.6, 5), villa: R_.Zunder(0, 4.4, 5), rasen: R_.Zunder(-3.2, 6.7, 4), vogel: R_.Piepenbrink(.4, 3.7, -4), arzt: R_.Schröpf(-.4, 3, 5), wache: R_.Knebel(0, 2.3, 5), zelle: R_.Knebel(-2.7, .25, 4), hoch: [11, -11, 18.4, -14.4], hoch2: [12.6, -9.8, 18.4, -14.4],
   b1: sitz(-7, 13.9, -3.4, 10.8, -.45), b2: sitz(-7, 13.9, -3.4, 10.8, .45), b3: sitz(-4.6, 15.8, -2.6, 12, -.45), b4: sitz(-4.6, 15.8, -2.6, 12, .45), b5: sitz(5.4, 6.6, 0, 2, -.4).slice(0, 4), b6: sitz(5.4, 6.6, 0, 2, .45).slice(0, 4),
+  runde: [0, 9.2, 0, 0],
   hBerta: R_.Berta(-.5, 2.7, -3), hFunzel: R_.Berta(.7, 2.7, -3), hEde: R_.Ede(-2.35, 3.3, -3), hPfennig: R_.Pfennig(-1.8, 2.8, -3), hGunda: R_.Gunda(.6, 3.4, -3), hZunder: R_.Zunder(0, 3, -3), hPiepenbrink: R_.Piepenbrink(0, 3.6, -3), hSchröpf: R_.Schröpf(-1.2, 2.8, -3), hKnebel: R_.Knebel(0, 2, -3)
 };
 const B = (haut, haar, frisur, jacke, akzent, hose, auge) => ({ haut, haar, frisur, jacke, akzent, hose, auge }), Q = (beruf, look, tag, sagt, groesse) => ({ beruf, haus: '', look, tag, sagt, groesse });

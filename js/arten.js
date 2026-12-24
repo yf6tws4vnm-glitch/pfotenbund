@@ -6,6 +6,44 @@ const mix = (f, c, w) => { f[0] = lerp(f[0], c.r, w); f[1] = lerp(f[1], c.g, w);
 const dunkel = h => { const c = F(h); return c.r * .3 + c.g * .6 + c.b * .1 < .09; };
 const mische = PB.mische = (a, b, t) => '#' + F(a).lerp(F(b), t).getHexString();
 
+/* ---------- Katzen nach den Fotos: runder Kopf, kleine Ohren, große weiche Halskrause, buschiger Schwanz ---------- */
+function katzenleib(R, { G, A, N, bauch, lang, muster, maske, statur: t = 1, krause: kr = 1 }) {
+  const g = lang ? 1 : .8, tx = g * t, ty = g * (.45 + .55 * t), v = Math.max(0, t - 1), kb = .62 + .38 * kr;
+  R.E('rumpf', G, 0, .41 - v * .06, -.24, .255 * tx, .255 * ty, .285, .12).E('brust', G, 0, .45, .04, .235 * tx, .245 * ty, .25, .14).C('brust', G, 0, .52, .14, .165, 0, .74, .23, .165, .1);
+  if (v) R.E('rumpf', mische(G, bauch, .45), 0, .3, -.12, .24 * t, .16, .3, .1);
+  if (lang) {
+    R.E('brust', bauch, 0, .55, .15, .345 * kb, .205 * kb, .25 * kb, .07).E('brust', bauch, 0, .43 - .02 * kr, .25, .245 * kb, .22 * kb, .175 * kb, .1).E2('brust', bauch, .19 * kb, .5, .15, .16 * kb, .19 * kb, .165 * kb, .09).E2('rumpf', G, .13 * t, .3, -.24, .145 * t, .13, .2, .08).E2('rumpf', G, .1 * t, .36, -.42, .14, .15, .12, .08);
+    R.fell = (x, y, z, k, nx, ny) => {
+      const X = Math.abs(x), s = Math.sign(x) || 1;
+      if (k === 'kopf') { if (z > .28 && X < .3 && y < 1.06 || z > .42 || ny < -.6) return null; return y > 1.02 ? [.055, .3, s * .4, .3, -1, .35] : [(X > .2 ? .1 : .07) * (.7 + .3 * kr), .45, s * .9, -.7, -.5, .4]; }
+      if (k.startsWith('ohr')) return y < 1.12 ? [.05, .3, -s * .3, 1, -.1, .4] : null;
+      if (k.startsWith('schw')) return [.16, .5, x * 2, k === 'schw1' ? .25 : 1, k === 'schw1' ? -1 : -.25 - (z + .8) * -2, .5];
+      if (k.startsWith('bein')) return y > .2 ? [.075, .4, s * .2, -1, -.25, .3] : null;
+      if (k === 'brust') return z > -.08 ? [(y > .6 ? .115 : .16) * (.42 + .58 * kr), .6, x * 1.6, -1, .2, .2 + .16 * kr] : [.09, .45, s * .25, -.6, -1, .26];
+      return ny > -.55 ? [.09, .42, s * .25, -.55, -1, .24] : [.08, .3, s * .3, -.4, -1, .3];
+    };
+  } else R.E('brust', bauch, 0, .45, .2, .13, .17, .1, .08);
+  R.E('kopf', G, 0, .9, .25, .31, .25, .25, .04).E2('kopf', G, .16, .82, .3, .145 + v * .12, .12 + v * .05, .135, .07).E('kopf', G, 0, .86, .44, .06, .075, .055, .06).E2('kopf', G, .045, .782, .465, .062, .05, .052, .04).E('kopf', G, 0, .742, .435, .062, .045, .055, .04).E('kopf', N, 0, .826, .52, .03, .02, .02, .012);
+  if (lang) R.E2('kopf', G, .23, .82, .22, .12, .12, .13, .06);
+  R.C2('ohrL', G, .185, 1.02, .215, .118, .262, 1.225, .19, .034, .045, .5).P2(mische(N, muster === 'point' ? A : '#ffd9d0', muster === 'point' ? .55 : .25), .218, 1.115, .285, .04, .08, .06, .4, 'ohr');
+  const bx = 1 + v * .5; R.C2('beinVL', G, .13 * bx, .36, .13, .105, .135 * bx, .1, .17, .078, .06).E2('beinVL', G, .135 * bx, .068, .205, .09, .067, .11, .04).C2('beinHL', G, .145 * bx, .32, -.27, .145, .15 * bx, .1, -.27, .082, .07).E2('beinHL', G, .15 * bx, .068, -.225, .092, .067, .115, .04);
+  if (lang) R.C('schw1', G, 0, .46, -.43, .085, 0, .6, -.69, .145, .07).C('schw2', G, 0, .6, -.69, .145, 0, .9, -.81, .195, .09).C('schw3', G, 0, .9, -.81, .195, 0, 1.24, -.72, .06, .08).E('schw3', G, 0, .96, -.82, .17, .2, .17, .08);
+  else R.C('schw1', G, 0, .44, -.42, .06, 0, .54, -.68, .055, .05).C('schw2', G, 0, .54, -.68, .055, 0, .84, -.78, .052, .05).C('schw3', G, 0, .84, -.78, .052, 0, 1.06, -.71, .045, .05);
+  if (muster === 'point') {
+    const a = F(A), mitte = F(mische(G, A, .55)), rue = F(mische(G, A, .32)), stirn = maske >= .95 ? .95 : .6, fleck = (u, v, i, o) => 1 - sstep(i, o, Math.hypot(u, v));
+    R.M((f, x, y, z, k, ny) => {
+      const X = Math.abs(x); let w = 0;
+      if (k === 'rumpf') mix(f, rue, sstep(-.5, .7, ny) * .85); else if (k === 'brust') mix(f, rue, sstep(.02, -.14, z) * .8);
+      else if (k.startsWith('schw')) w = sstep(-.45, -.6, z); else if (k.startsWith('bein')) w = 1 - sstep(.13, .34, y); else if (k.startsWith('ohr')) w = sstep(.97, 1.07, y);
+      else if (k === 'kopf') w = Math.max(sstep(1.0, 1.1, y) * sstep(.12, .18, X) * .9, sstep(.22, .36, z) * Math.max(fleck(x / .235, (y - .8) / .135, .6, 1.25), fleck((X - .12) / .15, (y - .89) / .115, .7, 1.25), fleck(x / .105, (y - 1.01) / .2, .25, 1.15) * stirn));
+      if (w > 0) { mix(f, mitte, sstep(0, .55, w)); mix(f, a, sstep(.35, .95, w)); }
+    });
+  }
+  /* Die Nase hebt sich mit einem feuchten Glanz von der dunklen Maske ab */
+  R.M((f, x, y, z, k, ny) => { if (k === 'kopf' && z > .49 && Math.abs(x) < .034 && y > .8 && y < .853) { mix(f, F(mische(N, '#6a5a5a', .3)), .9); if (ny > .25) mix(f, F('#c8bcb8'), .55); } });
+  /* Fellsträhnen: feine helle und dunkle Bahnen in Wuchsrichtung */
+  R.M((f, x, y, z, k) => { if (k.startsWith('bein') && y < .14) return; const b = k.startsWith('schw') ? z * 30 + x * 34 : Math.atan2(x, z - (k === 'rumpf' ? -.24 : .1)) * 11, v = 1 + (lang ? .07 : .035) * Math.sin(b + Math.sin(y * 13 + x * 5) * 1.6) * (.55 + .45 * Math.sin(y * 21 + b * .5)); f[0] *= v; f[1] *= v; f[2] *= v; });
+}
 /* ---------- Eigene Tiere: ein Baukasten für Katze, Hund, Hase ---------- */
 function tier(p) {
   const R = new Rezept({ gang: 'vier', h: .024, dicke: .0095 }), { grund: G, abz: A, nase: N = '#c98a86', auge: O = '#5aa9ee' } = p;
@@ -14,6 +52,7 @@ function tier(p) {
   R.K('rumpf', 'wurzel', 0, .4, -.24).K('brust', 'rumpf', 0, .44, .06).K('kopf', 'brust', 0, .7, .2)
     .K('ohrL', 'kopf', .17, 1.02, .24).K('beinVL', 'brust', .13, .34, .14).K('beinHL', 'rumpf', .14, .32, -.3)
     .K('schw1', 'rumpf', 0, .46, -.46).K('schw2', 'schw1', 0, .6, -.68).K('schw3', 'schw2', 0, .86, -.78);
+  const katze = !hund && !hase; if (katze) { R.dicke = .0075; katzenleib(R, { G, A, N, bauch, lang, muster: p.muster, maske: p.maske ?? 1, statur: p.statur, krause: p.krause }); } else {
   const d = lang ? 1 : .88;
   R.E('rumpf', G, 0, .4, -.24, .235 * d, .235 * d, .26, .12).E('brust', G, 0, .43, .06, .225 * d, .24 * d, .24, .14).C('brust', G, 0, .5, .14, .17, 0, .72, .24, .17, .1);
   if (lang) { // Halskrause und Bauchfell
@@ -37,9 +76,10 @@ function tier(p) {
   else if (lang) R.C('schw1', G, 0, .44, -.42, .085, 0, .58, -.68, .13, .06).C('schw2', G, 0, .58, -.68, .135, 0, .86, -.79, .165, .08).C('schw3', G, 0, .86, -.79, .165, 0, 1.2, -.7, .02, .08).C2('schw2', G, .06, .74, -.76, .11, .2, .62, -.86, .02, .05).C2('schw3', G, .06, .92, -.78, .11, .19, 1.05, -.86, .02, .05);
   else if (hund) R.C('schw1', G, 0, .46, -.42, .07, 0, .62, -.6, .065, .05).C('schw2', G, 0, .62, -.6, .065, 0, .84, -.62, .05, .05).C('schw3', G, 0, .84, -.62, .05, 0, .98, -.52, .02, .05);
   else R.C('schw1', G, 0, .44, -.42, .06, 0, .54, -.68, .05, .05).C('schw2', G, 0, .54, -.68, .05, 0, .84, -.78, .046, .05).C('schw3', G, 0, .84, -.78, .046, 0, 1.08, -.7, .036, .05);
+  }
   // Muster
   const a = F(A), b = F(bauch), hell = F(mische(G, '#ffffff', .35)), rue = F(mische(G, A, .34));
-  if (p.muster === 'point') {
+  if (p.muster === 'point' && katze) { /* schon gemalt */ } else if (p.muster === 'point') {
     R.M((f, x, y, z, k, ny) => { // Rücken leicht getönt, Abzeichen kräftig
       if (k === 'rumpf' || k === 'brust') mix(f, rue, sstep(.4, .95, ny) * sstep(.25, -.35, z) * .8);
       if (k.startsWith('schw')) mix(f, a, sstep(-.45, -.56, z) * .96);
@@ -63,14 +103,11 @@ function tier(p) {
     R.P2(A, .16, .9, .5, .1, .1, .2, .15, 'kopf');
   } else R.P(bauch, 0, .755, .56, .12, .075, .16, .3, 'kopf').P(bauch, 0, .32, .32, .13, .18, .14, .3, 'brust');
   // Gesicht
-  R.B2('kopf', 'auge', .13, .88, .168, .182, { yaw: .2, f: O, lid, stil: p.tier === 'Katze' ? 'schlitz' : '', dreh: -.06 })
-    .B('kopf', 'schnauze', 0, .762, .15, .12, { f: N, strich })
-    .B2('kopf', 'rot', .2, .765, .11, .07, { yaw: .4 });
+  if (katze) R.B2('kopf', 'auge', .115, .9, .16, .164, { yaw: .2, f: O, lid, stil: 'katze', dreh: -.05 }).B('kopf', 'schnauze', 0, .782, .15, .118, { f: N, strich, form: 'katze' });
+  else R.B2('kopf', 'auge', .13, .88, .158, .17, { yaw: .2, f: O, lid, stil: 'tier', dreh: -.06 }).B('kopf', 'schnauze', 0, .762, .15, .12, { f: N, strich });
   if (!hund) for (const s of [1, -1]) for (let i = 0; i < 3; i++) R.haare.push({ k: 'kopf', a: [s * .1, .77 - i * .017, .5], b: [s * (.43 - i * .02), .82 - i * .062, .44], c: maskeDunkel || p.muster === 'point' ? '#fff6e6' : '#ffffff' });
-  // Halsband – hält das Bund-Zeichen
-  const band = asp ? PB.ELEMENTE[asp].f : (p.band || '#e2506a');
-  if (!lang) R.C2('brust', band, 0, .6, .37, .03, .15, .63, .22, .03, .01);
-  R.kugeln.push({ k: 'brust', p: [0, lang ? .545 : .56, lang ? .375 : .41], r: .042, c: '#ffd050' });
+  // Halsband nur, wenn das Tier wirklich eins trägt
+  if (p.band) { if (katze && lang) R.E('brust', p.band, 0, .665, .19, .235, .032, .2, .008); else R.C2('brust', p.band, 0, .6, .37, .03, .15, .63, .22, .03, .01); }
   // Aspekte: Kraft eines Monsterfreundes wird sichtbar
   R.extra = true;
   if (asp === 'Natur') R.C('kopf', '#5aa83a', .02, 1.08, .24, .022, .02, 1.24, .22, .016, .02).C2('kopf', '#86d84e', .02, 1.24, .22, .02, .17, 1.35, .24, .062, .015, .4).C2('brust', '#6fc24a', .16, .6, .18, .05, .34, .52, .16, .012, .015, .5).C2('brust', '#8fdc5c', .1, .58, .3, .045, .24, .4, .4, .012, .015, .5).E('kopf', '#ff9ec4', .23, 1.05, .33, .05, .05, .035, .01).E('kopf', '#ffe27a', .235, 1.05, .37, .02, .02, .02, .004);
@@ -89,7 +126,7 @@ PB.tierRezept = tier;
 
 /* ---------- Mensch: Bändigerin/Bändiger ---------- */
 PB.menschRezept = (av = {}) => {
-  const a = { ...PB.AVATAR, ...av }, haut = a.haut, haar = a.haar, haarH = mische(a.haar, '#ffffff', .2), ja = a.jacke, akz = a.akzent, ho = a.hose, fr = a.frisur;
+  const a = { ...PB.AVATAR, ...av }, haut = a.haut, haar = a.haar, haarH = mische(a.haar, '#ffffff', .07), ja = a.jacke, akz = a.akzent, ho = a.hose, fr = a.frisur;
   const R = new Rezept({ gang: 'zwei', h: .021, tau: .003, dicke: .009, gr: 1.06, schritt: 9 });
   R.K('brust', 'wurzel', 0, .48, 0).K('kopf', 'brust', 0, .82, 0).K('armL', 'brust', .15, .74, 0).K('beinL', 'wurzel', .08, .42, 0).K('schw1', 'brust', 0, .78, -.12).K('schw2', 'schw1', 0, .6, -.28);
   R.C2('beinL', ho, .075, .42, 0, .078, .085, .14, 0, .062, .03).E2('beinL', '#8a5a3c', .088, .06, .03, .07, .062, .11, .02);
@@ -336,7 +373,7 @@ function hirschchen({ k, b, geweih, huf, auge, art, gr = 1 }) {
 PB.figurVon = m => {
   const A = PB.ARTEN[m.art];
   if (A.tier) { const r = { ...m.rezept, aspekt: m.aspekt || null, ...(m.band && PB.BAENDER[m.band] ? { band: PB.BAENDER[m.band].f } : {}) }; return new PB.Figur(tier(r), JSON.stringify(r)); }
-  return new PB.Figur(REZ[m.art](m), m.art + (m.f1 || '') + (m.f2 || '')).schiller(m.glanz);
+  const R = REZ[m.art](m); return new PB.Figur(PB.finster ? PB.finster(R, m.art) : R, m.art + (m.f1 || '') + (m.f2 || '')).schiller(m.glanz);
 };
 PB.mensch = av => new PB.Figur(PB.menschRezept(av), 'mensch' + JSON.stringify(av || {}));
 PB.REZ = REZ; PB.rz = { H, glueh, kern, beine, gesicht, schwanz, hirschchen, tier, mix, mische };

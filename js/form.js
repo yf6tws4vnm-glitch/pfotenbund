@@ -205,10 +205,37 @@ const auge = (f, zu, lid, stil) => bild('a' + f + zu + lid + stil, 256, 256, g =
   g.lineCap = g.lineJoin = 'round';
   if (zu) {
     g.strokeStyle = lid; g.lineWidth = 17; g.beginPath();
-    if (zu === 'froh') { g.moveTo(42, 160); g.quadraticCurveTo(128, 62, 214, 160); }
+    if (zu === 'froh' && (stil === 'finster' || stil === 'hohl')) { g.strokeStyle = '#120a0e'; g.lineWidth = 58; g.moveTo(44, 120); g.lineTo(212, 136); g.stroke(); g.strokeStyle = f; g.lineWidth = 17; g.beginPath(); g.moveTo(60, 124); g.lineTo(196, 134); g.stroke(); return; }
+    if (zu === 'froh' && stil === 'ernst') { g.moveTo(44, 126); g.quadraticCurveTo(128, 104, 212, 126); }
+    else if (zu === 'froh') { g.moveTo(42, 160); g.quadraticCurveTo(128, 62, 214, 160); }
     else if (zu === 'ko') { g.moveTo(60, 80); g.lineTo(196, 176); g.moveTo(196, 80); g.lineTo(60, 176); }
     else { g.moveTo(40, 130); g.quadraticCurveTo(128, 196, 216, 130); }
     g.stroke(); return;
+  }
+  /* Leere Höhle mit einem Glutpunkt */
+  if (stil === 'hohl') { const v = g.createRadialGradient(128, 128, 20, 128, 128, 126); v.addColorStop(0, '#050204'); v.addColorStop(.72, '#0c0608'); v.addColorStop(1, 'rgba(12,6,8,0)'); g.fillStyle = v; g.fillRect(0, 0, 256, 256); g.fillStyle = f; g.shadowColor = f; g.shadowBlur = 34; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(128, 134, 19, 0, 7); g.fill(); } g.shadowBlur = 0; g.fillStyle = '#fff'; g.globalAlpha = .8; g.beginPath(); g.arc(128, 134, 8, 0, 7); g.fill(); return; }
+  /* Aufgenähter Knopf */
+  if (stil === 'knopf') { g.fillStyle = '#120c10'; g.beginPath(); g.arc(128, 128, 108, 0, 7); g.fill(); g.fillStyle = f; g.beginPath(); g.arc(128, 128, 94, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 12; g.beginPath(); g.arc(128, 128, 70, 0, 7); g.stroke(); g.fillStyle = '#120c10'; for (const [x, y] of [[104, 104], [152, 104], [104, 152], [152, 152]]) { g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); } g.strokeStyle = '#c8b89a'; g.lineWidth = 9; g.beginPath(); g.moveTo(104, 104); g.lineTo(152, 152); g.moveTo(152, 104); g.lineTo(104, 152); g.stroke(); return; }
+  /* Finster: tief in dunklen Höhlen, gelbes Weiß mit Adern, stecknadelkleine Pupille, kein Glanz */
+  if (stil === 'finster') {
+    const v = g.createRadialGradient(128, 134, 60, 128, 134, 127); v.addColorStop(0, 'rgba(18,8,12,1)'); v.addColorStop(.62, 'rgba(18,8,12,.92)'); v.addColorStop(1, 'rgba(18,8,12,0)'); g.fillStyle = v; g.fillRect(0, 0, 256, 256);
+    const fo = () => { g.beginPath(); g.moveTo(40, 120); g.bezierCurveTo(80, 84, 176, 92, 222, 150); g.bezierCurveTo(196, 208, 90, 214, 40, 120); g.closePath(); }; fo(); g.save(); g.clip(); g.fillStyle = '#cdbf98'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(150,22,28,.7)'; g.lineWidth = 3; for (let i = 0; i < 11; i++) { const a = i * .57, x = 132 + Math.cos(a) * 100, y = 146 + Math.sin(a) * 70; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - Math.cos(a) * 30 + 9, y - Math.sin(a) * 20 - 6, 132 + Math.cos(a) * 44, 146 + Math.sin(a) * 34); g.stroke(); }
+    g.fillStyle = misch(f, '#0a0408', .5); g.beginPath(); g.arc(134, 146, 45, 0, 7); g.fill(); g.fillStyle = f; g.beginPath(); g.arc(134, 149, 35, 0, 7); g.fill(); g.fillStyle = '#080306'; g.beginPath(); g.ellipse(134, 148, 11, 31, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(10,4,8,.55)'; g.fillRect(0, 60, 256, 52); g.restore(); g.strokeStyle = '#0e060a'; g.lineWidth = 15; g.beginPath(); g.moveTo(30, 108); g.bezierCurveTo(80, 72, 180, 84, 232, 148); g.stroke(); g.lineWidth = 7; fo(); g.stroke(); return;
+  }
+  /* Katzenauge: die Iris füllt das ganze Auge, große weiche Pupille, ein Lichtpunkt, keine Wimpern. „tier“ ist dieselbe Art mit runder Pupille für Hund und Hase */
+  if (stil === 'katze' || stil === 'tier') {
+    const k = stil === 'katze', fo = () => { g.beginPath(); g.moveTo(22, 142); g.bezierCurveTo(40, 62, 168, 26, 232, 112); g.bezierCurveTo(240, 206, 92, 252, 22, 142); g.closePath(); }; fo(); g.save(); g.clip();
+    const v = g.createRadialGradient(130, 142, 18, 130, 136, 118); v.addColorStop(0, misch(f, '#ffffff', .3)); v.addColorStop(.5, f); v.addColorStop(.82, misch(f, '#122238', .35)); v.addColorStop(1, misch(f, '#0a0e18', .75)); g.fillStyle = v; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2.5; for (let i = 0; i < 44; i++) { const a = i / 44 * 6.283; g.beginPath(); g.moveTo(130 + Math.cos(a) * 46, 136 + Math.sin(a) * 52); g.lineTo(130 + Math.cos(a) * (78 + i % 5 * 7), 136 + Math.sin(a) * (76 + i % 4 * 7)); g.stroke(); }
+    const u = g.createLinearGradient(0, 120, 0, 226); u.addColorStop(0, 'rgba(255,255,255,0)'); u.addColorStop(1, 'rgba(255,255,255,.34)'); g.fillStyle = u; g.fillRect(0, 120, 256, 136);
+    g.fillStyle = '#0b0a10'; g.shadowColor = '#0b0a10'; g.shadowBlur = 10; g.beginPath(); g.ellipse(130, 134, k ? 41 : 48, k ? 55 : 52, 0, 0, 7); g.fill(); g.shadowBlur = 0; const o = g.createLinearGradient(0, 40, 0, 122); o.addColorStop(0, 'rgba(10,6,12,.6)'); o.addColorStop(1, 'rgba(10,6,12,0)'); g.fillStyle = o; g.fillRect(0, 0, 256, 124);
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(106, 108, 16, 19, -.2, 0, 7); g.fill(); g.globalAlpha = .6; g.beginPath(); g.ellipse(156, 170, 9, 9, 0, 0, 7); g.fill(); g.restore(); g.strokeStyle = '#120b0e'; g.lineWidth = 13; fo(); g.stroke(); return;
+  }
+  /* Anime-Auge für Menschen: hohe Iris mit Verlauf, kräftiger Wimpernbogen, feine Braue */
+  if (stil === 'ernst') {
+    const fo = () => { g.beginPath(); g.moveTo(34, 150); g.bezierCurveTo(56, 80, 170, 66, 226, 132); g.bezierCurveTo(214, 214, 96, 236, 34, 150); g.closePath(); }; fo(); g.save(); g.clip(); g.fillStyle = '#f3eeea'; g.fillRect(0, 0, 256, 256); const v = g.createLinearGradient(0, 76, 0, 226); v.addColorStop(0, misch(f, '#0a0618', .82)); v.addColorStop(.5, f); v.addColorStop(1, misch(f, '#ffffff', .5)); g.fillStyle = v; g.beginPath(); g.ellipse(132, 146, 54, 74, 0, 0, 7); g.fill(); g.strokeStyle = misch(f, '#0a0618', .78); g.lineWidth = 8; g.stroke(); g.fillStyle = '#0c0810'; g.beginPath(); g.ellipse(132, 144, 22, 34, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(26,12,30,.34)'; g.beginPath(); g.ellipse(130, 84, 120, 40, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(108, 118, 15, 19, -.25, 0, 7); g.fill(); g.globalAlpha = .75; g.beginPath(); g.ellipse(156, 182, 9, 10, 0, 0, 7); g.fill(); g.restore();
+    g.fillStyle = '#160e14'; g.beginPath(); g.moveTo(22, 158); g.bezierCurveTo(48, 62, 176, 46, 246, 128); g.lineTo(226, 138); g.bezierCurveTo(170, 82, 72, 90, 22, 158); g.closePath(); g.fill(); g.strokeStyle = '#3a2228'; g.lineWidth = 5; g.beginPath(); g.moveTo(218, 160); g.bezierCurveTo(196, 220, 104, 226, 62, 182); g.stroke(); g.strokeStyle = '#2a1a1c'; g.lineWidth = 11; g.beginPath(); g.moveTo(40, 40); g.quadraticCurveTo(140, 2, 232, 42); g.stroke(); return;
   }
   const form = () => { g.beginPath(); g.moveTo(24, 128); g.bezierCurveTo(40, 34, 190, 14, 228, 104); g.bezierCurveTo(238, 190, 178, 240, 124, 238); g.bezierCurveTo(64, 236, 26, 196, 24, 128); g.closePath(); };
   form(); g.fillStyle = '#fffaf4'; g.fill(); g.save(); form(); g.clip();
@@ -228,6 +255,18 @@ const auge = (f, zu, lid, stil) => bild('a' + f + zu + lid + stil, 256, 256, g =
 const schnauze = (nase, strich, art) => bild('s' + nase + strich + art, 256, 200, g => {
   g.lineCap = g.lineJoin = 'round'; g.strokeStyle = strich; g.lineWidth = 9;
   if (art === 'mund') { g.fillStyle = '#7c2b3c'; g.beginPath(); g.moveTo(70, 60); g.quadraticCurveTo(128, 82, 186, 60); g.quadraticCurveTo(170, 158, 128, 158); g.quadraticCurveTo(86, 158, 70, 60); g.fill(); g.stroke(); g.fillStyle = '#ff8c94'; g.beginPath(); g.ellipse(128, 138, 26, 14, 0, 0, 7); g.fill(); return; }
+  /* Katze: Nase mit Lichtkante, darunter ein weiches W */
+  if (art === 'katze') { g.lineWidth = 8; g.beginPath(); g.moveTo(128, 74); g.lineTo(128, 100); g.moveTo(72, 100); g.quadraticCurveTo(100, 136, 128, 100); g.quadraticCurveTo(156, 136, 184, 100); g.stroke(); g.fillStyle = misch(nase, '#5a4644', .35); g.strokeStyle = strich; g.lineWidth = 5; g.beginPath(); g.moveTo(92, 36); g.quadraticCurveTo(128, 20, 164, 36); g.quadraticCurveTo(164, 60, 128, 78); g.quadraticCurveTo(92, 60, 92, 36); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,240,236,.75)'; g.beginPath(); g.ellipse(120, 36, 20, 5.5, -.08, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.5)'; for (const e of [-1, 1]) { g.beginPath(); g.ellipse(128 + e * 19, 55, 7, 4.5, e * .6, 0, 7); g.fill(); } return; }
+  /* Mensch: feine Nase mit Schatten und Lichtpunkt, darunter der Mund. nase = Lippenfarbe, strich = Schattenton der Haut */
+  if (art === 'mensch' || art === 'frau') {
+    const w = art === 'frau'; g.fillStyle = strich; g.globalAlpha = .5; g.beginPath(); g.moveTo(134, 4); g.quadraticCurveTo(146, 34, 164, 56); g.quadraticCurveTo(150, 70, 130, 68); g.quadraticCurveTo(138, 38, 134, 4); g.fill(); g.globalAlpha = .9; g.strokeStyle = strich; g.lineWidth = 6; g.beginPath(); g.moveTo(104, 64); g.quadraticCurveTo(128, 78, 154, 64); g.stroke(); g.globalAlpha = .75; g.fillStyle = '#fff4ea'; g.beginPath(); g.ellipse(122, 46, 7, 10, .15, 0, 7); g.fill();
+    g.globalAlpha = w ? .62 : .3; g.fillStyle = nase; g.beginPath(); g.moveTo(w ? 86 : 90, 150); g.quadraticCurveTo(112, w ? 134 : 141, 128, w ? 142 : 146); g.quadraticCurveTo(144, w ? 134 : 141, w ? 170 : 166, 150); g.quadraticCurveTo(128, w ? 180 : 172, w ? 86 : 90, 150); g.fill(); g.globalAlpha = 1; g.strokeStyle = misch(nase, '#1c0c10', .62); g.lineWidth = 5.5; g.beginPath(); g.moveTo(w ? 84 : 78, 149); g.quadraticCurveTo(112, 153, 128, 151); g.quadraticCurveTo(144, 153, w ? 172 : 178, 148); g.stroke(); g.globalAlpha = .35; g.strokeStyle = strich; g.lineWidth = 7; g.beginPath(); g.moveTo(108, 188); g.quadraticCurveTo(128, 194, 148, 188); g.stroke(); return;
+  }
+  if (art === 'ernst') { g.beginPath(); g.moveTo(84, 100); g.quadraticCurveTo(128, 94, 174, 102); g.stroke(); g.lineWidth = 5; g.globalAlpha = .4; g.beginPath(); g.moveTo(108, 124); g.lineTo(150, 125); g.stroke(); return; }
+  /* Aufgerissenes Maul voller Zähne */
+  if (art === 'zaehne') { const o = [[22, 62], [60, 84], [128, 92], [196, 84], [234, 62]], u = [[222, 122], [180, 164], [128, 176], [76, 164], [34, 122]]; g.fillStyle = '#1c0408'; g.strokeStyle = '#0e0206'; g.beginPath(); for (const [x, y] of [...o, ...u]) g.lineTo(x, y); g.closePath(); g.fill(); g.lineWidth = 8; g.stroke(); g.fillStyle = '#5a0e16'; g.beginPath(); g.ellipse(128, 160, 46, 14, 0, 0, 7); g.fill(); g.fillStyle = '#e4d8b4'; g.strokeStyle = '#6a5a3a'; g.lineWidth = 2.5; const z = (x, y, b, h) => { g.beginPath(); g.moveTo(x - b, y); g.lineTo(x + b, y); g.lineTo(x + b * .2, y + h); g.closePath(); g.fill(); g.stroke(); }; for (let i = 0; i < 9; i++) { const k = i / 8, x = 34 + k * 188; z(x, 64 + Math.sin(k * Math.PI) * 27, 10, 24 + (i * 7 % 4) * 6); } for (let i = 0; i < 8; i++) { const k = i / 7, x = 48 + k * 160; z(x, 128 + Math.sin(k * Math.PI) * 48, 9, -20 - (i * 5 % 4) * 6); } return; }
+  /* Zugenäht */
+  if (art === 'naht') { g.lineWidth = 7; g.beginPath(); g.moveTo(28, 92); g.quadraticCurveTo(128, 122, 228, 88); g.stroke(); g.lineWidth = 6; for (let i = 0; i < 9; i++) { const x = 40 + i * 22, y = 96 + Math.sin(i / 8 * Math.PI) * 11; g.beginPath(); g.moveTo(x - 5, y - 17); g.lineTo(x + 5, y + 17); g.stroke(); } return; }
   if (art === 'strich') { g.beginPath(); g.moveTo(88, 84); g.quadraticCurveTo(128, 122, 168, 84); g.stroke(); return; }
   g.beginPath(); g.moveTo(128, 70); g.lineTo(128, 104); g.moveTo(66, 104); g.quadraticCurveTo(96, 146, 128, 104); g.quadraticCurveTo(160, 146, 190, 104); g.stroke();
   g.fillStyle = nase; g.beginPath(); g.moveTo(94, 38); g.quadraticCurveTo(128, 24, 162, 38); g.quadraticCurveTo(164, 62, 128, 80); g.quadraticCurveTo(92, 62, 94, 38); g.fill();
@@ -236,8 +275,18 @@ const schnauze = (nase, strich, art) => bild('s' + nase + strich + art, 256, 200
 const roete = bild('rot', 64, 64, g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(255,110,120,.6)'); r.addColorStop(1, 'rgba(255,110,120,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
 const zeichen = f => bild('z' + f, 128, 128, g => { g.translate(64, 64); g.fillStyle = f; g.shadowColor = '#fff'; g.shadowBlur = 14; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 15 : 46; g.lineTo(Math.sin(i * Math.PI / 4) * r, -Math.cos(i * Math.PI / 4) * r); } g.closePath(); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); });
 
+/* Mantelfront: Hemd im Ausschnitt, Revers, Knopfleiste, Messingknöpfe, Schnalle */
+const mantel = (ja, hemd, metall) => bild('m' + ja + hemd + metall, 384, 560, g => {
+  const hell = misch(ja, '#ffffff', .13), dkl = misch(ja, '#0c080a', .6), linie = misch(ja, '#060405', .82); g.lineCap = g.lineJoin = 'round';
+  g.fillStyle = hemd; g.beginPath(); g.moveTo(128, 0); g.lineTo(256, 0); g.lineTo(196, 214); g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 5; g.beginPath(); g.moveTo(192, 10); g.lineTo(194, 200); g.stroke();
+  for (const e of [-1, 1]) { const X = x => 192 + e * x; g.fillStyle = hell; g.strokeStyle = linie; g.lineWidth = 6; g.beginPath(); g.moveTo(X(62), 0); g.lineTo(X(118), 0); g.lineTo(X(140), 84); g.lineTo(X(104), 92); g.lineTo(X(118), 116); g.lineTo(X(4), 226); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = 'rgba(255,240,220,.16)'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(106), 10); g.lineTo(X(126), 78); g.stroke(); }
+  g.strokeStyle = linie; g.lineWidth = 7; g.beginPath(); g.moveTo(196, 214); g.quadraticCurveTo(214, 330, 208, 470); g.stroke(); g.strokeStyle = dkl; g.lineWidth = 3; g.setLineDash([9, 8]); g.beginPath(); g.moveTo(182, 236); g.quadraticCurveTo(198, 340, 192, 466); g.stroke(); g.setLineDash([]);
+  for (const y of [262, 336, 410]) for (const x of [150, 246]) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(x + 3, y + 5, 14, 0, 7); g.fill(); const v = g.createRadialGradient(x - 4, y - 5, 1, x, y, 14); v.addColorStop(0, misch(metall, '#ffffff', .6)); v.addColorStop(.5, metall); v.addColorStop(1, misch(metall, '#1a0e06', .6)); g.fillStyle = v; g.beginPath(); g.arc(x, y, 13, 0, 7); g.fill(); g.strokeStyle = '#1c120c'; g.lineWidth = 3; g.stroke(); }
+  g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(158, 484, 76, 58); g.strokeStyle = '#1c120c'; g.lineWidth = 18; g.strokeRect(162, 486, 62, 46); g.strokeStyle = metall; g.lineWidth = 11; g.strokeRect(162, 486, 62, 46); g.strokeStyle = misch(metall, '#ffffff', .5); g.lineWidth = 3; g.beginPath(); g.moveTo(160, 483); g.lineTo(224, 483); g.stroke(); g.strokeStyle = metall; g.lineWidth = 7; g.beginPath(); g.moveTo(162, 509); g.lineTo(206, 509); g.stroke();
+});
+
 function decalGeo(R, d, kp) {
-  const n = 9, yaw = d.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), cd = Math.cos(d.dreh || 0), sd = Math.sin(d.dreh || 0), P = [], U = [], ind = [], PR = R.prims.filter(p => p.bn === d.b);
+  const n = d.n || 9, yaw = d.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), cd = Math.cos(d.dreh || 0), sd = Math.sin(d.dreh || 0), P = [], U = [], ind = [], PR = R.prims.filter(p => p.bn === d.b);
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
     const u = i / n - .5, w = j / n - .5, a = (u * cd - w * sd * d.h / d.w) * d.w, b = (u * sd * d.w / d.h + w * cd) * d.h;
     const rx = d.x + a, ry = d.y + b; let t = 1.6, hit = false, x, z;
@@ -246,7 +295,25 @@ function decalGeo(R, d, kp) {
     const o = d.off || .008; P.push(x + sn * o - kp[0], ry - kp[1], z + cs * o - kp[2]); U.push(d.flip ? 1 - i / n : i / n, j / n);
   }
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1; ind.push(a, b, c + 1, a, c + 1, c); }
-  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(ind); return G;
+  const G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); G.setIndex(ind); if (d.art === 'mantel') G.computeVertexNormals(); return G;
+}
+/* Anime-Trick: Gesichter bekommen Normalen einer glatten Kugel, damit Nase und Wangen keine Schattenflecken werfen */
+function glaette(G, R) { const A = G.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, I = A.skinIndex.array, v = new T.Vector3(), w = new T.Vector3(); for (let i = 0; i < P.length; i += 3) { const e = R.nor(P[i], P[i + 1], P[i + 2], R.kn[I[i / 3 * 4]][0], C[i], C[i + 1], C[i + 2]); if (!e) continue; w.set(e[0], e[1], e[2]).normalize(); v.set(N[i], N[i + 1], N[i + 2]).lerp(w, e[3]).normalize(); N[i] = v.x; N[i + 1] = v.y; N[i + 2] = v.z; } }
+
+/* ---------- Langes Fell: kleine Büschel folgen der Wuchsrichtung und hängen an denselben Knochen wie die Haut ----------
+   R.fell(x, y, z, knochen, nx, ny, nz) → null oder [Länge, Dichte 0–1, Richtung x, y, z, Abstehen] */
+function buesche(G, R) {
+  const A = G.attributes, P = A.position.array, N = A.normal.array, C = A.color.array, I = A.skinIndex.array, W = A.skinWeight.array, n = P.length / 3, p = [], no = [], c = [], si = [], sw = [], ind = []; let s = 4711; const r = () => { s = s * 16807 % 2147483647; return s / 2147483647; }, dichte = ((R.h * (PB.grob || 1)) / .024) ** 2 * (PB.grob > 1 ? .7 : 1);
+  const V = (x, y, z) => new T.Vector3(x, y, z), nn = V(), f = V(), q = V(), b = V();
+  for (let i = 0; i < n; i++) {
+    const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; nn.set(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]); const e = R.fell(x, y, z, R.kn[I[i * 4]][0], nn.x, nn.y, nn.z), w = r(); if (!e || w > e[1] * dichte) continue;
+    const L = e[0] * (.72 + r() * .56), B = L * (.3 + r() * .12); f.set(e[2] + (r() - .5) * .5, e[3] + (r() - .5) * .5, e[4] + (r() - .5) * .5); f.addScaledVector(nn, -f.dot(nn)); if (f.lengthSq() < 1e-4) continue; f.normalize().addScaledVector(nn, e[5]).normalize(); q.crossVectors(nn, f).normalize(); b.set(x, y, z).addScaledVector(nn, -.012);
+    const o = n + p.length / 3, t = .92 + r() * .14, hell = Math.max(C[i * 3], C[i * 3 + 1]) > .3 ? .2 : .05, pu = (l, k, h, v, u) => { p.push(b.x + f.x * l + q.x * k + nn.x * h, b.y + f.y * l + q.y * k + nn.y * h, b.z + f.z * l + q.z * k + nn.z * h); const m = V(nn.x + f.x * v, nn.y + f.y * v, nn.z + f.z * v).normalize(); no.push(m.x, m.y, m.z); for (let j = 0; j < 3; j++) c.push(lerp(C[i * 3 + j] * t, 1, u)); for (let j = 0; j < 4; j++) { si.push(I[i * 4 + j]); sw.push(W[i * 4 + j]); } };
+    pu(0, -B * .7, 0, 0, 0); pu(0, B * .7, 0, 0, 0); pu(L * .5, -B * .75, L * .07, .1, hell * .4); pu(L * .5, B * .75, L * .07, .1, hell * .4); pu(L, 0, -L * .05, .25, hell); for (const [a, d, g] of [[0, 1, 2], [1, 3, 2], [2, 3, 4]]) ind.push(o + a, o + d, o + g, o + a, o + g, o + d);
+  }
+  const Q = new T.BufferGeometry(), zus = (a, L, K) => { const u = new K(a.length + L.length); u.set(a); u.set(L, a.length); return u; };
+  Q.setAttribute('position', new T.BufferAttribute(zus(P, p, Float32Array), 3)); Q.setAttribute('normal', new T.BufferAttribute(zus(N, no, Float32Array), 3)); Q.setAttribute('color', new T.BufferAttribute(zus(C, c, Float32Array), 3)); Q.setAttribute('skinIndex', new T.BufferAttribute(zus(I, si, Uint16Array), 4)); Q.setAttribute('skinWeight', new T.BufferAttribute(zus(W, sw, Float32Array), 4));
+  Q.setIndex([...Array.from(G.index.array), ...ind]); G.computeBoundingBox(); Q.boundingBox = G.boundingBox.clone(); return Q;
 }
 
 /* ---------- Figur ---------- */
@@ -268,7 +335,7 @@ PB.Figur = class {
         }
       };
       c = { geo: PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
-      if (key) geoCache.set(key, c);
+      if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (key) geoCache.set(key, c);
     }
     this.bones = R.kn.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; const q = p ? R.kn[map[p]] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); return b; });
     R.kn.forEach(([, p], i) => p && this.bones[map[p]].add(this.bones[i]));
@@ -276,13 +343,14 @@ PB.Figur = class {
     this.innen = new T.Group(); this.g.add(this.innen); this.innen.add(this.bones[0]); this.innen.scale.setScalar(R.gr);
     this.innen.updateMatrixWorld(true);
     const sk = new T.Skeleton(this.bones); this.mat = PB.toon({ vertexColors: true, figur: 1, rim: .26, malen: .05 });
-    const m = new T.SkinnedMesh(c.geo, this.mat), k = new T.SkinnedMesh(c.geo, PB.kontur(R.dicke || .011, R.linie || '#2b1d2e', 0, 1));
+    const m = new T.SkinnedMesh(c.fell, this.mat), k = new T.SkinnedMesh(c.geo, PB.kontur(R.dicke || .011, R.linie || '#2b1d2e', 0, 1));
     m.castShadow = m.receiveShadow = true;
     for (const q of [m, k]) { q.frustumCulled = false; this.innen.add(q); q.bind(sk, new T.Matrix4()); q.bindMode = 'attached'; }
     // Netz liegt im selben Raum wie das Skelett → Bindung über die Gruppenmatrix
     m.updateMatrixWorld(true); k.updateMatrixWorld(true); sk.calculateInverses(); m.bind(sk, m.matrixWorld); k.bind(sk, k.matrixWorld);
     this.augen = [];
     R.bilder.forEach((d, i) => {
+      if (d.art === 'mantel') { const e = new T.Mesh(c.dec[i], PB.toon({ map: mantel(d.f, d.hemd, d.metall), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, figur: 1, malen: 0, rim: .1 })); e.renderOrder = 2; this.k(d.b).add(e); return; }
       const map = d.art === 'auge' ? auge(d.f, '', d.lid || '#1a1020', d.stil || '') : d.art === 'rot' ? roete : d.art === 'zeichen' ? zeichen(d.f) : schnauze(d.f || '#d9848a', d.strich || '#2b1d2e', d.form || 'nase');
       const e = new T.Mesh(c.dec[i], new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: T.DoubleSide }));
       e.renderOrder = 2; this.k(d.b).add(e);

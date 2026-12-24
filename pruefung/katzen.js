@@ -1,0 +1,3 @@
+/* Prüfhilfe: Katzen groß von mehreren Seiten. await katzen([[rezept, dreh], …]) */
+window.katzen = async (L, o = {}) => { const B = []; for (const [r, d, x] of L) { await galerie([{ art: 'Mondpfote', rezept: r, ...x }], { b: 480, dreh: d, grund: o.grund || '#8a867e' }); B.push(document.querySelector('#galerie canvas')); } const g = document.querySelector('#galerie'); g.innerHTML = ''; B.forEach(c => { c.style.width = (o.w || 380) + 'px'; g.append(c); }); return B.length; };
+window.pruefLade = async (...N) => { for (const n of N) await new Promise(ok => { const s = document.createElement('script'); s.src = `pruefung/${n}.js?` + Date.now(); s.onload = ok; document.head.append(s); }); };

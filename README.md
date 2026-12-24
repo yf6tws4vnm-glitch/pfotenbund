@@ -1,4 +1,4 @@
-# Pfotenbund
+# Pawbound
 
 Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden, verschmelzen – mit den eigenen Haustieren im Team und auf Wunsch zu zweit.
 
@@ -13,7 +13,8 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Der Platz kämpft mit:** neun gestaltete Kampfplätze mit eigener Regel. In Runde 2, 5, 8 … spritzt Lava, kommt die Flut, beißt etwas durchs Eis oder mischt sich das Publikum ein – mit Vorwarnung und für beide Seiten
 - **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) auf allen Inseln, Totenmarken und dauerhafte Verträge beim Amt
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
-- **Tier-Werkstatt:** eigene Katzen, Hunde und Hasen nach Foto bauen
+- **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
+- **Ein Tier zu Beginn:** du wählst eine der beiden Katzen oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Mit jedem besiegten Wächter darf ein weiteres dazukommen
 - Läuft auf iPhone, Android und Computer, hochkant und quer, nach dem ersten Laden auch ohne Netz (allein)
 
 ## Steuerung

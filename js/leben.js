@@ -32,7 +32,7 @@ const KLEIN = {
   licht: ['#c4b4ff', f => [kug(f, .19, 0, .24, 0, 1, .95, 1, 11), keg(f, .05, .22, .1, .47, 0, 0, -.35), keg(f, .05, .22, -.1, .47, 0, 0, .35), kug('#fff4b0', .045, .15, .58, 0, 1, 1, 1, 6), kug('#fff4b0', .045, -.15, .58, 0, 1, 1, 1, 6), kug('#1a1020', .028, .07, .27, .17, 1, 1.3, 1, 6), kug('#1a1020', .028, -.07, .27, .17, 1, 1.3, 1, 6)]]
 };
 const FISCH = f => [kug(f, .2, 0, 0, 0, .6, .85, 1.7, 10), kug('#ffffff', .15, 0, -.06, .03, .6, .7, 1.6), drei(f, [0, 0, -.28, 0, .22, -.6, 0, -.2, -.56], .5), drei(f, [0, .14, .1, 0, .34, -.1, 0, .12, -.18], .5), kug('#1a1020', .03, .1, .04, .22, 1, 1, 1, 6), kug('#1a1020', .03, -.1, .04, .22, 1, 1, 1, 6)];
-const ORTE = {
+const ORTE = PB.ORTE = {
   hafen: { vogel: ['#ffffff', '#f4f6ff', '#ffb03a', '#c8d4ea'], falter: ['#8a7a78', '#a89a80', '#6a6478'], klein: null, ton: ['wind', 'wind', 'glocke', 'vogel'] }, wiese: { vogel: ['#5a8ad8', '#ffe0c0', '#ffb03a', '#3f68b8'], falter: ['#a8a090', '#8a7a68', '#6e6a7c', '#7a3a3a'], klein: 'hase', fisch: '#8a6a4a', ton: ['wind', 'wind', 'vogel'] },
   glut: { vogel: ['#d8583c', '#ffd8a8', '#ffb03a', '#9a3a34'], falter: ['#ffb04a', '#ff7a4a'], klein: 'echse', ton: ['wind', 'blubb', 'blubb'] }, koralle: { vogel: ['#ffffff', '#ffffff', '#ff9a3a', '#a8b8d0'], falter: ['#6fe0ff', '#ffb0d8', '#ffe27a'], klein: 'krabbe', fisch: '#5ab4f0', ton: ['welle', 'welle', 'moewe'] },
   kielholm: { vogel: ['#d8dce0', '#f0f0f0', '#e8a23a', '#8a94a0'], falter: null, klein: 'krabbe', fisch: '#8aa0b0', ton: ['welle', 'welle', 'moewe', 'wind', 'glocke'] },
@@ -92,7 +92,7 @@ function entdecken(W, id) {
 /* ---------- Alles zusammensetzen ---------- */
 const REGEN = ['hafen', 'wiese', 'koralle', 'dorf', 'kielholm']; PB.regen = id => { if (!REGEN.includes(id)) return [0, 0]; const p = PB.tag().p; if (id === 'kielholm') return [Math.max(sstep(.26, .3, p) * (1 - sstep(.46, .52, p)), sstep(.74, .78, p) * (1 - sstep(.86, .9, p)) * .8), 0]; return [sstep(.38, .4, p) * (1 - sstep(.46, .49, p)), sstep(.45, .5, p) * (1 - sstep(.55, .6, p))]; };
 PB.lb = { schwarm, kug, keg, VOGEL };
-PB.leben = async (W, atem) => {
+PB.leben = async (W, atem) => { if (W.c.buehne) return;
   const id = W.id, c = W.c, q = W.q, O = ORTE[id], tick = W.ticks, viel = q >= .5, H = W.hoehe, frei = (x, z, m = 1.6) => Math.hypot(x, z) < c.grenze - 2 && !W.nass(x, z, 1.02) && !W.kreise.some(k => Math.hypot(k[0] - x, k[1] - z) < k[2] + m * .4), platz = (x0, z0, a, b) => { for (let i = 0; i < 40; i++) { const w = R() * 6.283, r = a + R() * (b - a), x = x0 + Math.sin(w) * r, z = z0 + Math.cos(w) * r; if (frei(x, z)) return [x, z]; } return null; };
   await atem(.9);
   if (id === 'hafen') { wal(W, '#2c3448', '#7a7c90', 78, 9, 3.6); dorf(W); }

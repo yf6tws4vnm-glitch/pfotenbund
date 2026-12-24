@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '1.7.0';
+PB.VERSION = '1.8.0';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
@@ -72,7 +72,7 @@ const ROLLE = {
 const A = (n, el, rolle, rang, f, info, o = {}) => ({ n, el, rolle, rang, w: ROLLE[rolle][0].map(v => v * (1 + (rang - 1) * .5)), z: ROLLE[rolle][1].map(v => v * rang), f, info, rate: 1, ...o });
 PB.ARTEN = {
   Mondpfote: { n: 'Mondpfote', tier: true, el: 'Licht', rolle: 'angriff', w: [34, 14, 13, 9, 13, 9], z: [6, 2, 2.55, 1.7, 2.1, 1.6], f: { 1: 'mondkralle', 3: 'samtblick', 6: 'sternenschauer', 14: 'knurren', 20: 'lichtpfeil' }, info: 'Schnell und mutig. Ein eigenes Tier.' },
-  Sternpfote: { n: 'Sternpfote', tier: true, el: 'Licht', rolle: 'heiler', w: [38, 18, 10, 11, 9, 13], z: [6.6, 2.8, 1.85, 2, 1.5, 2.3], f: { 1: 'schnurren', 4: 'ansporn', 8: 'lichtpfeil', 13: 'weckruf', 18: 'morgenlied' }, info: 'Ruhig und fürsorglich. Ein eigenes Tier.' },
+  Sternpfote: { n: 'Sternpfote', tier: true, el: 'Licht', rolle: 'heiler', w: [38, 18, 13, 11, 9, 13], z: [6.6, 2.8, 1.74, 2, 1.5, 2.3], f: { 1: 'schnurren', 4: 'ansporn', 8: 'lichtpfeil', 13: 'weckruf', 18: 'morgenlied' }, info: 'Ruhig und fürsorglich. Ein eigenes Tier.' },
   Moosling: A('Moosling', 'Natur', 'ausgewogen', 1, { 1: 'rankenhieb', 6: 'blattwirbel', 12: 'steinhaut' }, 'Wächst gern auf warmen Steinen. Und auf Leuten, die zu lange liegen bleiben.', { rate: 1.1 }),
   Eulalei: A('Eulalei', 'Wind', 'tempo', 1, { 1: 'windschnitt', 8: 'sturmtanz', 14: 'samtblick' }, 'Weiß, wann du stirbst. Sagt es nicht. Schaut nur so.'),
   Pilzwicht: A('Pilzwicht', 'Schatten', 'panzer', 1, { 1: 'giftstaub', 5: 'sporen', 12: 'nachtstrahl' }, 'Wächst dort am besten, wo jemand liegt. Fragt sich, warum ihn keiner zum Picknick einlädt.'),
@@ -221,7 +221,9 @@ PB.CUPS = [
   { n: 'Frostpokal', ab: 4, taler: 1000, lohn: { band: 'glut' }, k: [[['Frostwelpe', 22], ['Schneehops', 22]], [['Mammulin', 23], ['Pingulin', 23], ['Pingulin', 23]], [['Greifling', 24], ['Mammulin', 24], ['Frostwelpe', 24]]] },
   { n: 'Sternenpokal', ab: 5, taler: 2500, lohn: { band: 'stern' }, k: [[['Runengolem', 29], ['Kristallkitz', 29], ['Mondmotte', 29]], [['Bluetenhirsch', 29], ['Greifling', 29], ['Phoenixkueken', 28]], [['Zwillingsfuchs', 32], ['Wellenschlange', 31], ['Runengolem', 31]]] }
 ];
-PB.KATZE1 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: 1, grund: '#f3e6d0', abz: '#46302c', bauch: '#fff8ec', nase: '#5e4644', auge: '#69b4f2' };
-PB.KATZE2 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: .84, grund: '#f6ead6', abz: '#5a4036', bauch: '#fffaf0', nase: '#6e5450', auge: '#86c6f7' };
-PB.AVATAR = { haut: '#ffd9bd', haar: '#3f4f8f', frisur: 'wild', jacke: '#f4f0e6', akzent: '#e2506a', hose: '#38405e', auge: '#d9713f' };
+PB.KATZE1 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: 1, statur: .86, krause: 1.15, grund: '#d9ccb8', abz: '#30221f', bauch: '#f7f1e6', nase: '#0f0909', auge: '#9ccbee' };
+PB.KATZE2 = { tier: 'Katze', fell: 'lang', muster: 'point', maske: .84, statur: 1.2, krause: .72, grund: '#e6ddd0', abz: '#463630', bauch: '#fbf8f2', nase: '#1c1210', auge: '#aed6f2' };
+/* Jede Frisur passt zu jedem Körper */
+PB.FRISUREN = { wild: 'Wild', kurz: 'Kurz', bob: 'Bob', lang: 'Lang', zopf: 'Zöpfe', dutt: 'Dutt' };
+PB.AVATAR = { haut: '#ffd9bd', haar: '#2f2430', frisur: 'wild', jacke: '#2a2830', akzent: '#8a1a26', hose: '#1e1c22', auge: '#d9713f', koerper: 'm', kopf: 'ohne', mal: 'ohne' };
 })();

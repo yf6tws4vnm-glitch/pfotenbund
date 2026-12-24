@@ -1,4 +1,4 @@
-/* Pfotenbund – Koop: Raum, gemeinsame Insel, gemeinsame Kämpfe, Tausch, Verschmelzung, Duell */
+/* Pawbound – Koop: Raum, gemeinsame Insel, gemeinsame Kämpfe, Tausch, Verschmelzung, Duell */
 (() => {
 'use strict';
 const T = THREE, PB = window.PB, N = PB.funk, UI = PB.ui, RG = PB.regeln, $ = s => document.querySelector(s), esc = UI.esc, KO = PB.koop = { P: null };
@@ -155,7 +155,7 @@ function zeigRaum() {
   const schluss = () => { raumBild = null; if (d.isConnected) UI.zu(); }; raumBild = fehler => {
     if (!d.isConnected) { raumBild = null; return; } if (N.an) { schluss(); return; } const k = [N.status, N.code, fehler].join(); if (k === alt) return; alt = k; r.innerHTML = ''; const c = d.querySelector('.raumcode'), tx = d.querySelector('.text'), h = d.querySelector('h2'), pu = d.querySelector('.punkte');
     if (!N.code) { h.textContent = fehler ? 'Hat nicht geklappt' : 'Verbindung beendet'; tx.textContent = fehler || ''; c.textContent = ''; pu.style.display = 'none'; kn('Noch einmal', () => { schluss(); KO.raum(); }, true); kn('Zurück', schluss, false, true); return; }
-    pu.style.display = ''; c.textContent = N.code; if (N.host) { h.textContent = 'Dein Raum'; tx.textContent = N.status === 'wartet' ? 'Gib diesen Code weiter. Ich warte auf deinen Mitspieler.' : 'Der Raum wird geöffnet …'; if (navigator.share) kn('Link teilen', () => navigator.share({ title: 'Pfotenbund', text: `Spiel mit mir Pfotenbund! Raumcode: ${N.code}`, url: link() }).catch(() => {}), true); kn('Link kopieren', async b => { try { await navigator.clipboard.writeText(link()); b.textContent = 'Kopiert ✓'; } catch { UI.meld('Kopieren geht hier nicht. Sag den Code einfach an.'); } }, !navigator.share); } else { h.textContent = 'Verbinde …'; tx.textContent = 'Ich suche den Raum. Das dauert meist nur ein paar Sekunden.'; }
+    pu.style.display = ''; c.textContent = N.code; if (N.host) { h.textContent = 'Dein Raum'; tx.textContent = N.status === 'wartet' ? 'Gib diesen Code weiter. Ich warte auf deinen Mitspieler.' : 'Der Raum wird geöffnet …'; if (navigator.share) kn('Link teilen', () => navigator.share({ title: 'Pawbound', text: `Spiel mit mir Pawbound! Raumcode: ${N.code}`, url: link() }).catch(() => {}), true); kn('Link kopieren', async b => { try { await navigator.clipboard.writeText(link()); b.textContent = 'Kopiert ✓'; } catch { UI.meld('Kopieren geht hier nicht. Sag den Code einfach an.'); } }, !navigator.share); } else { h.textContent = 'Verbinde …'; tx.textContent = 'Ich suche den Raum. Das dauert meist nur ein paar Sekunden.'; }
     kn(N.host ? 'Weiterspielen, Raum bleibt offen' : 'Im Hintergrund weitersuchen', schluss, false, true); kn('Abbrechen', () => { schluss(); N.trenne(); });
   }; raumBild();
 }
