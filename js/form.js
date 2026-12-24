@@ -233,6 +233,9 @@ PB.Rezept = class {
   P2(c, x, ...r) { return this.P(c, x, ...r).P(c, -x, ...r); }
   M(fn) { this.farben.push({ fn, immer: this.extra }); return this; }
   B(b, art, x, y, w, h, o = {}) { this.bilder.push({ b, art, x, y, w, h, ...o }); return this; }
+  /* Feste Zierteile an einem Knochen: fn(bau, auf) baut in Figurmaßen; auf.z(x, y) und auf.r(winkel, y) liefern die Oberfläche der Knochen in nur */
+  T(b, fn, nur = [b]) { (this.teile ||= []).push({ b, fn, nur }); return this; }
+  T2(b, fn) { const s = b.slice(0, -1) + 'R'; return this.T(b, (B, o) => fn(B, o, 1)).T(s, (B, o) => fn(B, o, -1)); }
   B2(b, art, x, y, w, h, o = {}) { return this.B(b, art, x, y, w, h, o).B(b, art, -x, y, w, h, { ...o, yaw: -(o.yaw || 0), dreh: -(o.dreh || 0), flip: true }); }
 };
 
@@ -343,6 +346,12 @@ const anzug = (ja, schlips, nadel, orden) => bild('a' + ja + schlips + nadel + (
   if (orden) for (let i = 0; i < 9; i++) { const x = 288 + i % 3 * 30, y = 150 + Math.floor(i / 3) * 58; g.fillStyle = ['#a8242f', '#3a6ab0', '#3a8a5a', '#8a4ab0'][i * 5 % 4]; g.fillRect(x - 9, y - 22, 18, 24); g.fillStyle = i % 2 ? '#e8b83a' : '#d8d8e0'; g.strokeStyle = '#3a2408'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 7 : 15, w = k * Math.PI / 5; g.lineTo(x + Math.sin(w) * r, y + 14 - Math.cos(w) * r); } g.closePath(); g.fill(); g.stroke(); }
 });
 
+/* Zierteile: Brillen, Ketten, Nieten. Zu fein für das weiche Körpernetz, deshalb echte kleine Formen, die auf der Oberfläche aufliegen */
+let zierMat, zierRand, zierGlut;
+function zierGeo(R, q, kn) {
+  const PR = R.prims.filter(p => q.nur.includes(p.bn)), strahl = (x, y, z, dx, dz, l) => { let t = 0; for (let i = 0; i < 60 && t < l; i++) { const f = feld(PR, x + dx * t, y, z + dz * t); if (f < .001) return t; t += Math.max(.001, f * .85); } return null; };
+  const auf = { z: (x, y, sonst = 0) => { const t = strahl(x, y, .6, 0, -1, 1); return t === null ? sonst : .6 - t; }, r: (w, y, sonst = .08) => { const s = Math.sin(w), c = Math.cos(w), t = strahl(s * .5, y, c * .5, -s, -c, .5); return t === null ? sonst : .5 - t; } }, b = new PB.Bau(); b.still = 1; /* Zufallsfolge der Welt nicht verschieben */ q.fn(b, auf); const fertig = L => { if (!L.length) return null; const g = PB.fuege(L); g.translate(-kn[2], -kn[3], -kn[4]); return g; }; return { fest: fertig(b.L), glut: fertig(b.G) };
+}
 function decalGeo(R, d, kp) {
   const n = d.n || 9, yaw = d.yaw || 0, cs = Math.cos(yaw), sn = Math.sin(yaw), cd = Math.cos(d.dreh || 0), sd = Math.sin(d.dreh || 0), P = [], U = [], ind = [], PR = R.prims.filter(p => p.bn === d.b);
   for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
@@ -393,7 +402,7 @@ PB.Figur = class {
         }
       };
       c = { geo: PB.netz(R.prims, R.h * (PB.grob || 1), male, R.kn.length, R.tau), dec: R.bilder.map(d => decalGeo(R, d, R.kn[map[d.b]].slice(2))) };
-      if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (key) geoCache.set(key, c);
+      c.teile = (R.teile || []).map(q => zierGeo(R, q, R.kn[map[q.b]])); if (R.nor) glaette(c.geo, R); c.fell = R.fell ? buesche(c.geo, R) : c.geo; if (key) geoCache.set(key, c);
     }
     this.bones = R.kn.map(([n, p, x, y, z]) => { const b = new T.Bone(); b.name = n; const q = p ? R.kn[map[p]] : [0, 0, 0, 0, 0]; b.position.set(x - q[2], y - q[3], z - q[4]); b.userData.p0 = b.position.clone(); return b; });
     R.kn.forEach(([, p], i) => p && this.bones[map[p]].add(this.bones[i]));
@@ -408,7 +417,7 @@ PB.Figur = class {
     m.updateMatrixWorld(true); k.updateMatrixWorld(true); sk.calculateInverses(); m.bind(sk, m.matrixWorld); k.bind(sk, k.matrixWorld);
     this.augen = [];
     R.bilder.forEach((d, i) => {
-      if (d.art === 'mantel') { const e = new T.Mesh(c.dec[i], PB.toon({ map: d.schlips ? anzug(d.f, d.schlips, d.nadel, d.orden) : mantel(d.f, d.hemd, d.metall), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, figur: 1, malen: 0, rim: .1 })); e.renderOrder = 2; this.k(d.b).add(e); return; }
+      if (d.art === 'mantel') { const e = new T.Mesh(c.dec[i], PB.toon({ map: d.maler ? d.maler() : d.schlips ? anzug(d.f, d.schlips, d.nadel, d.orden) : mantel(d.f, d.hemd, d.metall), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, figur: 1, malen: 0, rim: .1 })); e.renderOrder = 2; this.k(d.b).add(e); return; }
       const map = d.art === 'auge' ? auge(d.f, '', d.lid || '#1a1020', d.stil || '') : d.art === 'rot' ? roete : d.art === 'zeichen' ? zeichen(d.f) : schnauze(d.f || '#d9848a', d.strich || '#2b1d2e', d.form || 'nase');
       const e = new T.Mesh(c.dec[i], new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, side: T.DoubleSide }));
       e.renderOrder = 2; this.k(d.b).add(e);
@@ -419,6 +428,7 @@ PB.Figur = class {
       z.position.copy(a).add(b).multiplyScalar(.5).sub(new T.Vector3(q[2], q[3], q[4])); z.scale.y = a.distanceTo(b); z.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize()); this.k(h.k).add(z);
     }
     for (const q of R.kugeln) { const p = R.kn[map[q.k]], o = PB.teil(new T.SphereGeometry(q.r, 16, 12), q.c, .007); o.position.set(q.p[0] - p[2], q.p[1] - p[3], q.p[2] - p[4]); this.k(q.k).add(o); const s = new T.Mesh(new T.SphereGeometry(q.r * .3, 8, 6), new T.MeshBasicMaterial({ color: '#4a2a2a' })); s.position.set(0, -q.r * .35, q.r * .85); o.add(s); }
+    c.teile.forEach((q, i) => { const k = this.k(R.teile[i].b); if (q.fest) { const e = new T.Mesh(q.fest, zierMat ||= PB.toon({ vertexColors: true, figur: 1, malen: 0, rim: .3 })); e.castShadow = true; k.add(e, new T.Mesh(q.fest, zierRand ||= PB.kontur(.0035, '#140e10', 0, 1))); } if (q.glut) k.add(new T.Mesh(q.glut, zierGlut ||= new T.MeshBasicMaterial({ vertexColors: true }))); });
     this.t = Math.random() * 9; this.zust = 'ruhe'; this.zt = 0; this.tempo = 0; this.blinz = 1 + Math.random() * 3; this.blitz = 0; this.auge('');
   }
   auge(z) { if (this.az === z) return; this.az = z; for (const { e, d } of this.augen) e.material.map = auge(d.f, z, z ? (d.lid || '#1a1020') : '#1a1020', d.stil || ''); }
@@ -439,7 +449,7 @@ PB.Figur = class {
     } else if (R.gang === 'zwei') {
       this.dreh('beinL', s(g) * f * .85); this.dreh('beinR', -s(g) * f * .85); this.dreh('armL', -s(g) * f * .8, 0, .1 + s(t * 2) * .03); this.dreh('armR', s(g) * f * .8, 0, -.1 - s(t * 2) * .03);
       y = Math.abs(s(g)) * .05 * f; this.dreh('brust', f * .12, s(g) * .1 * f, 0); this.dreh('kopf', s(t * 1.2) * .03 - f * .08, s(t * .5) * .12 * (1 - f), s(t * .8) * .03);
-      this.dreh('schw1', 0, s(t * 2) * .2); this.dreh('schw2', 0, s(t * 2 - .8) * .3); const fl = s(t * (z === 'ruhe' ? 3 : 9)) * .3; this.dreh('flL', 0, fl, .1 + fl * .5); this.dreh('flR', 0, -fl, -.1 - fl * .5);
+      this.dreh('schw1', 0, s(t * 2) * .2); this.dreh('schw2', 0, s(t * 2 - .8) * .3); /* Umhang weht beim Laufen, Aufziehschlüssel dreht sich */ this.dreh('umh1', .05 + f * .5 + s(t * 2.3) * .035, 0, s(t * 1.1) * .03); this.dreh('umh2', f * .22 + s(t * (2.3 + f * 6) - .9) * (.05 + f * .09)); this.dreh('dreh1', 0, 0, t * (1.2 + f * 3)); const fl = s(t * (z === 'ruhe' ? 3 : 9)) * .3; this.dreh('flL', 0, fl, .1 + fl * .5); this.dreh('flR', 0, -fl, -.1 - fl * .5);
     } else if (R.gang === 'schweb') {
       y = (R.tief ? .02 : .22) + s(t * 1.8) * .09; sq = 1 + s(t * 3.6) * .045; rx = f * .2;
       for (let i = 0; i < 8; i++) this.dreh('ar' + i, s(t * 2.6 + i) * .22, 0, s(t * 2.2 + i * 1.7) * .22);

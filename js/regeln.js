@@ -187,7 +187,10 @@ RG.lohn = S => { let xp = 0, taler = 0; for (const u of S.E) if (u.seite === 1) 
 /* ---------- Prüfung fremder Daten (vom Mitspieler) ---------- */
 const farbe = (c, d) => /^#[0-9a-f]{6}$/i.test(c) ? c : d, zahl = (v, a, b, d) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : d, text = (t, n) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, '').slice(0, n);
 RG.text = text; RG.zahl = zahl;
-RG.sauberAvatar = a => { const D = PB.AVATAR, o = {}; for (const k of ['haut', 'haar', 'jacke', 'akzent', 'hose', 'auge']) o[k] = farbe(a?.[k], D[k]); o.frisur = Object.hasOwn(PB.FRISUREN, String(a?.frisur)) ? a.frisur : D.frisur; o.koerper = a?.koerper === 'm' || a?.koerper === 'w' ? a.koerper : ['lang', 'zopf', 'dutt', 'bob'].includes(o.frisur) ? 'w' : 'm'; o.kopf = ['kapuze', 'brille', 'gasmaske', 'zylinder', 'helm', 'pelz'].includes(a?.kopf) ? a.kopf : 'ohne'; o.mal = ['narbe', 'russ', 'blut', 'klappe'].includes(a?.mal) ? a.mal : 'ohne'; return o; };
+RG.sauberAvatar = a => { const D = PB.AVATAR, o = {}; for (const k of ['haut', 'haar', 'jacke', 'akzent', 'hose', 'auge']) o[k] = farbe(a?.[k], D[k]); o.frisur = Object.hasOwn(PB.FRISUREN, String(a?.frisur)) ? a.frisur : D.frisur; o.koerper = a?.koerper === 'm' || a?.koerper === 'w' ? a.koerper : ['lang', 'zopf', 'dutt', 'bob'].includes(o.frisur) ? 'w' : 'm'; o.kopf = ['kapuze', 'brille', 'gasmaske', 'zylinder', 'helm', 'pelz'].includes(a?.kopf) ? a.kopf : 'ohne'; o.mal = ['narbe', 'russ', 'blut', 'klappe'].includes(a?.mal) ? a.mal : 'ohne';
+  /* Kleidung: nur bekannte Stücke. Was der Grundkleidung entspricht, bleibt weg, damit alte Figuren genau gleich bleiben */
+  for (const [p, L] of Object.entries(PB.KLEIDUNG || {})) { const w = String(a?.[p]); if (p === 'kopf') { if (Object.hasOwn(L, w)) o.kopf = w; } else if (Object.hasOwn(L, w) && w !== PB.KLEIDGRUND[p]) o[p] = w; const q = PB.KLEIDFARBE[p]; if (!Object.hasOwn(D, q)) { const f = farbe(a?.[q], ''); if (f) o[q] = f; } }
+  return o; };
 /* ---------- Handelspaket: { m: Monster oder null, taler, d: { Ding: Anzahl }, b: { Halsband: Anzahl } } ---------- */
 RG.leeresPaket = () => ({ m: null, taler: 0, d: {}, b: {} });
 RG.paketLeer = p => !p.m && !p.taler && !Object.keys(p.d).length && !Object.keys(p.b).length;

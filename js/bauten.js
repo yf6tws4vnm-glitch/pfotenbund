@@ -12,7 +12,7 @@ PB.lichtTick = () => { const n = U.uNacht.value; LICHT.color.setRGB(lerp(.8, 2.6
 class Bau {
   constructor() { this.L = []; this.G = []; }
   t(geo, f, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, o = {}) {
-    const g = geo.clone(), M = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), Array.isArray(o.s) ? new T.Vector3(...o.s) : new T.Vector3(1, 1, 1).multiplyScalar(o.s || 1)); g.applyMatrix4(M); g.computeBoundingBox(); const { min, max } = g.boundingBox, p = g.attributes.position, C = [], c = F(f), h = max.y - min.y || 1, v = .93 + rnd() * .12;
+    const g = geo.clone(), M = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz, 'YXZ')), Array.isArray(o.s) ? new T.Vector3(...o.s) : new T.Vector3(1, 1, 1).multiplyScalar(o.s || 1)); g.applyMatrix4(M); g.computeBoundingBox(); const { min, max } = g.boundingBox, p = g.attributes.position, C = [], c = F(f), h = max.y - min.y || 1, v = this.still ? 1 : .93 + rnd() * .12;
     for (let i = 0; i < p.count; i++) { const k = o.licht ? 1 : v * lerp(.8, 1.06, (p.getY(i) - min.y) / h); C.push(c.r * k, c.g * k, c.b * k); } g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.ohneBild = 1; (o.licht ? this.G : this.L).push(g); return this;
   }
   box(f, w, h, d, x, y, z, rx, ry, rz, o) { return this.t(new T.BoxGeometry(w, h, d), f, x, y, z, rx, ry, rz, o); }

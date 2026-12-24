@@ -1,0 +1,11 @@
+/* Prüfhilfe: await kleiderschau('oben') zeigt alle Stücke eines Platzes für beide Körper im Hochformat. o: ids, k, av, dreh, b, h, zust, lauf, von, bis (Ausschnitt in Metern) */
+(() => {
+const T = THREE; let R;
+window.schau2 = async (L, o = {}) => {
+  const B = o.b || 158, H = o.h || 262, von = o.von ?? -.04, bis = o.bis ?? 1.86; document.querySelector('#galerie')?.remove(); const d = document.createElement('div'); d.id = 'galerie'; d.style.cssText = 'position:fixed;inset:0;z-index:999;background:#2a2830;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;overflow:auto;color:#fff;font:11px sans-serif'; document.body.append(d);
+  R ||= new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(B * 2, H * 2, false); const S = new T.Scene(); S.background = new T.Color(o.grund || '#77747f'); const h = new T.HemisphereLight('#dfe4f0', '#5a5260', 1.7), s = new T.DirectionalLight('#fff2e0', 1.7); s.position.set(3, 5, 6); S.add(h, s);
+  for (const m of L) { const f = PB.mensch(PB.regeln.sauberAvatar(m.avatar)); if (o.lauf) { f.tempo = o.lauf; for (let i = 0; i < 9; i++) f.tick(.05); } else f.tick(.01); if (o.zust) { f.setze(o.zust); for (let i = 0; i < 12; i++) f.tick(.03); } S.add(f.g); f.g.rotation.y = o.dreh ?? .45; const g = f.innen.children.find(q => q.isSkinnedMesh).geometry, C = new T.PerspectiveCamera(20, B / H, .1, 60), mi = (von + bis) / 2, ab = (bis - von) / 2 / Math.tan(Math.PI / 18); C.position.set(0, mi + ab * .1, ab); C.lookAt(0, mi, 0); R.render(S, C); const c = document.createElement('canvas'); c.width = B; c.height = H; c.getContext('2d').drawImage(R.domElement, 0, 0, B, H); const e = document.createElement('div'); e.append(c, document.createElement('br'), m.t + ' ' + Math.round(g.attributes.position.count / 1000) + 'k'); d.append(e); f.weg(); await new Promise(q => setTimeout(q)); }
+  return L.length;
+};
+window.kleiderschau = (p, o = {}) => { const L = []; for (const id of o.ids || Object.keys(PB.KLEIDUNG[p])) for (const k of o.k || ['m', 'w']) L.push({ avatar: { ...PB.AVATAR, haar: '#8a4f28', jacke: '#4a5e7a', akzent: '#a8343a', hose: '#3a3a4a', frisur: k === 'm' ? 'kurz' : 'bob', koerper: k, [p]: id, ...o.av }, t: id + ' ' + k }); return schau2(L, o); };
+})();

@@ -18,6 +18,7 @@ AB.ganz = (o, s) => {
 
 /* ---------- Läden: eine Theke, ein Ankauf ---------- */
 AB.theke = async (titel, waren, text = '') => {
+  waren = waren.map(w => ({ ...w, preis: PB.kleider.preis(w.preis) }));
   for (;;) {
     const s = st(), i = await UI.wahl({ titel, text: `${text}<p class="lohn"><b>${s.taler}</b> Taler</p>`, breit: true, zurueck: 'Weitergehen', opt: waren.map(w => { const d = w.b ? BAENDER[w.b] : DINGE[w.k]; return { t: d.n, info: `${d.info} · du hast ${w.b ? s.baender[w.b] || 0 : s.beutel[w.k] || 0}`, rechts: `<span class="preis">${w.preis}</span>`, aus: s.taler < w.preis }; }) }); if (i < 0) { SP().sichere(); return; }
     const w = waren[i]; s.taler -= w.preis; if (w.b) s.baender[w.b] = (s.baender[w.b] || 0) + 1; else s.beutel[w.k] = (s.beutel[w.k] || 0) + 1; PB.ton.fx('taler'); UI.meld((w.b ? BAENDER[w.b] : DINGE[w.k]).n + ' gekauft'); SP().sichere();
@@ -96,9 +97,10 @@ const plaetze = W => {
 
 /* ---------- Reiten ---------- */
 const reiter = () => st()?.team.findIndex(m => ARTEN[m.art].reit) ?? -1;
-const rueckenHoehe = f => { if (f.sattel !== undefined) return f.sattel; let y = 0; const b = new T.Vector3(); f.innen.traverse(o => { const p = o.isSkinnedMesh && o.geometry.attributes.position; if (!p) return; for (let i = 0; i < p.count; i += 2) { b.fromBufferAttribute(p, i); if (Math.abs(b.x) < .1 && b.z > -.22 && b.z < .1) y = Math.max(y, b.y); } }); const k = f.innen.scale.y * f.g.scale.y; return f.sattel = Math.min(2.4, y * k); };
+/* Sattelplatz [z, y] ohne Maßstab: tiefste freie Stelle auf dem Rücken. So sitzt niemand auf Bäumen, Kristallen oder dem Kopf des Tiers */
+const sattel = f => { if (f.sattel) return f.sattel; const P = {}, b = new T.Vector3(); f.innen.traverse(o => { const p = o.isSkinnedMesh && o.geometry.attributes.position; if (!p) return; for (let i = 0; i < p.count; i += 2) { b.fromBufferAttribute(p, i); if (Math.abs(b.x) < .1 && b.z > -.36 && b.z < .46) { const z = Math.round(b.z * 10); P[z] = Math.max(P[z] || 0, b.y); } } }); let best = null; for (let z = -3; z <= 3; z++) { if (!P[z]) continue; const w = Math.max(P[z], P[z + 1] || 0) + Math.abs(z + 1) * .06; if (!best || w < best[2]) best = [z / 10, P[z], w]; } return f.sattel = best || [0, .6]; };
 /* setzt eine Figur auf den Rücken ihres Reittiers; auch für den Mitspieler */
-AB.aufsitzen = (fig, tier, dt) => { const g = fig.g, q = tier.g; q.position.copy(g.position); q.rotation.y = g.rotation.y; tier.tempo = fig.tempo; fig.setze('reit'); fig.sitzH = rueckenHoehe(tier) / (fig.innen.scale.y * g.scale.y || 1) - .4 + Math.abs(Math.sin(tier.t * 9)) * .05 * Math.min(1, fig.tempo / 3); };
+AB.aufsitzen = (fig, tier, dt) => { const g = fig.g, q = tier.g, [z, y] = sattel(tier), k = tier.innen.scale.y * q.scale.y, r = g.rotation.y; q.position.copy(g.position); q.position.x -= Math.sin(r) * z * k; q.position.z -= Math.cos(r) * z * k; q.rotation.y = r; tier.tempo = fig.tempo; fig.setze('reit'); fig.sitzH = Math.min(2.4, y * k) / (fig.innen.scale.y * g.scale.y || 1) - .4 + Math.abs(Math.sin(tier.t * 9)) * .05 * Math.min(1, fig.tempo / 3); };
 AB.reitet = () => { const s = st(); if (!s?.reit) return -1; const i = reiter(); return i; };
 AB.reiten = an => { const s = st(), S = SP(), i = reiter(); if (i < 0) { s.reit = 0; } else s.reit = an ?? !s.reit ? 1 : 0; if (!s.reit) { S.held?.setze('ruhe'); } else if (S.W) { PB.ton.fx('boing'); PB.fx.stoss(S.W.s, S.held.g.position.clone().add(V(0, .4, 0)), '#ffffff', 'rund', 8, { kraft: 1.8, dauer: .5 }); UI.meld(`Du reitest auf ${s.team[i].name}.`); } reitKnopf(); };
 const reitKnopf = AB.reitKnopf = () => { const k = $('#reitknopf'); if (!k) return; k.style.display = reiter() >= 0 ? '' : 'none'; k.classList.toggle('rot', !!st()?.reit); };

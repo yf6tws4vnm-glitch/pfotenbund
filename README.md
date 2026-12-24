@@ -27,6 +27,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Kampfeffekte:** 24 eigene Schauspiele, von der brechenden Flutwelle über Dornenranken und Klagegeister bis zum Meteorhagel, in den Farben des Elements und mit der Stärke der Attacke wachsend. Dazu Kamerafahrten, Zeitlupe beim letzten Treffer, Auftritte der Wächter und eine Siegszene. Wem das zu viel ist, stellt unter „Einstellungen“ auf „Ruhig“
 - **Drei Schurkenvereine:** „Die Große Gala“, „Der Eiserne Stuhl“ und „Die Lächelnde Stunde“ wollen die ganze Welt. Sie hängen Fahnen auf, schikanieren die Leute und stellen Schandmale hin, die man umwerfen kann. Je drei Posten, eine rechte Hand, ein Hauptquartier und ein Endgegner, auch zu zweit. Alle Figuren sind erfunden
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
+- **Kleidung:** 87 Stücke für Kopf, Gesicht, Hals, Oberkörper, Beine, Füße, Hände und Rücken, fast alle frei färbbar und für jeden Körper. Sieben Schneidereien und fünf Händler verkaufen je eigene Ware, manches liegt in Truhen oder bleibt von Wächtern übrig. Kleine Vorteile je Stück, dazu sieben Garnituren. Der Mitspieler sieht alles sofort
 - **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
 - **Ein Tier zu Beginn:** du wählst Mochi oder Sora oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Beide Katzen sind einmalig: Die zweite sitzt bei der Großen Gala im goldenen Käfig und muss befreit werden. Mit jedem besiegten Wächter darf ein weiteres eigenes Tier dazukommen
 - Läuft auf iPhone, Android und Computer, hochkant und quer, nach dem ersten Laden auch ohne Netz (allein)
@@ -67,6 +68,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
 | `js/glanz.js` | bewegtes Licht mit Schatten, Nässe, Spiegelbild, Gewitter |
 | `js/gelaende.js`, `js/ausguck.js` | Hügel und Kuppen; Ausgucke mit Rundblick |
+| `js/kleidung.js`, `js/schrank.js` | Kleidungsstücke und Garnituren; Kleiderschrank, Wirkung, Schneidereien |
 | `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |
 | `js/netz.js` | Direktverbindung zweier Geräte (WebRTC) |
