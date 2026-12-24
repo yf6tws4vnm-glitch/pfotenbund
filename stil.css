@@ -151,3 +151,4 @@ body.fenster #stick,body.kampf #stick{display:none!important}
 /* Unterlinden */
 .wuerfel{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:8px 0}.wuerfel svg{width:44px;height:44px;animation:wurf .28s ease-out}.wuerfel svg:nth-child(odd){rotate:-5deg}.wuerfel svg:nth-child(3n){rotate:6deg}@keyframes wurf{from{transform:translateY(-14px) rotate(-70deg)}}.akte{width:100%;border-collapse:collapse;font-size:15px}.akte td{padding:5px 4px;border-bottom:2px solid var(--papier2)}.akte td+td{text-align:right}
 .tiefe{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0}.tiefe b{font-size:14px}
+.preis.marke::after{content:' ☠'}

@@ -8,6 +8,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **58 Monsterarten** im Pfotenbuch, darunter acht Legenden mit eigenen Rätseln, dazu Entwicklungen, Eier, Schwärme und schillernde Exemplare
 - **Dorfleben:** Bewohner mit Tagesablauf, Aufträge, Angeln, Reiten, Läden, Händler auf jeder Insel und ein Wanderhändler
 - **Unterlinden:** Kneipe, Amt für Abgänge, Würfeltisch, Briefe der Toten an ihre Familien und „Der Abstieg“: Kämpfe ohne Heilung, aufhören oder alles verlieren
+- **Kopfgeld:** 15 entlaufene Tote mit Eigenarten (Dornen, Blutdurst, Untot …) auf allen Inseln, Totenmarken und dauerhafte Verträge beim Amt
 - **Koop überall:** Ein Gerät öffnet einen Raum, das andere gibt den sechsstelligen Code ein. Gemeinsam erkunden und kämpfen, tauschen und handeln, Freundschaftsduell, gemeinsame Verschmelzung.
 - **Tier-Werkstatt:** eigene Katzen, Hunde und Hasen nach Foto bauen
 - Läuft auf iPhone, Android und Computer, hochkant und quer, nach dem ersten Laden auch ohne Netz (allein)
@@ -38,6 +39,8 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/geschichte.js`, `js/duester.js` | Geschichte, Zählbuch, Entscheidungen, Enden, düstere Orte |
 | `js/dorf.js`, `js/leben.js` | Lindental mit Tagesablauf, Tiere, Reisende |
 | `js/unterlinden.js` | die Stadt unter dem offenen Grab, Briefe, Abstieg, Einundzwanzig |
+| `js/kopfgeld.js` | Steckbriefe, Eigenarten, Totenmarken, Verträge |
+| `js/licht.js` | Lichtkarte: Laternen, Fenster, Feuer und Lava beleuchten die Umgebung; Fackeln |
 | `js/legenden.js`, `js/markt.js`, `js/lexikon.js` | Legenden, Händler, Pfotenbuch |
 | `js/abenteuer.js` | Angeln, Reiten, Eier, Herausforderer, Tauschhof |
 | `js/tasten.js`, `js/einstellungen.js` | A/B-Tasten, Steuerkreuz, Controller, Einstellungen |

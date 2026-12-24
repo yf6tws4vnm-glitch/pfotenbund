@@ -100,7 +100,7 @@ const SPIEL = {
       else { e.L.length > 1 ? kam() : kam(nah(z, 4.4)); const f = { schlaf: ['#b9a4ff', 'ring'], gift: ['#b06ad8', 'tropfen'], mut: ['#ffb84a', 'flamme'], panzer: ['#8fd0ff', 'ring'], schwach: ['#8a7ab0', 'bogen'] }[F.st]; e.L.forEach(l => { const q = stand(l); if (!q) return; fx.stoss(E.s, mitte(q), f[0], f[1], 9, { kraft: 1, hoch: 1.3, schwer: -.2, dauer: .9 }); zahl(q, l.ok ? PB.STATUS[F.st] : 'Widersteht', 'wort'); }); }
       karten(); await warte(430);
     }
-    if (e.nach) { const q = stand(e.nach); if (q) { zahl(q, 'Geschwächt', 'wort'); fx.stoss(E.s, mitte(q), '#9fe4ff', 'kristall', 8, { kraft: 1.4, hoch: 1, dauer: .8 }); } await warte(260); } await warte(120); kam(); karten();
+    if (e.nach) { const q = stand(e.nach); if (q) { zahl(q, e.wort || 'Geschwächt', 'wort'); fx.stoss(E.s, mitte(q), e.wort ? '#e0203a' : '#9fe4ff', e.wort ? 'rund' : 'kristall', e.wort ? 14 : 8, { kraft: 1.4, hoch: 1, dauer: .8 }); } await warte(260); } await warte(120); kam(); karten();
   },
   async stand(e) { const u = stand(e); if (u && u.kp > 0 && u.f.zust === 'ko') steht(u); }, async ende() {}
 };
