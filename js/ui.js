@@ -45,7 +45,7 @@ let teamHtml = ''; UI.team = (t, dran = -1, kampf) => { const h = t.map((m, i) =
 UI.meld = (t, d = 2800) => { const L = $('#meldungen'); while (L.children.length > 3) L.firstChild.remove(); const e = el(`<div class="meld" style="animation-duration:${d}ms">${esc(t)}</div>`); L.append(e); setTimeout(() => e.remove(), d); };
 /* Ortsname groß im Bild, wenn man irgendwo ankommt */
 let ortZ = 0; UI.ort = (name, unter = '') => { document.querySelector('.ortsname')?.remove(); clearTimeout(ortZ); const e = el(`<div class="ortsname" role="status"><b>${esc(name)}</b>${unter ? `<small>${esc(unter)}</small>` : ''}</div>`); document.body.append(e); ortZ = setTimeout(() => e.remove(), 3700); };
-UI.blende = async (an, weiss) => { const b = $('#blende'); b.classList.toggle('weiss', !!weiss); b.classList.toggle('weg', !an); await new Promise(r => setTimeout(r, 420)); };
+UI.blende = async (an, weiss, ms = 400) => { const b = $('#blende'); b.style.transitionDuration = ms + 'ms'; b.classList.toggle('weiss', !!weiss); b.classList.toggle('weg', !an); await new Promise(r => setTimeout(r, ms + 20)); };
 UI.laden = (p, name) => { const l = $('#laden'); if (p === false) { l.style.display = 'none'; return; } l.style.display = 'flex'; if (name) l.querySelector('b').textContent = name; l.querySelector('i').style.width = Math.round(p * 100) + '%'; };
 
 /* ---------- Fenster ---------- */

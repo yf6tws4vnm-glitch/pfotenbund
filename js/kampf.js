@@ -3,8 +3,17 @@
 'use strict';
 const T = THREE, PB = window.PB, UI = PB.ui, $ = s => document.querySelector(s), { FAEH, ELEMENTE, ARTEN, DINGE, fx } = PB, RG = PB.regeln, SK = PB.spektakel, GB = PB.gebaerden;
 const V = (x, y, z) => new T.Vector3(x, y, z), zuf = (a, b) => a + Math.random() * (b - a);
-const K = PB.kampf = { tempo: 1, aktiv: false, cam: { p: V(0, 3, 10), z: V(0, 1, 0) } }; let E, tweens = [], schock = 0, kippe = 0, kippZ = 0, camZ = K.cam;
-const warte = ms => new Promise(r => setTimeout(r, ms / K.tempo)), tween = (ms, f) => new Promise(ok => tweens.push({ t: 0, d: ms / 1000, f, ok }));
+let grund = 1, eile = false; const EILE = 4, K = PB.kampf = { get tempo() { return Math.min(8, grund * (eile ? EILE : 1)); }, set tempo(v) { grund = v; }, aktiv: false, cam: { p: V(0, 3, 10), z: V(0, 1, 0) } }; let E, tweens = [], schock = 0, kippe = 0, kippZ = 0, camZ = K.cam;
+/* Wartezeiten merken sich, wie lange sie noch dauern: Wer auf den Bildschirm tippt, verkürzt auch die gerade laufende */
+let harrt = new Set(); const warte = ms => new Promise(r => { const q = { bis: performance.now() + ms / K.tempo, r: () => { harrt.delete(q); r(); } }; q.uhr = setTimeout(q.r, ms / K.tempo); harrt.add(q); });
+/* Antippen, während die Tiere kämpfen: Der Rest bis zum nächsten Befehl läuft viermal so schnell */
+K.eile = () => { if (!E || !E.spielt || eile) return false; const alt = K.tempo; eile = true; const f = alt / K.tempo, t = performance.now(); for (const q of harrt) { clearTimeout(q.uhr); const rest = Math.max(0, q.bis - t) * f; q.bis = t + rest; q.uhr = setTimeout(q.r, rest); } K.zeigTempo(); $('#eile')?.remove(); try { localStorage.setItem('pfotenbund-eile', 9); } catch {} return true; };
+const ruhig = () => { eile = false; $('#eile')?.remove(); K.zeigTempo(); };
+/* Der Hinweis erscheint in den ersten Kämpfen, bis man es einmal benutzt hat */
+const eileTipp = () => { let n = 9; try { n = +localStorage.getItem('pfotenbund-eile') || 0; if (n < 4) localStorage.setItem('pfotenbund-eile', n + 1); } catch {} if (n < 4 && !$('#eile')) $('#kampf').append(UI.el(`<div id="eile">${document.body.classList.contains('touch') ? 'Tippen' : 'Klicken'}: schneller</div>`)); };
+addEventListener('pointerdown', x => { if (E?.spielt && !UI.offen() && !x.target.closest?.('button,#fenster')) K.eile(); });
+addEventListener('keydown', x => { if (E?.spielt && !x.repeat && !UI.offen() && /^(Enter|Space)$/.test(x.code)) K.eile(); });
+const tween = (ms, f) => new Promise(ok => tweens.push({ t: 0, d: ms / 1000, f, ok }));
 /* Unterkante von Meldung und Tempo-Knopf: Darunter beginnen die Schilder der Gegner. Misst auch nach, wenn Text oder Schrift wachsen */
 const mess = () => { K.unten = Math.max(...['#sprech', '#tempo'].map(q => $(q)?.getBoundingClientRect().bottom || 0)); /* Gegnerschilder beginnen rechts neben den Teamkarten */ const t = $('#team')?.getBoundingClientRect(); K.links = t?.width ? t.right + 6 : 0; document.documentElement.style.setProperty('--kl', (K.links || 160) + 'px'); }; if (window.ResizeObserver) { const o = new ResizeObserver(mess); for (const q of ['#sprech', '#tempo', '#team']) { const e = $(q); if (e) o.observe(e); } }
 const sag = t => { const s = $('#sprech'); s.textContent = t; mess(); }, U = id => E.U.find(u => u.id === id), lebt = L => L.filter(u => u.kp > 0 && !u.weg), mitte = u => { const p = u.f.g.position.clone(); p.y += u.hoch * .55; return p; };
@@ -103,7 +112,7 @@ const wen = async (L, kopf, el, spur, bricht_) => { if (L.length === 1) return L
 const glasInfo = g => { const L = new Set(); for (const u of lebt(E.links.filter(u => u.mein))) for (const f of u.m.faeh) { const F = FAEH[f], k = F && (F.art === 'phys' || F.art === 'mag') && RG.reaktion(g, RG.elVon(u, f)); if (k) L.add(`${F.n}: ${PB.REAKTION[k].n}`); } return L.size ? `Danach löst dein Team aus: ${[...L].join(', ')}` : `Spur: ${g}. Dein Team hat gerade kein passendes zweites Element.`; };
 /* Lohnt sich die Attacke? 1 = gegen jemanden sehr wirksam, -1 = gegen alle kaum */
 const trifft = (u, f) => { const F = FAEH[f], el = RG.elVon(u, f); if (!el || F.art !== 'phys' && F.art !== 'mag') return 0; const W = lebt(E.rechts).map(q => PB.wirkung(el, q.m.el)); return W.some(w => w > 1) ? 1 : W.length && W.every(w => w < 1) ? -1 : 0; };
-async function plane() { E.plant = true; const s = E.S.siegel; E.sg = s ? { u: s.u, n: s.n, L: [...s.L] } : null; E.vor = null; if (E.spaet) { const d = E.spaet; E.spaet = null; K.vorhaben(d); } try { return await planen(); } finally { if (E) E.plant = false; } }
+async function plane() { ruhig(); E.spielt = false; E.plant = true; const s = E.S.siegel; E.sg = s ? { u: s.u, n: s.n, L: [...s.L] } : null; E.vor = null; if (E.spaet) { const d = E.spaet; E.spaet = null; K.vorhaben(d); } try { return await planen(); } finally { if (E) E.plant = false; } }
 /* „Licht, Eis und ein einfacher Angriff“ */
 const reihe = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' und ' + L[L.length - 1] : L[0] || '';
 async function planen() {
@@ -220,14 +229,25 @@ const SPIEL = {
   },
   async stand(e) { const u = stand(e); if (u && u.kp > 0 && u.f.zust === 'ko') steht(u); }, async ende() {}
 };
-async function abspielen(ev) { for (const e of ev) { if (!E) return; try { await SPIEL[e.t]?.(e); } catch (x) { console.error('Kampfereignis', e.t, x); } } if (E) { karten(); kam(); } }
+/* Gift, Brand und Pflege am Rundenende laufen zusammen ab, leicht versetzt, statt einer nach dem anderen */
+const ZUGLEICH = { gift: 1, brand: 1, pflege: 1 };
+const eines = async e => { try { await SPIEL[e.t]?.(e); } catch (x) { console.error('Kampfereignis', e.t, x); } };
+async function abspielen(ev) {
+  if (!E) return; E.spielt = true; eileTipp();
+  for (let i = 0; i < ev.length; i++) {
+    if (!E) return; let n = i; while (n < ev.length && ZUGLEICH[ev[n].t]) n++; if (n - i < 2) { await eines(ev[i]); continue; }
+    const L = ev.slice(i, n), was = new Set(L.map(e => e.t)); i = n - 1; const alle = Promise.all(L.map(async (e, j) => { await warte(j * 130); if (E) await eines(e); }));
+    if (L.filter(e => e.t !== 'pflege').length > 1) warte(L.length * 130).then(() => E && sag(was.has('gift') && was.has('brand') ? 'Gift und Feuer arbeiten weiter.' : was.has('gift') ? 'Das Gift arbeitet weiter.' : 'Das Feuer brennt weiter.')); await alle;
+  }
+  if (E) { karten(); kam(); }
+}
 
 /* ---------- Ablauf ----------
    S: Kampfzustand, ich: eigene Nummer, fern: Verbindung zum Mitspieler (oder null) */
 K.start = async ({ S, ich = 0, fern = null, insel, boss, partner = '', fotos = {}, guete = 1, ansage }) => {
   const arena = PB.baueArena(insel, boss, guete), links = S.typ === 'duell' ? ich : 0; E = { arena, s: arena.s, S, ich, boss, partner, fotos, koop: S.koop, U: [], gezeigt: new Set() }; const Li = S.E.filter(u => u.seite === links), Re = S.E.filter(u => u.seite !== links); Li.sort((a, b) => (b.bes === ich) - (a.bes === ich)); E.links = []; E.rechts = [];
-  E.links = aufstellung(Li.map((e, i) => sicht(e, true, i, Li.length))); E.rechts = aufstellung(Re.map((e, i) => sicht(e, false, i, Re.length))); E.U = [...E.links, ...E.rechts]; K.szene = arena.s; K.ort = insel; K.aktiv = true; tweens = []; SK.start({ s: arena.s, tween, warte, mitte, nah, tief, weit, quer, oben, bund: bundK, kam, schock: v => { schock = Math.max(schock, v); }, ton: n => PB.ton.fx(n) }); document.body.classList.add('kampf'); $('#kampf').style.display = 'block'; tafeln(); karten(); $('#befehle').innerHTML = '';
-  kam(boss ? { p: V(-1, 1.2, 8), z: V(2.8, 2.6, 0) } : { p: V(-2.6, 1.3, 5), z: V(2.4, .8, 0) }); K.cam.p.copy(camZ.p); K.cam.z.copy(camZ.z); PB.ton.musik(boss ? (S.E.some(u => u.m.art === 'Umbraxis') ? 'finale' : 'boss') : 'kampf'); const lage = !ansage && Object.hasOwn(RG.LAGE, S.lage || '') && RG.LAGE[S.lage]; if (lage) $('#kampf').append(E.lageEl = UI.el(`<div class="phase lage"><b>${lage.n}</b></div>`)); setTimeout(() => $('#kampf .phase.lage')?.remove(), 2600); sag(ansage || lage?.sag || (Re.length > 1 ? 'Eine wilde Gruppe erscheint!' : `${Re[0].m.name} erscheint!`)); await UI.blende(false); if (boss) { try { await SK.auftritt(E.rechts.find(u => u.gross) || E.rechts[0]); } catch (x) { console.error('Auftritt', x); } await warte(350); } else await warte(lage ? 1700 : 1000); { const h = E.koop && E.links.find(u => u.hub); if (h) { sag(h.mein ? `Dein Team wächst über sich hinaus und kämpft auf Stufe ${h.hub}.` : `Das Team von ${E.partner} wächst mit und kämpft auf Stufe ${h.hub}.`); E.links.filter(u => u.hub).forEach(u => fx.stoss(E.s, mitte(u), '#7fe8a2', 'glanz', 10, { kraft: .8, hoch: 1.8, schwer: -1.2, dauer: 1, gr: .26 })); await warte(1500); if (!E) return null; } } E.fern = fern;
+  E.links = aufstellung(Li.map((e, i) => sicht(e, true, i, Li.length))); E.rechts = aufstellung(Re.map((e, i) => sicht(e, false, i, Re.length))); E.U = [...E.links, ...E.rechts]; K.szene = arena.s; K.ort = insel; K.aktiv = true; tweens = []; SK.start({ s: arena.s, tween, warte, mitte, nah, tief, weit, quer, oben, bund: bundK, kam, schock: v => { schock = Math.max(schock, v); }, ton: n => PB.ton.fx(n) }); document.body.classList.add('kampf'); $('#kampf').style.display = 'block'; tafeln(); karten(); $('#befehle').innerHTML = ''; eile = false; E.spielt = true;
+  kam(boss ? { p: V(-1, 1.2, 8), z: V(2.8, 2.6, 0) } : { p: V(-2.6, 1.3, 5), z: V(2.4, .8, 0) }); K.cam.p.copy(camZ.p); K.cam.z.copy(camZ.z); PB.ton.musik(boss ? (S.E.some(u => u.m.art === 'Umbraxis') ? 'finale' : 'boss') : 'kampf'); const lage = !ansage && Object.hasOwn(RG.LAGE, S.lage || '') && RG.LAGE[S.lage]; if (lage) $('#kampf').append(E.lageEl = UI.el(`<div class="phase lage"><b>${lage.n}</b></div>`)); setTimeout(() => $('#kampf .phase.lage')?.remove(), 2600); sag(ansage || lage?.sag || (Re.length > 1 ? 'Eine wilde Gruppe erscheint!' : `${Re[0].m.name} erscheint!`)); await UI.blende(false, false, K.blende()); if (boss) { try { await SK.auftritt(E.rechts.find(u => u.gross) || E.rechts[0]); } catch (x) { console.error('Auftritt', x); } await warte(350); } else await warte(lage ? 1500 : Re.some(u => u.m.glanz) || ansage ? 1000 : 600); { const h = E.koop && E.links.find(u => u.hub); if (h) { sag(h.mein ? `Dein Team wächst über sich hinaus und kämpft auf Stufe ${h.hub}.` : `Das Team von ${E.partner} wächst mit und kämpft auf Stufe ${h.hub}.`); E.links.filter(u => u.hub).forEach(u => fx.stoss(E.s, mitte(u), '#7fe8a2', 'glanz', 10, { kraft: .8, hoch: 1.8, schwer: -1.2, dauer: 1, gr: .26 })); await warte(1500); if (!E) return null; } } E.fern = fern;
   while (!E.S.erg) {
     const r = E.S.runde; E.aus = false; let B = await plane(), ev; if (!E) return null; if (!B) B = { art: 'kampf', b: {} }; melde(B, 1); if (!fern) { if (B.art === 'aufgabe') { E.S.erg = 'sieg' + (1 - ich); break; } ev = RG.runde(E.S, { [ich]: B }); }
     else { $('#befehle').innerHTML = ''; kam(); sag(`${partner} überlegt noch …`);
@@ -236,12 +256,14 @@ K.start = async ({ S, ich = 0, fern = null, insel, boss, partner = '', fotos = {
     if (!E) return null; E.fern = fern; E.vor = null; partnerplan(); PB.aufgaben.zaehle(PB.stand, E.S, ev); await abspielen(ev);
   }
   $('#befehle').innerHTML = ''; const erg = E.S.erg, gew = erg === 'sieg' || erg === 'sieg' + ich; PB.ton.musik(null);
-  if (gew) { PB.ton.fx('sieg'); const w = hoch() ? 8 : 4.8; kam({ p: V(-.2, 1.5, w), z: V(-2.5, hoch() ? -.4 : .8, 0) }); lebt(E.links).forEach(u => { u.st = {}; u.f.setze('sieg'); u.f.g.rotation.y = .5; }); SK.sieg(lebt(E.links)); sag(S.typ === 'duell' ? 'Du gewinnst das Freundschaftsduell!' : boss ? 'Der Bund ist stärker als das Vergessen!' : 'Geschafft!'); await warte(1500); } else if (erg !== 'flucht') { sag(S.typ === 'duell' ? `${partner} gewinnt das Duell. Gut gekämpft!` : 'Dein Team ist erschöpft …'); await warte(1700); }
+  if (gew) { PB.ton.fx('sieg'); const w = hoch() ? 8 : 4.8; kam({ p: V(-.2, 1.5, w), z: V(-2.5, hoch() ? -.4 : .8, 0) }); lebt(E.links).forEach(u => { u.st = {}; u.f.setze('sieg'); u.f.g.rotation.y = .5; }); SK.sieg(lebt(E.links)); sag(S.typ === 'duell' ? 'Du gewinnst das Freundschaftsduell!' : boss ? 'Der Bund ist stärker als das Vergessen!' : 'Geschafft!'); await warte(S.typ === 'wild' ? 950 : 1500); } else if (erg !== 'flucht') { sag(S.typ === 'duell' ? `${partner} gewinnt das Duell. Gut gekämpft!` : 'Dein Team ist erschöpft …'); await warte(1700); }
   const aus = { erg, gew, S: E.S }; return aus;
 };
-K.ende = async () => { if (!E) return; await UI.blende(true); SK.ende(PB.kamera); E.U.forEach(u => { u.f.weg(); u.eis = u.glut = null; }); fx.L.forEach(q => q.m.removeFromParent()); fx.L = []; PB.entsorge(E.arena.s); E = null; K.aktiv = false; document.body.classList.remove('kampf'); $('#kampf').style.display = 'none'; $('#gegner').innerHTML = ''; };
+/* Blenden folgen dem gewählten Tempo: 300, 210 oder 170 ms */
+K.blende = () => Math.round(300 / Math.sqrt(Math.min(3, grund)));
+K.ende = async () => { if (!E) return; ruhig(); await UI.blende(true, false, K.blende()); SK.ende(PB.kamera); E.U.forEach(u => { u.f.weg(); u.eis = u.glut = null; }); fx.L.forEach(q => q.m.removeFromParent()); fx.L = []; PB.entsorge(E.arena.s); E = null; K.aktiv = false; document.body.classList.remove('kampf'); $('#kampf').style.display = 'none'; $('#gegner').innerHTML = ''; };
 Object.defineProperty(K, 'figuren', { get: () => E ? E.U.filter(u => u.f.g.visible).map(u => u.f) : [] });
 K.abbruch = r => { if (E && E.S.runde === r) { E.aus = true; E.abbruch?.(); } };
 K.sag = t => E && sag(t); K.spiele = ev => abspielen(ev); K.wer = () => E && { links: E.links, rechts: E.rechts }; K.S = () => E?.S;
-K.zeigTempo = () => { $('#tempo').innerHTML = `${PB.zeichen('vor')}×${K.tempo}`; $('#tempo').setAttribute('aria-label', `Tempo mal ${K.tempo}`); }; $('#tempo').onclick = () => { K.tempo = K.tempo >= 3 ? 1 : K.tempo + 1; if (PB.stand) PB.stand.einst.tempo = K.tempo; K.zeigTempo(); };
+K.zeigTempo = () => { $('#tempo').innerHTML = `${PB.zeichen('vor')}×${grund}`; $('#tempo').classList.toggle('eilt', eile); $('#tempo').setAttribute('aria-label', `Tempo mal ${grund}`); }; $('#tempo').onclick = () => { grund = grund >= 3 ? 1 : grund + 1; if (PB.stand) PB.stand.einst.tempo = grund; K.zeigTempo(); };
 })();

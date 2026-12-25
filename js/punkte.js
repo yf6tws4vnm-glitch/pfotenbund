@@ -11,7 +11,7 @@ PU.WERTE = [['KP', 'herz', 3, .025, 'Hält länger durch'], ['MP', 'stern', 2, .
 PU.BAUM = {
   k: { n: 'Krallen', z: 'schwerter', f: '#d2573f', L: [['Wetzstein', '+8 % Chance auf Volltreffer'], ['Nachsetzen', '15 % mehr Schaden, wenn das Ziel unter halben KP ist'], ['Blutgeschmack', 'Heilt um 8 % des ausgeteilten Schadens'], ['Spalter', 'Übergeht 20 % der Abwehr'], ['Genickbiss', '35 % mehr Schaden gegen Taumelnde, Schlafende und Erstarrte']] },
   f: { n: 'Fell', z: 'schild', f: '#6f9a6a', L: [['Dickes Fell', '5 % weniger Schaden durch Angriffe'], ['Zäh wie Leder', 'Schlaf, Gift und Schwäche prallen in drei von zehn Fällen ab'], ['Wundenlecken', 'Heilt nach jeder Runde 2 % der KP'], ['Borsten', 'Wer direkt zuschlägt, nimmt 8 % davon selbst'], ['Neun Leben', 'Überlebt in jedem zweiten Fall mit 1 KP, einmal je Kampf']] },
-  s: { n: 'Seele', z: 'mond', f: '#8a78d0', L: [['Klarer Kopf', 'Fähigkeiten kosten 10 % weniger MP'], ['Eigenes Element', 'Attacken im eigenen Element treffen 18 % härter'], ['Atemholen', 'Nach jeder Runde 4 % MP zurück'], ['Sanfte Pfote', 'Heilt andere 20 % stärker'], ['Überschwang', 'Fähigkeiten treffen 12 % härter, solange die KP über drei Vierteln liegen']] }
+  s: { n: 'Seele', z: 'mond', f: '#8a78d0', L: [['Klarer Kopf', 'Fähigkeiten kosten 10 % weniger MP'], ['Eigenes Element', 'Attacken im eigenen Element treffen 22 % härter'], ['Atemholen', 'Nach jeder Runde 4 % MP zurück'], ['Sanfte Pfote', 'Heilt andere 20 % stärker'], ['Überschwang', 'Fähigkeiten treffen 15 % härter, solange mehr als die Hälfte der KP da ist']] }
 };
 const WEGE = Object.keys(PU.BAUM), summe = m => (m.pk || []).reduce((a, n) => a + n, 0);
 PU.hatWert = lv => Math.max(0, lv - PU.AB + 1); PU.hatSkill = lv => Math.floor(lv / PU.STUFEN);

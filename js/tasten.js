@@ -23,7 +23,7 @@ new MutationObserver(() => { const w = kasten(); if (TA.steuer && w?.id === 'bef
 TA.a = () => {
   if (TA.sonder && !UI.offen()) return TA.sonder.a();   if (angel()) return $('#angeln').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); const w = kasten();
   if (w) { TA.steuer = true; L.add('steuer'); if (w.classList.contains('unten')) return w.querySelector('[data-zu],.kn')?.click(); const B = knoepfe(w), f = w.querySelector('.fokus'); if (f && B.includes(f)) return f.click(); if (B.length === 1) return B[0].click(); return fokus(erster(w)); }
-  const S = SP(); if (!S?.frei()) return; if (S.nahe) S.nahe.tu(); else S.huepf(5.4);
+  if (PB.kampf.eile()) return; const S = SP(); if (!S?.frei()) return; if (S.nahe) S.nahe.tu(); else S.huepf(5.4);
 };
 TA.b = () => { if (TA.sonder && !UI.offen()) { TA.sonder.b(); return true; } if (angel()) return dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', cancelable: true })); const w = kasten(); if (w) { const z = w.querySelector('[data-zu]'); if (z) z.click(); return true; } return false; };
 kA.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); PB.ton.start(); kA.classList.add('an'); PB.haptik?.(8); TA.a(); });

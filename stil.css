@@ -563,3 +563,20 @@ body.fenster:not(.kampf):has(#fenster:not(.unten)) #ui{visibility:hidden}
 @media(max-height:500px) and (orientation:landscape){body.touch.pad.kampf #sprech{left:calc(var(--kl,160px) + 4px);right:calc(var(--r0) + 76px);width:fit-content;max-width:min(420px,calc(100vw - var(--kl,160px) - 100px));margin-inline:auto;transform:none}}
 /* Ein einzelner Knopf unten ist auf dem Handy so breit wie das Fenster */
 @media(max-width:700px){.fen>.reihe:last-child>.kn:only-child{flex:1 1 auto;text-align:center;justify-content:center}}
+
+/* ===== 2.25 ===== */
+#eile{position:absolute;left:50%;bottom:calc(var(--u0) + 14px);translate:-50% 0;padding:4px 14px;border-radius:99px;background:rgba(16,11,13,var(--gl));font-weight:700;font-size:calc(14px*var(--gh));text-shadow:0 1px 3px #000;pointer-events:none;animation:auf .3s .4s both}
+#tempo.eilt{border-color:var(--gold);color:var(--gold)}#tempo.eilt .zn{animation:puls .4s infinite alternate}
+/* Vier Teamkarten hochkant: zwei mal zwei, Bild neben Namen, damit der Name ganz dasteht */
+@media(orientation:portrait) and (max-width:620px){
+  body.kampf #team[data-n="4"],body.touch.pad.kampf #team[data-n="4"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 5px}
+  body.kampf #team[data-n="4"] .karte{flex-direction:row;align-items:center;gap:5px;padding:3px 6px 4px 3px}body.kampf #team[data-n="4"] .karte img{width:28px;height:28px}body.kampf #team[data-n="4"] .karte .r{width:auto;flex:1;min-width:0}body.kampf #team[data-n="4"] .karte .n{justify-content:flex-start;font-size:min(calc(12.5px*var(--gh)),3.3vw);letter-spacing:-.01em}body.kampf #team[data-n="4"] .karte.dran{transform:none}
+}
+/* Inventar: Der Hinweis braucht keinen eigenen Kasten, solange nichts gewählt ist */
+.haupt .ivinfo:has(>.ivleer){background:none;border:0;padding:0}.haupt .ivinfo>.ivleer{margin:4px 6px!important}
+@media(max-width:760px) and (orientation:portrait){.haupt.ivfen .fen{height:auto;max-height:86%}.haupt .fen>.ivrumpf{flex:0 1 auto}.haupt .ivwer{margin-bottom:6px}.haupt .ivwer .kn{flex-direction:row;gap:6px;border-radius:99px;padding:3px 8px 3px 3px;min-height:40px}.haupt .ivwer img{width:32px;height:32px;border-radius:50%}.haupt .ivtraegt{margin-bottom:8px}.haupt .ivtraegt .ivst{width:48px;height:48px}.haupt .ivleiste{margin-bottom:6px;flex-wrap:nowrap;overflow-x:auto}.haupt .ivleiste .kn{flex:none;padding:3px 10px;font-size:calc(14px*var(--g))}.haupt .ivrumpf{gap:6px}}
+@media(max-height:500px) and (orientation:landscape){.haupt.ivfen .fen:not(.gewaehlt):not(:has(.ivwerk)){flex:0 0 min(500px,66%)}#fenster.haupt.ivfen{justify-content:flex-start}.haupt.ivfen .fen:not(.gewaehlt) .ivrumpf{grid-template-columns:1fr}.haupt.ivfen .fen:not(.gewaehlt) .ivinfo{order:2}}
+@media(orientation:portrait) and (max-width:620px){#eile{left:auto;right:var(--r0);translate:none}}
+.haupt .kreiter .kn{white-space:nowrap}
+@media(max-height:500px) and (orientation:landscape){.haupt.ivfen .fen:has(.ivraster .ivst) .ivinfo:has(>.ivleer){display:none}.haupt.ivfen .kreiter .kn{font-size:calc(14px*var(--g));padding:4px 8px}}
+@media(max-width:760px) and (orientation:portrait){.haupt .ivwer .kn{font-size:min(calc(14px*var(--g)),3.7vw);gap:4px;padding-right:6px}.haupt .ivwer img{width:28px;height:28px}}

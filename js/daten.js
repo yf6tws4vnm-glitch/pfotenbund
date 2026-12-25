@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.24.0';
-PB.NEU = 'Klare Sicht: Anzeigen und Menüs sind durchsichtig und kleiner. Unter Einstellungen wählst du, wie dicht.';
+PB.VERSION = '2.25.0';
+PB.NEU = 'Kämpfe laufen flotter: Tipp auf den Bildschirm, und der Rest der Runde geht viermal so schnell.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

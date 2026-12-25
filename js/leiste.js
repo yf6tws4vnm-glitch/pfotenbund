@@ -20,7 +20,8 @@ LE.fenster = (d, f, k) => {
   /* Auf dem Weg in einen anderen Bereich: Zwischenfenster gar nicht erst zeigen */
   if (LE.sprung) { f.classList.add('still'); setTimeout(() => d.isConnected && (d.querySelector('[data-zu]') || d.querySelector('.kn'))?.click()); return; }
   if (!GROSS.test(k)) return;
-  const wurzel = /hmfen|teamfen|ivfen|kfenster/.test(k) || /lexikon/.test(k) && !d.querySelector('.lxseite'), a = NR[vor], b = NR[LE.hier]; f.classList.add('haupt'); d.classList.toggle('wurzel', wurzel); if (vor === null) f.classList.add('neuauf'); else d.classList.add(a === b ? 'gleich' : b > a ? 'vonrechts' : 'vonlinks');
+  const wurzel = /hmfen|teamfen|ivfen|kfenster/.test(k) || /lexikon/.test(k) && !d.querySelector('.lxseite'), a = NR[vor], b = NR[LE.hier]; f.classList.add('haupt'); if (/hmfen/.test(k)) LE.nochmal = 3; /* einmal ohne die eigenen Figuren zeichnen, die stehen vorn */
+   d.classList.toggle('wurzel', wurzel); if (vor === null) f.classList.add('neuauf'); else d.classList.add(a === b ? 'gleich' : b > a ? 'vonrechts' : 'vonlinks');
   f.append(leiste); leiste.querySelectorAll('button').forEach(q => { const an = q.dataset.l === LE.hier; q.classList.toggle('an', an); q.setAttribute('aria-current', an ? 'page' : 'false'); });
   /* Der Zeiger gleitet vom alten zum neuen Bereich */
   marke.style.transition = 'none'; Object.assign(marke.style, rueck(vor || LE.hier)); marke.offsetWidth; marke.style.transition = ''; Object.assign(marke.style, rueck(LE.hier)); vor = ort = LE.hier; LE.deckt = klein.matches;
