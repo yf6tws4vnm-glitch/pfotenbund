@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.23.0';
-PB.NEU = 'Größere Schrift, größere Kampfknöpfe, und das erste Monster wartet gleich am Boot.';
+PB.VERSION = '2.24.0';
+PB.NEU = 'Klare Sicht: Anzeigen und Menüs sind durchsichtig und kleiner. Unter Einstellungen wählst du, wie dicht.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

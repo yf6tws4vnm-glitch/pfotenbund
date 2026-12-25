@@ -474,3 +474,92 @@ p.klein{text-decoration:none}
 @media(max-width:620px) and (orientation:portrait){#befehle .kn{min-height:48px}#befehle:not(:has(.kn:nth-of-type(7))) .kn{min-height:56px}}
 @media(max-height:500px) and (orientation:landscape){#befehle .kn{min-height:44px}}
 @media(max-height:500px) and (min-width:800px) and (orientation:landscape){body.touch.pad #befehle.gitter:has(.kn:nth-of-type(7)){grid-template-columns:repeat(3,minmax(0,1fr));width:min(516px,calc(100vw - var(--l0,12px) - var(--r0,12px) - 304px))}}
+
+/* ===== 2.24: Klarglas. Die Welt bleibt sichtbar, Anzeigen liegen dünn darüber. --gl = Deckkraft, einstellbar ===== */
+:root{--gl:.44;--rahmen:rgba(255,232,200,.2)}:root.glas1{--gl:.66}:root.glas2{--gl:.93}
+.kn,.tafel,.karte{border-width:1px;border-color:var(--rahmen);border-radius:10px;box-shadow:none}
+.kn{background:rgba(26,19,21,calc(var(--gl) + .12));text-shadow:0 1px 2px rgba(0,0,0,.75)}.kn.rot{background:linear-gradient(rgba(170,36,48,.88),rgba(110,20,30,.88));border-color:rgba(255,190,170,.4)}
+.kn:active:not(:disabled){transform:scale(.97);box-shadow:none}.tafel{background:rgba(18,13,15,calc(var(--gl) + .08))}
+
+/* --- Welt --- */
+#ziel,#weiser{background:rgba(16,11,13,var(--gl));border:0;border-left:3px solid var(--gold);text-shadow:0 1px 3px #000}#ziel{transition:opacity .4s}#links{gap:0}
+#links.knapp:has(#weiser:not([style*="none"])) #ziel{display:none}#links.knapp #weiser{border-top:0;border-radius:2px 99px 99px 2px;padding-right:14px}
+#lehrweg{background:none;border:0;text-decoration:underline;text-underline-offset:3px;color:#d8ccba;opacity:1;padding:2px 11px}
+#uhr{background:rgba(16,11,13,calc(var(--gl) + .1));border-color:var(--rahmen)}#mini{border-width:2px;border-color:rgba(12,9,11,.7);opacity:.88}
+.rund{background:rgba(20,15,17,var(--gl))!important}#rechts{gap:8px}#rechts .rund{margin-bottom:13px}
+#rechts .rund::before{position:absolute;top:calc(100% + 1px);left:50%;translate:-50% 0;font-size:calc(12px*var(--gh));font-weight:700;line-height:1.1;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 2px #000;pointer-events:none}
+#menueknopf::before{content:"Menü"}#leiseknopf::before{content:"Leise"}#gestenknopf::before{content:"Gesten"}#reitknopf::before{content:"Reiten"}
+#stick{background:rgba(20,16,18,.18);border:2px solid rgba(228,218,200,.28)}#stick i{background:rgba(236,226,206,.42);border:0}
+#pad button{background:rgba(28,21,23,calc(var(--gl) + .04));border:1.5px solid rgba(236,214,170,.42);box-shadow:none;text-shadow:0 1px 3px #000}#pad .a{background:rgba(158,28,40,calc(var(--gl) + .18))}#pad .b.dauer{background:rgba(44,98,140,.7)}
+.meld{background:linear-gradient(90deg,rgba(24,18,20,calc(var(--gl) + .2)),rgba(16,11,13,var(--gl)));text-shadow:0 1px 3px #000}
+/* Team: runde Bilder, der Ring ist das Leben */
+body.welt #team,body.touch.pad.welt #team{left:var(--l);right:auto;top:calc(var(--o) + var(--lh,100px) + 9px);bottom:auto;transform:none;flex-direction:column;gap:7px;width:auto}
+body.welt #team .karte,body.touch.pad.welt #team .karte{width:46px;height:46px;min-width:0;flex:none;padding:3px;border:0;border-radius:50%;background:conic-gradient(var(--kf) var(--kp),rgba(10,7,8,.62) 0);transform:none}
+body.welt #team .karte .r{display:none}body.welt #team .karte img,body.touch.pad.welt #team .karte img{width:40px;height:40px;border-radius:50%;background:rgba(36,29,32,.7)}
+.blase{background:rgba(16,11,13,calc(var(--gl) + .06));border:0;border-radius:12px;padding:4px 11px;font-size:calc(15px*var(--gh));line-height:1.22;max-width:min(236px,56vw);text-shadow:0 1px 3px #000}
+
+/* --- Kampf --- */
+#sprech{background:rgba(16,11,13,var(--gl));border:0;text-shadow:0 1px 3px #000}#tempo{display:flex;align-items:center;gap:4px;min-height:38px;min-width:58px;justify-content:center}#tempo .zn{width:18px;height:18px;color:#d8b06a}
+#befehle .kn{background:rgba(24,17,19,calc(var(--gl) + .06))}#befehle .kn.rot{background:linear-gradient(rgba(170,36,48,.86),rgba(110,20,30,.86))}#befehle .kn.el{background:linear-gradient(90deg,color-mix(in srgb,var(--e) 34%,transparent),transparent 70%),rgba(24,17,19,calc(var(--gl) + .06))}
+#befehle .kn.fuell{background:linear-gradient(90deg,rgba(150,104,34,.72) var(--p),rgba(24,17,19,calc(var(--gl) + .06)) var(--p))}#befehle .kn.gold{background:linear-gradient(#d8a040,#8a5a16);text-shadow:none}
+/* Beschreibungen gibt es zum Zeigen mit Maus oder Steuerkreuz. Am Finger bleiben nur echte Warnungen */
+body.touch:not(.steuer) #befehle .info:not(.hin){display:none}#befehle .info{background:rgba(16,11,13,var(--gl));border:0;min-height:0;text-shadow:0 1px 3px #000}
+body.touch.pad:not(.steuer) #befehle .kn[data-zu]{display:none}
+#befehle.grund{display:flex;flex-wrap:wrap}#befehle.grund .kopf,#befehle.grund .info{flex:1 0 100%}
+#befehle.grund .kn{flex:1 1 0;min-width:0}#befehle.grund .kn:nth-of-type(-n+2){flex:1 1 calc(50% - 8px);justify-content:flex-start}
+#befehle.grund .kn:nth-of-type(n+3){flex-direction:column;justify-content:center;gap:2px;padding:6px 3px 5px;text-align:center;font-size:calc(13px*var(--gh))}#befehle.grund .kn:nth-of-type(n+3)>span{flex:none;width:100%}#befehle.grund .kn:nth-of-type(n+3) .zn{width:23px;height:23px}#befehle.grund .kn:nth-of-type(n+3) small{display:none}
+#gegner .g .vorhat{background:rgba(16,11,13,calc(var(--gl) + .06));border-color:var(--rahmen)}
+body.kampf #team .karte{background:rgba(18,13,15,var(--gl));text-shadow:0 1px 3px #000}body.kampf #team .karte img{background:rgba(52,45,50,.6)}body.kampf #team .karte.dran{background:rgba(110,78,24,.72);border-color:var(--gold)}body.kampf #team .karte.fremd{background:rgba(28,52,40,var(--gl))}
+@media(orientation:portrait) and (max-width:620px){
+  body.kampf #team,body.kampf #team[data-n],body.touch.pad.kampf #team[data-n="4"]{display:flex;left:var(--l0);right:calc(var(--r0) + 156px);bottom:calc(var(--u0) + 6px);gap:5px}body.kampf #team[data-n="4"]{gap:3px}body.kampf #team[data-n="4"] .karte{padding:3px 3px 4px}body.kampf #team[data-n="4"] .karte img{width:32px;height:32px}body.kampf #team[data-n="4"] .karte .n{font-size:12px;letter-spacing:-.02em}
+  body.kampf #team .karte{flex:1 1 0;min-width:0;flex-direction:column;gap:1px;padding:4px 5px 5px;border-radius:12px}body.kampf #team .karte img{width:38px;height:38px;border-radius:50%}body.kampf #team .karte .r{width:100%;flex:none}body.kampf #team .karte .n{justify-content:center;font-size:calc(12.5px*var(--gh))}body.kampf #team .karte .wert{display:none}body.kampf #team .karte.dran{transform:translateY(-6px)}
+  body.touch.pad #befehle,body.touch.pad #befehle.gitter,body.touch.pad #ui:has(#team[data-n="4"]) #befehle{left:var(--l0);right:var(--r0);width:auto;bottom:calc(var(--u0) + 124px)}
+  #befehle .kn,#befehle:not(:has(.kn:nth-of-type(7))) .kn{min-height:46px}#befehle.grund .kn{min-height:52px!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+  body.welt #team,body.touch.pad.welt #team{flex-direction:row;gap:6px}body.touch.pad.welt #team .karte{width:38px;height:38px;padding:2px}body.touch.pad.welt #team .karte img{width:34px;height:34px}.blase{font-size:calc(14px*var(--gh));max-width:min(300px,38vw)}#ziel{max-width:min(300px,38vw);font-size:calc(14.5px*var(--gh))}
+  body.kampf #team .karte{padding:2px 8px 2px 2px}body.kampf #team .karte img{width:34px;height:34px;border-radius:50%}
+  body.touch.pad #befehle.grund{left:var(--l0);width:auto;flex-wrap:nowrap;align-items:stretch;gap:6px}#befehle.grund .kopf{position:absolute;bottom:calc(100% + 4px);left:2px}#befehle.grund .info{position:absolute;bottom:calc(100% + 3px);right:0;max-width:62%}
+  #befehle.grund .kn{min-height:50px}#befehle.grund .kn:nth-of-type(-n+2){flex:1.7 1 0}
+}
+
+/* --- Fenster und Menüs --- */
+#fenster{background:rgba(8,5,7,.24)}#fenster.unten{background:linear-gradient(transparent 60%,rgba(8,5,7,.4))}
+.fen{background:linear-gradient(rgba(27,20,22,calc(var(--gl) + .26)),rgba(16,11,13,calc(var(--gl) + .32)));border:1px solid var(--rahmen);border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.fen>.reihe:last-child{background:linear-gradient(rgba(20,15,17,0),rgba(20,15,17,.96) 12px);border-radius:0 0 14px 14px}.haupt .fen>.reihe:last-child{border-radius:0}.fen>.reihe:last-child .kn:not(.rot){background:#2e2526}
+/* Ränder der alten Oberfläche: überall gleich dünn */
+.lxchip,.lxpf,.lxkarte,.lxbuehne,.erg img,.karteg img,.steck>img,.paar img,.gross img,.werk canvas.dreh,.nummer,input[type=text],select,#fenster.unten img,#angeln p{border-width:1px;border-color:var(--rahmen)}.lxchip,.lxpf{background:rgba(40,31,33,.6)}.lxchip.an{background:rgba(140,98,30,.6);border-color:var(--gold)}.kblatt>canvas{border:0;border-radius:12px}
+#angeln p{background:rgba(16,11,13,calc(var(--gl) + .14));text-shadow:0 1px 3px #000}
+.fen .kn{background:rgba(64,50,52,.42)}.fen .kn.rot{background:linear-gradient(rgba(170,36,48,.9),rgba(110,20,30,.9))}.fen .kn.an,.ivwer .an,.ivleiste .an{background:rgba(140,98,30,.6);border-color:var(--gold)}
+.fen .liste .kn img,#fenster.unten img{background:rgba(70,60,66,.45)}
+#fenster.haupt,#fenster.haupt.kfenster{background:rgba(8,5,7,.14)}
+/* Der Hintergrund wird abgedunkelt statt zugemalt: So bleibt helle Schrift auch vor Schnee lesbar */
+.haupt .fen{background:linear-gradient(rgba(27,20,22,var(--gl)),rgba(16,11,13,calc(var(--gl) + .06)));backdrop-filter:blur(5px) brightness(.72);-webkit-backdrop-filter:blur(5px) brightness(.72)}
+body.kampf:not(:has(#befehle [data-zu])) #pad .b{opacity:.4}
+#mleiste{background:rgba(18,13,15,calc(var(--gl) + .2));border-color:var(--rahmen)}#mleiste button{color:#c4b6a6;text-shadow:0 1px 2px #000}#mleiste .mzu{color:#e8dccb}#mleiste .mzu span{display:block!important}
+/* Hinter einem Menü stehen keine Anzeigen, nur die Welt */
+body.fenster:not(.kampf):has(#fenster:not(.unten)) #ui{visibility:hidden}
+.hmfig{background:radial-gradient(ellipse 58% 11% at 50% var(--fuss,82%),rgba(226,150,64,.42),transparent 70%);border:0}.hmfig::after{display:none}.hmfuss{display:none}.hmt{background:linear-gradient(90deg,color-mix(in srgb,var(--e,#4a3e38) 34%,transparent),rgba(24,18,20,.4) 70%)}.hk.neu::after{content:"";position:absolute;top:7px;right:9px;width:11px;height:11px;border-radius:50%;background:#e0483e}
+.hm{grid-template-rows:auto auto 1fr}
+@media(max-width:700px){
+  #fenster.haupt{background:rgba(8,5,7,.14);justify-content:flex-end}
+  /* Nur so hoch wie nötig: Darüber bleibt die Welt frei */
+  .haupt .fen,.haupt .fen.breit{flex:0 1 auto;max-height:86%;border-radius:18px 18px 0 0;border-top:1px solid var(--rahmen);--rand-o:14px}.haupt.lexikon:not(.teamfen) .fen{flex:0 0 86%}.haupt.kfenster .fen,.haupt .fen.breit:has(.kblatt){flex:0 0 92%;max-height:92%;overflow:auto}.haupt.teamfen .liste.tliste{flex:0 1 auto;min-height:0}
+  #mleiste{background:rgba(18,13,15,calc(var(--gl) + .24));border-top:1px solid var(--rahmen);box-shadow:none}#mleiste .mzu{flex:1 1 0;border-left:1px solid var(--rahmen)}
+  #fenster.unten .fen{padding:12px 14px}#fenster.unten img{width:76px;height:76px}.sag{min-height:76px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .hm{min-height:0;gap:9px}.hmfig{flex:none;height:min(200px,24vh);min-height:0;margin:-14px -14px 0;border:0}
+  .hmt{flex-direction:row;gap:6px;padding:4px 7px 4px 4px;text-align:left;border-radius:99px}.hmt img{width:36px;height:36px;border-radius:50%}.hmt small{display:none}.hmt b{font-size:min(calc(14px*var(--g)),3.7vw)}.hmt .bal.mp{display:none}.hmt.leer i{line-height:36px;width:22px;font-size:24px}.hmt.leer b{white-space:normal;font-size:12.5px;line-height:1.05}.hmt.leer small{display:none}
+}
+@media(max-height:500px) and (orientation:landscape){
+  #fenster.haupt{background:rgba(8,5,7,.1)}.haupt .fen{border:0;border-radius:0}.haupt.hmfen .fen{background:linear-gradient(90deg,rgba(16,11,13,.08) 36%,rgba(16,11,13,var(--gl)) 60%)}#fenster.haupt.teamfen{justify-content:flex-start}.haupt.teamfen .fen:not(:has(.tk)){flex:0 0 min(470px,64%)}#mleiste{background:rgba(18,13,15,calc(var(--gl) + .2));border-right:1px solid var(--rahmen);box-shadow:none}
+  .hmk.liste{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Kleiderschrank: Farben und Knöpfe passen ohne Rollen ins Bild */
+@media(max-width:760px) and (orientation:portrait){.haupt.schrankfen .fen{max-height:93%}.haupt .stuecke{height:20vh}.haupt .schrank .puppe canvas.dreh{width:min(34vw,18vh)}.haupt .detail{min-height:calc(58px*var(--g))}.haupt .schrank .tupfer button{width:27px;height:27px}}
+@media(max-height:500px) and (orientation:landscape){.haupt .stuecke{height:23vh}.haupt .detail{min-height:44px}.haupt .schrank .tupfer button{width:20px;height:20px}.haupt .schrank .tupfer{gap:3px}.haupt .schrank .puppe canvas.dreh{max-height:42vh}}
+/* Quer steht die Kampfmeldung zwischen Teamkarten und Tempo, egal wie viele Karten es sind */
+@media(max-height:500px) and (orientation:landscape){body.touch.pad.kampf #sprech{left:calc(var(--kl,160px) + 4px);right:calc(var(--r0) + 76px);width:fit-content;max-width:min(420px,calc(100vw - var(--kl,160px) - 100px));margin-inline:auto;transform:none}}
+/* Ein einzelner Knopf unten ist auf dem Handy so breit wie das Fenster */
+@media(max-width:700px){.fen>.reihe:last-child>.kn:only-child{flex:1 1 auto;text-align:center;justify-content:center}}

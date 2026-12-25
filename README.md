@@ -34,7 +34,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Kleidung:** 87 Stücke für Kopf, Gesicht, Hals, Oberkörper, Beine, Füße, Hände und Rücken, fast alle frei färbbar und für jeden Körper. Sieben Schneidereien und fünf Händler verkaufen je eigene Ware, manches liegt in Truhen oder bleibt von Wächtern übrig. Kleine Vorteile je Stück, dazu sieben Garnituren. Der Mitspieler sieht alles sofort
 - **Charakterhalle:** bis zu sechs Charaktere, männlich oder weiblich, jede Frisur für jeden Körper, dazu Kopfbedeckungen und Male
 - **Ein Tier zu Beginn:** du wählst Mochi oder Sora oder baust in der Tier-Werkstatt dein eigenes (Katze, Hund oder Hase, auf Wunsch nach Foto). Beide Katzen sind einmalig: Die zweite sitzt bei der Großen Gala im goldenen Käfig und muss befreit werden. Mit jedem besiegten Wächter darf ein weiteres eigenes Tier dazukommen
-- **Oberfläche:** eigenes Zeichensatz-Design, Hauptmenü mit Figur, Ziel und Team, Lager mit Filter und Sortierung, Tierblatt zum Blättern, Kampfbefehle mit Element, Kosten und Wirkung
+- **Oberfläche:** eigenes Zeichensatz-Design, Hauptmenü mit Figur, Ziel und Team, Lager mit Filter und Sortierung, Tierblatt zum Blättern, Kampfbefehle mit Element, Kosten und Wirkung; Anzeigen und Fenster sind durchscheinend und nur so hoch wie nötig (Deckkraft unter Einstellungen: Klar, Getönt, Dicht), Tippen neben ein Fenster schließt es
 - Läuft auf iPhone, Android und Computer, hochkant und quer, nach dem ersten Laden auch ohne Netz (allein)
 
 ## Steuerung
