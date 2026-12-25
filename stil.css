@@ -580,3 +580,7 @@ body.fenster:not(.kampf):has(#fenster:not(.unten)) #ui{visibility:hidden}
 .haupt .kreiter .kn{white-space:nowrap}
 @media(max-height:500px) and (orientation:landscape){.haupt.ivfen .fen:has(.ivraster .ivst) .ivinfo:has(>.ivleer){display:none}.haupt.ivfen .kreiter .kn{font-size:calc(14px*var(--g));padding:4px 8px}}
 @media(max-width:760px) and (orientation:portrait){.haupt .ivwer .kn{font-size:min(calc(14px*var(--g)),3.7vw);gap:4px;padding-right:6px}.haupt .ivwer img{width:28px;height:28px}}
+/* ===== 2.26: Rückblick, Feierabend, Entscheidungen zu zweit ===== */
+.rueck{margin:10px 0 2px;display:grid;gap:7px}.rueck div{display:grid;grid-template-columns:minmax(84px,auto) 1fr;gap:10px;align-items:baseline;border-top:1px solid rgba(255,255,255,.1);padding-top:7px}.rueck dt{font-weight:700;color:var(--gold);font-size:.9em}.rueck dd{margin:0}
+.wahlp>div{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;padding:9px 8px;border-radius:12px;border:1px solid var(--rahmen);background:rgba(16,11,13,var(--gl))}.wahlp>div.e{border-color:#8fb4d8}.wahlp>div.b{border-color:#a8743a}.wahlp .e span{color:#bcd8f2}.wahlp .b span{color:#e0a868}
+#gesten .letzte{font-size:calc(14px*var(--g));padding:6px 12px;font-weight:700}

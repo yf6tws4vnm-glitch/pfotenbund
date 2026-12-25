@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.25.0';
-PB.NEU = 'Kämpfe laufen flotter: Tipp auf den Bildschirm, und der Rest der Runde geht viermal so schnell.';
+PB.VERSION = '2.26.0';
+PB.NEU = 'Nach einer Pause erzählt dir Kasimir, wo du stehst. Und zu zweit seht ihr, wen der andere erlöst oder angekettet hat.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

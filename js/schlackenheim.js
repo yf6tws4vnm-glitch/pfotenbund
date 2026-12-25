@@ -1,7 +1,7 @@
 /* Pfotenbund – Schlackenheim, die Leute: Schichtdienst, Schürfen, Schmiede, Lohnbüro und die Geschichte von Schacht 9 */
 (() => {
 'use strict';
-const PB = window.PB, { DINGE } = PB, UI = PB.ui, AB = PB.abenteuer, esc = UI.esc, SO = PB.stollen, SP = () => PB.spiel, st = () => PB.stand, warte = ms => new Promise(r => setTimeout(r, ms)), aus = L => L[Math.random() * L.length | 0], { HAUS, lokal, zu } = PB.SCHLACKE_BAU, SH = PB.schlackenheim = {}, k = () => st().schlacke, tag = () => PB.dorf.tag(), fx = n => PB.ton.fx(n);
+const PB = window.PB, { DINGE } = PB, UI = PB.ui, AB = PB.abenteuer, esc = UI.esc, SO = PB.stollen, SP = () => PB.spiel, st = () => PB.stand, warte = ms => new Promise(r => setTimeout(r, ms)), aus = L => PB.aus(L), { HAUS, lokal, zu } = PB.SCHLACKE_BAU, SH = PB.schlackenheim = {}, k = () => st().schlacke, tag = () => PB.dorf.tag(), fx = n => PB.ton.fx(n);
 
 /* ---------- Orte und Wege ---------- */
 const NETZ = { S0: [0, 30], S1: [0, 21], S2: [0, 13], Ps: [0, 6.4], Pw: [-5.4, 1.2], Pe: [5.4, 1.2], Pn: [0, -4.8], N1: [0, -10.4], N2: [0, -13.2], N3: [-7, -13.6], T: [-11.6, -15.6], W1: [-12, 2.4], W2: [-18, 4], K1: [-17.4, -4], K2: [-26.6, -9], NW: [-7.6, -5.4], SW: [-6.6, 12.8], V1: [-13.6, 17], E1: [10.6, 1.8], SE: [9, 11.8], VI: [18.4, 16.4], NE: [9.4, -11.4] }, KANTEN = 'S0 S1,S1 S2,S2 Ps,Ps Pw,Ps Pe,Pw Pn,Pe Pn,Pn N1,N1 N2,N2 N3,N3 T,Pw W1,W1 W2,W1 K1,K1 K2,Pn NW,Pw NW,S2 SW,SW V1,Pe E1,S2 SE,SE VI,N1 NE';

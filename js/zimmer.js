@@ -60,7 +60,7 @@ ZI.zahl = d => ZI.NAMEN.filter(k => d?.lose?.[k]).length;
 ZI.ganz = d => { const ob = q => q && typeof q === 'object' && !Array.isArray(q) ? q : {}, l = ob(d.lose), z = q => { const o = {}; for (const k of Object.keys(ZI.HAEUSER)) if (Number.isFinite(ob(q)[k])) o[k] = ob(q)[k]; return o; }; d.lose = {}; for (const k of ZI.NAMEN) if (l[k]) d.lose[k] = 1; d.raus = z(d.raus); d.stibitzt = z(d.stibitzt); d.key = d.key ? 1 : 0; d.losende = ['gegessen', 'verlesen'].includes(d.losende) ? d.losende : ''; return d; };
 if (!PB.ui || !window.THREE) return;
 
-const T = window.THREE, UI = PB.ui, AB = PB.abenteuer, U = PB.U, SP = () => PB.spiel, PI = Math.PI, R = Math.random, aus = L => L[R() * L.length | 0], V = (x, y, z) => new T.Vector3(x, y, z), Bau = PB.Bau, D = () => ZI.ganz(SP().st.dorf), $ = s => document.querySelector(s), fx = n => PB.ton.fx(n), mix = PB.bh.mix;
+const T = window.THREE, UI = PB.ui, AB = PB.abenteuer, U = PB.U, SP = () => PB.spiel, PI = Math.PI, R = Math.random, aus = L => PB.aus(L), V = (x, y, z) => new T.Vector3(x, y, z), Bau = PB.Bau, D = () => ZI.ganz(SP().st.dorf), $ = s => document.querySelector(s), fx = n => PB.ton.fx(n), mix = PB.bh.mix;
 { const g0 = AB.ganz; AB.ganz = (o, s) => { const r = g0(o, s); ZI.ganz(o.dorf ||= {}); return r; }; }
 
 /* ---------- Möbel: gebaut im eigenen Koordinatensystem, dann gedreht ---------- */

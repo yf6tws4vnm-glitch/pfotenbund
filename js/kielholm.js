@@ -1,7 +1,7 @@
 /* Pfotenbund – Kielholm: Stadt aus gestrandeten Schiffen. Mordfälle, Krabbenrennen, Strandgut und ein Leuchtfeuer, das lügt. */
 (() => {
 'use strict';
-const T = THREE, PB = window.PB, UI = PB.ui, AB = PB.abenteuer, U = PB.U, M = PB.mord, { Bau, ARTEN, DINGE, BAENDER, INSELN } = PB, { stell, stoss, mix } = PB.bh, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, zu = (x, z, a, b) => Math.atan2(a - x, b - z), aus = L => L[Math.random() * L.length | 0], warte = ms => new Promise(r => setTimeout(r, ms));
+const T = THREE, PB = window.PB, UI = PB.ui, AB = PB.abenteuer, U = PB.U, M = PB.mord, { Bau, ARTEN, DINGE, BAENDER, INSELN } = PB, { stell, stoss, mix } = PB.bh, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, zu = (x, z, a, b) => Math.atan2(a - x, b - z), aus = L => PB.aus(L), warte = ms => new Promise(r => setTimeout(r, ms));
 const KI = PB.kiel = {}, k = () => st().kiel, { MERK, OPFER, WAFFE, TATORT, WORT } = M;
 
 /* ---------- Waren, die es nur hier gibt ---------- */

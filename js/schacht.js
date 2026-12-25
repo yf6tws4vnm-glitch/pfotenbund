@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const PB = window.PB, UI = PB.ui, RG = PB.regeln, AS = PB.abstieg, N = PB.funk, KO = PB.koop, AU = RG.AUFLAGE, SC = PB.schacht = {}, esc = UI.esc;
-const SP = () => PB.spiel, st = () => PB.stand, u = () => st().unten, aus = L => L[Math.random() * L.length | 0], jetzt = () => performance.now(), JE = AS.JE;
+const SP = () => PB.spiel, st = () => PB.stand, u = () => st().unten, aus = L => PB.aus(L), jetzt = () => performance.now(), JE = AS.JE;
 const kopie = m => { const { foto, ...r } = m, q = JSON.parse(JSON.stringify(r)); q.kp = q.max.kp; q.mp = q.max.mp; return q; }, schnitt = T => T.reduce((a, m) => a + m.lv, 0) / Math.max(1, T.length);
 const kerben = () => AS.kerben(st()), marke = k => `<span class="auflage">${PB.zeichen(AU[k].z)}<b>+${Math.round(AU[k].plus * 100)} %</b></span>`;
 

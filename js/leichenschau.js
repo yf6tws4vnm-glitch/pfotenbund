@@ -1,7 +1,7 @@
 /* Pfotenbund – Doktor Moder: Leichenschau am Aschenhafen, Sterbebuch der Reaktionen, Spurgläser und wechselnde Wünsche */
 (() => {
 'use strict';
-const PB = window.PB, UI = PB.ui, AB = PB.abenteuer, { DINGE, REAKTION, ELEMENTE } = PB, Bau = PB.Bau, { stell } = PB.bh, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, aus = L => L[Math.random() * L.length | 0], WER = 'Doktor Moder', K = Object.keys(REAKTION), FACH = 30, LS = PB.leichenschau = {};
+const PB = window.PB, UI = PB.ui, AB = PB.abenteuer, { DINGE, REAKTION, ELEMENTE } = PB, Bau = PB.Bau, { stell } = PB.bh, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, aus = L => PB.aus(L), WER = 'Doktor Moder', K = Object.keys(REAKTION), FACH = 30, LS = PB.leichenschau = {};
 PB.LEUTE[WER] = { haut: '#d6cfc4', haar: '#b8b4c0', frisur: 'wild', jacke: '#4a5650', akzent: '#8a1426', hose: '#2c2a34', auge: '#7aa08a' };
 const ORT = [-7.6, 19.4, .95]; PB.PLAETZE.hafen.push(['leichenzelt', ...ORT, 3]);
 const zahl = () => K.filter(k => st().tode[k]).length, LOHN = [[3, { tinte: 3, wischwasser: 2, taler: 120 }], [7, { anh: 'messer' }], [11, { torte: 1, nektar: 3, taler: 400 }], [14, { band: 'trauer', taler: 900 }]];

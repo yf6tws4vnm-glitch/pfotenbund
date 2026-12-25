@@ -77,7 +77,7 @@ GE.nachWaechter = async a => {
   const s = st(); if (a === 'Umbraxis') return GE.finale(); if (!ARTEN[a]) return; const F = FRAGE[a], n = ARTEN[a].n; if (!F || s.wahl[a]) return;
   for (;;) { const i = await UI.wahl({ titel: `Was wird aus ${n}?`, breit: true, zurueck: '', text: `<p>${F[0]}</p>`, opt: [{ t: 'Erlösen', info: 'Er stirbt, und seine Seele ist frei. Dein Team erholt sich nach jedem Kampf etwas. Das Land sinkt ein Stück.' }, { t: 'Wieder anketten', info: 'Er lebt und vergisst. Nana zahlt dir für jeden Kampf 10 % mehr Taler. Der Vertrag hält.' }, { t: 'Das kann ich nicht entscheiden', info: 'Vielleicht nimmt es dir jemand ab.' }] });
     if (i === 2) { await UI.hinweis('Niemand', '<p>Du drehst dich um. Da ist niemand. Genau dafür haben sie dich geholt.</p>'); continue; } if (i < 0) continue;
-    s.wahl[a] = i ? 'b' : 'e'; SP().sichere(); PB.ton.fx(i ? 'amboss' : 'fern'); await UI.hinweis(i ? 'Angekettet' : 'Erlöst', `<p>${F[i ? 2 : 1]}</p>`); return; }
+    s.wahl[a] = i ? 'b' : 'e'; SP().sichere(); PB.ton.fx(i ? 'amboss' : 'fern'); await UI.hinweis(i ? 'Angekettet' : 'Erlöst', `<p>${F[i ? 2 : 1]}</p>`); await PB.rueck.wahl(a, s.wahl[a]); return; }
 };
 /* Wächter, die vor Version 1.1 oder ohne Entscheidung besiegt wurden: Nana fragt nach */
 const ungefragt = () => REIHE.map(i => INSELN[i].bossArt).filter(a => FRAGE[a] && st().besiegt[a] && !st().wahl[a]);
@@ -99,9 +99,9 @@ GE.finale = async () => {
 /* Am Hafen: Nana weiß, was ihr getan habt. Oder sie ist nicht mehr da. */
 GE.amHafen = () => st().ende === 'nana' ? 'Kasimir' : 'Nana Wolke';
 GE.hafenRede = async name => {
-  const s = st(); if (name === 'Kasimir') return UI.rede('Kasimir', [['Ich koche jetzt. Schmecke ja nichts, also keine Beschwerden, bitte.'], ['Krümel war heute Nacht hier. Hat mir einen Stock gebracht. War ein Mast.'], ['Ich habe aufgehört zu zählen. Ich weiß gar nicht, wohin mit den Händen.'], ['Sie fehlt mir. Erzähl das niemandem. Wem auch.']][Math.random() * 4 | 0]);
+  const s = st(); if (name === 'Kasimir') return UI.rede('Kasimir', PB.aus([['Ich koche jetzt. Schmecke ja nichts, also keine Beschwerden, bitte.'], ['Krümel war heute Nacht hier. Hat mir einen Stock gebracht. War ein Mast.'], ['Ich habe aufgehört zu zählen. Ich weiß gar nicht, wohin mit den Händen.'], ['Sie fehlt mir. Erzähl das niemandem. Wem auch.']]));
   if (SP().sterne() >= 5 && !s.ende) return GE.finale(); await GE.nachholen(); if (s.ende === 'vertrag') return UI.rede(name, ['Das Land steht so fest wie nie. Man gewöhnt sich daran.', 'Nach den ersten fünfzig schläft man wieder durch. Eintopf?']); if (s.ende === 'bruch') return UI.rede(name, ['Ein Fingerbreit im Monat. So schnell sinken wir jetzt. Ich habe nachgemessen.', 'Weißt du, was das Schlimmste ist? Die Leute sind glücklicher. Undankbares Pack.']);
   const z = [...TEXTE.hafen[SP().sterne()]], e = zahl('e'); if (e && SP().sterne() < 5) z.unshift(e > 1 ? `Du hast ${['', '', 'zwei', 'drei', 'vier'][e]} von ihnen sterben lassen. Ich sage ja nichts. Ich sage nur: Der Boden war mal höher.` : 'Du hast ihn sterben lassen. Hm. Das macht man nicht, wenn man auf seinem Rücken wohnt.'); return UI.rede(name, z);
 };
-GE.nach = q => q.nach[GE.erloest(SP().W.c.bossArt) ? 'e' : 'b'];
+GE.nach = q => [...[q.nach[GE.erloest(SP().W.c.bossArt) ? 'e' : 'b']].flat(), ...PB.rueck.beide(SP().W.c.bossArt)];
 })();

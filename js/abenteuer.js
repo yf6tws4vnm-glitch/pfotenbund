@@ -1,7 +1,7 @@
 /* Pfotenbund – Abenteuer: Angeln, Eier, Entwicklungen, Herausforderer, Kai, Anführer, Schwärme, Reiten, Händler, Tauschhof, Buchlohn */
 (() => {
 'use strict';
-const T = THREE, PB = window.PB, UI = PB.ui, { ARTEN, DINGE, BAENDER, INSELN, REIHE, FISCHE } = PB, esc = UI.esc, SP = () => PB.spiel, st = () => PB.stand, R = Math.random, V = (x, y, z) => new T.Vector3(x, y, z), aus = L => L[R() * L.length | 0], warte = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s);
+const T = THREE, PB = window.PB, UI = PB.ui, { ARTEN, DINGE, BAENDER, INSELN, REIHE, FISCHE } = PB, esc = UI.esc, SP = () => PB.spiel, st = () => PB.stand, R = Math.random, V = (x, y, z) => new T.Vector3(x, y, z), aus = L => PB.aus(L), warte = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s);
 const AB = PB.abenteuer = {}, nachts = () => PB.tag().nacht > .5, sterne = () => SP().sterne();
 for (const L of Object.values(PB.TRAINER)) for (const t of L) PB.LEUTE[t.n] = t.look;
 PB.lohnText = w => Object.entries(w).map(([k, n]) => k === 'taler' ? `${n} Taler` : k === 'band' ? BAENDER[n].n : `${n}× ${DINGE[k].n}`).join(', ');

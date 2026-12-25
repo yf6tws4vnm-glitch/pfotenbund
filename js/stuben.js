@@ -115,7 +115,7 @@ ST.wohin = (stadt, q = q_()) => { if (!ST.zahl(stadt, q) || ST.fertig(stadt, q))
 if (!PB.ui || !window.THREE) return;
 
 /* ---------- Ab hier Spiel ---------- */
-const UI = PB.ui, AB = PB.abenteuer, fx = n => PB.ton.fx(n), absatz = L => L.map(t => `<p>${t}</p>`).join(''), aus = L => L[Math.random() * L.length | 0], INS = { unterlinden: 'UNTERLINDEN', kielholm: 'KIELHOLM', schlacke: 'SCHLACKE' };
+const UI = PB.ui, AB = PB.abenteuer, fx = n => PB.ton.fx(n), absatz = L => L.map(t => `<p>${t}</p>`).join(''), aus = L => PB.aus(L), INS = { unterlinden: 'UNTERLINDEN', kielholm: 'KIELHOLM', schlacke: 'SCHLACKE' };
 PB.LEUTE.Ben = ST.BEN; PB.LEUTE['Der echte Doktor'] = ST.DOKTOR; ZI.RAUS.Ben = 'Nicht zählen! … Ach, du bist es. Du musst trotzdem raus. Das sind die Regeln.';
 { const neu0 = AB.neu, ganz0 = AB.ganz; AB.neu = () => ({ ...neu0(), stuben: ST.sauber() }); AB.ganz = (o, s) => { const r = ganz0(o, s); o.stuben = ST.sauber(s.stuben); return r; }; }
 /* Türen, Ziele und Kartenstern in den drei Städten */

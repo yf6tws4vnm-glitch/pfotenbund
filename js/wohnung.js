@@ -2,7 +2,7 @@
    Katalog und Regeln stehen in js/moebel.js, die Formen in js/moebelbau.js */
 (() => {
 'use strict';
-const PB = window.PB, T = window.THREE, WO = PB.wohnung, ZI = PB.zimmer, UI = PB.ui, AB = PB.abenteuer, RG = PB.regeln, N = PB.funk, SP = () => PB.spiel, st = () => SP().st, PI = Math.PI, R = Math.random, aus = L => L[R() * L.length | 0], V = (x, y, z) => new T.Vector3(x, y, z), fx = n => PB.ton.fx(n), tag = () => PB.dorf.tag(), esc = UI.esc, Z_ = PB.zeichen, mix = PB.bh.mix, klemm = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s);
+const PB = window.PB, T = window.THREE, WO = PB.wohnung, ZI = PB.zimmer, UI = PB.ui, AB = PB.abenteuer, RG = PB.regeln, N = PB.funk, SP = () => PB.spiel, st = () => SP().st, PI = Math.PI, R = Math.random, aus = L => PB.aus(L), V = (x, y, z) => new T.Vector3(x, y, z), fx = n => PB.ton.fx(n), tag = () => PB.dorf.tag(), esc = UI.esc, Z_ = PB.zeichen, mix = PB.bh.mix, klemm = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s);
 { const n0 = AB.neu, g0 = AB.ganz; AB.neu = () => ({ ...n0(), heim: WO.leer() }); AB.ganz = (o, s) => { const r = g0(o, s); o.heim = WO.ganz(s?.heim); return r; }; }
 const H = () => st().heim, G = d => WO.GROESSE[d.gr], werte = ({ b, g }) => `<b class="wo-b">${Z_('herz')}${b}</b> <b class="wo-g">${Z_('schaedel')}${g}</b>`;
 
@@ -58,7 +58,7 @@ async function schlafen(W, m) {
   await UI.warte(1500); await UI.blende(true); fx('heil'); for (const k of S.alle()) { k.kp = k.max.kp; k.mp = k.max.mp; } await UI.warte(700); liegt = false; g.g.rotation.order = ord; g.g.rotation.set(0, r, 0); g.g.position.copy(p); W.schieb(g.g.position); g.setze('ruhe'); S.figurenNeu(); await UI.blende(false); S.modus = 'welt';
   if (!neu) { UI.meld('Noch ein Nickerchen. Dein Team ist frisch, du auch. Ausgeruhter wirst du heute nicht mehr.', 3800); S.sichere(); return; }
   Object.assign(d, { ruhe: t, frisch: q.kaempfe, ep: q.ep, tal: q.tal }); const u = weiter(d, t, true); S.sichere();
-  await UI.hinweis('Ausgeschlafen', `<p>${aus(TRAUM[w.g > w.b || w.g >= 20 && R() < .5 ? 'schlecht' : 'gut'])}</p>${u ? `<p class="zaehlseite">${u}</p>` : ''}<p class="lohn">Dein Team ist geheilt. In den nächsten <b>${q.kaempfe} Kämpfen</b>: <b>+${Math.round(q.ep * 100)} %</b> Erfahrung${q.tal ? ` und <b>+${Math.round(q.tal * 100)} %</b> Taler. Albträume härten ab` : ''}.</p>`, 'Aufstehen'); S.orteNeu();
+  await UI.hinweis('Ausgeschlafen', `<p>${aus(TRAUM[w.g > w.b || w.g >= 20 && R() < .5 ? 'schlecht' : 'gut'])}</p>${u ? `<p class="zaehlseite">${u}</p>` : ''}<p class="lohn">Dein Team ist geheilt. In den nächsten <b>${q.kaempfe} Kämpfen</b>: <b>+${Math.round(q.ep * 100)} %</b> Erfahrung${q.tal ? ` und <b>+${Math.round(q.tal * 100)} %</b> Taler. Albträume härten ab` : ''}.</p>`, 'Aufstehen'); S.orteNeu(); await PB.rueck.feier('bett');
 }
 WO.plus = k => { const d = st()?.heim; return d && d.frisch > 0 ? d[k] || 0 : 0; };
 WO.kampf = () => { const d = st()?.heim; if (d?.frisch > 0 && !--d.frisch) UI.meld('Die gute Nacht ist aufgebraucht. In deinem Haus in Lindental steht noch ein Bett.', 3400); };

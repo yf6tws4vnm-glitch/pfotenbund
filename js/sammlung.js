@@ -72,6 +72,12 @@ PB.NACHTART = { wiese: ['Pilzwicht', 'Eulalei', 'Mondmotte'], glut: ['Lavaschnec
 PB.ALPHA = { wiese: ['Moosgrimm', 9], glut: ['Lohenfuchs', 15], koralle: ['Korallkrabb', 20], frost: ['Frostwolf', 25], sterne: ['Kristallhirsch', 31] };
 /* Schwarm: alle 20 Minuten wimmelt es irgendwo von einer Art. Beide Geräte rechnen dasselbe aus. */
 const mix = s => { let x = (s * 2654435761) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return (x >>> 0) / 4294967296; };
+/* Aus einem Vorrat von Sätzen ziehen: Erst wenn alle dran waren, geht es von vorn los, und nie kommt derselbe zweimal hintereinander. Alles andere (Beute, Arten, Farben) bleibt reiner Zufall */
+const VORRAT = new Map(), satz = q => Array.isArray(q) ? satz(q[0]) : typeof q === 'string' && /[ .!?…]/.test(q) ? q : null;
+PB.aus = (L, W = Math.random) => {
+  const n = L.length, a = n > 1 && satz(L[0]), b = a && satz(L[n - 1]); if (!a || !b) return L[W() * n | 0]; const k = n + a.slice(0, 26) + b.slice(-22); let v = VORRAT.get(k); if (!v) { if (VORRAT.size > 400) VORRAT.delete(VORRAT.keys().next().value); VORRAT.set(k, v = { rest: [], alt: -1 }); }
+  if (!v.rest.length) v.rest = L.map((_, i) => i); let j = W() * v.rest.length | 0; if (v.rest[j] === v.alt) j = (j + 1) % v.rest.length; v.alt = v.rest.splice(j, 1)[0]; return L[v.alt];
+};
 PB.los = mix; PB.fach = min => Math.floor(Date.now() / (min * 6e4));
 PB.schwarm = (z = PB.fach(20)) => { const insel = PB.REIHE[Math.floor(mix(z * 3 + 1) * 5)], L = [...new Set(PB.INSELN[insel].wild.map(w => w[0]))]; return { insel, art: L[Math.floor(mix(z * 3 + 2) * L.length)], bis: (z + 1) * 12e5 }; };
 

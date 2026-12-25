@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const T = THREE, PB = window.PB, UI = PB.ui, AB = PB.abenteuer, U = PB.U, { stell } = PB.bh, PI = Math.PI, Bau = PB.Bau, SP = () => PB.spiel;
-const wuerfel = s => () => { s = s * 16807 % 2147483647; return s / 2147483647; }, KN = '#e6dcc4', KD = '#c4b496', aus = L => L[Math.random() * L.length | 0];
+const wuerfel = s => () => { s = s * 16807 % 2147483647; return s / 2147483647; }, KN = '#e6dcc4', KD = '#c4b496', aus = L => PB.aus(L);
 
 /* ---------- Bauteile ---------- */
 const stein = (b, a, x, z, ry, n, f) => { const d = PB.bh.mix(f, '#2b1d2e', .3); b.box('#5a4636', 1, .16, 1.7, x + Math.sin(ry) * .85, .04, z + Math.cos(ry) * .85, 0, ry, 0);

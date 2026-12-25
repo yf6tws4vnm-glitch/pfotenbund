@@ -1,7 +1,7 @@
 /* Pfotenbund – Unterlinden: die Stadt unter dem offenen Grab. Hier wohnen die Gezählten. */
 (() => {
 'use strict';
-const T = THREE, PB = window.PB, UI = PB.ui, AB = PB.abenteuer, { Bau, ARTEN, DINGE, BAENDER, INSELN, REIHE } = PB, { stell, stoss, mix } = PB.bh, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, zu = (x, z, a, b) => Math.atan2(a - x, b - z), aus = L => L[Math.random() * L.length | 0], warte = ms => new Promise(r => setTimeout(r, ms));
+const T = THREE, PB = window.PB, UI = PB.ui, AB = PB.abenteuer, { Bau, ARTEN, DINGE, BAENDER, INSELN, REIHE } = PB, { stell, stoss, mix } = PB.bh, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, zu = (x, z, a, b) => Math.atan2(a - x, b - z), aus = L => PB.aus(L), warte = ms => new Promise(r => setTimeout(r, ms));
 const UN = PB.unten = {}, u = () => st().unten;
 
 /* ---------- Waren, die es nur hier gibt ---------- */

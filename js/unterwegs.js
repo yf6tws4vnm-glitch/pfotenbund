@@ -1,7 +1,7 @@
 /* Pfotenbund – Unterwegs: Reisende auf den Straßen, Schafe, Steppenläufer und einer, der nur nachts kommt */
 (() => {
 'use strict';
-const T = THREE, PB = window.PB, U = PB.U, PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), R = Math.random, SP = () => PB.spiel, aus = L => L[R() * L.length | 0];
+const T = THREE, PB = window.PB, U = PB.U, PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), R = Math.random, SP = () => PB.spiel, aus = L => PB.aus(L);
 const dreh = (a, z, k) => { let d = (z - a) % 6.2832; if (d > PI) d -= 6.2832; if (d < -PI) d += 6.2832; return a + d * Math.min(1, k); };
 const L = (haut, haar, frisur, jacke, akzent, hose, auge) => ({ haut, haar, frisur, jacke, akzent, hose, auge });
 

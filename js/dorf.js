@@ -1,7 +1,7 @@
 /* Pfotenbund – Lindental: ein kleines Dorf, dessen Bewohner nach der Spieluhr leben */
 (() => {
 'use strict';
-const T = THREE, PB = window.PB, U = PB.U, { Bau } = PB, { stell, stoss, lache, mix } = PB.bh, PI = Math.PI, R = Math.random, SP = () => PB.spiel, V = (x, y, z) => new T.Vector3(x, y, z), zu = (x, z, a, b) => Math.atan2(a - x, b - z), aus = L => L[R() * L.length | 0];
+const T = THREE, PB = window.PB, U = PB.U, { Bau } = PB, { stell, stoss, lache, mix } = PB.bh, PI = Math.PI, R = Math.random, SP = () => PB.spiel, V = (x, y, z) => new T.Vector3(x, y, z), zu = (x, z, a, b) => Math.atan2(a - x, b - z), aus = L => PB.aus(L);
 const dreh = (a, z, k) => { let d = (z - a) % 6.2832; if (d > PI) d -= 6.2832; if (d < -PI) d += 6.2832; return a + d * Math.min(1, k); };
 
 /* ---------- Spieluhr: ein Tag dauert 15 Minuten, tagsüber 45 Sekunden je Stunde ---------- */
