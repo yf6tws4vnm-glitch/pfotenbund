@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.22.0';
-PB.NEU = 'Zu zweit hält die Verbindung mehr aus: Ein Kampf wartet auf den anderen, und nach dem Neuladen geht es zurück in denselben Raum. Neulinge werden gefragt, wo sie anfangen. Das Spiel läuft flüssiger und schont den Akku.';
+PB.VERSION = '2.23.0';
+PB.NEU = 'Größere Schrift, größere Kampfknöpfe, und das erste Monster wartet gleich am Boot.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },

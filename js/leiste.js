@@ -10,6 +10,8 @@ const leiste = LE.el = UI.el(`<nav id="mleiste" aria-label="Menübereiche"><i cl
 /* In welchen Bereichen wartet etwas? */
 LE.neues = L => { for (const [k] of LE.B) knopf(k).classList.toggle('neu', !!L[k]); };
 
+/* Bereiche, in denen es noch nichts zu tun gibt, fehlen am Anfang */
+const zuK = k => !!PB.lehrgang && !PB.lehrgang.menue(k); LE.frei = () => { for (const [k] of LE.B) knopf(k).hidden = zuK(k); };
 let vor = null, ort = null; const klein = matchMedia('(max-width:700px),(max-height:500px)');
 const rueck = k => { const b = knopf(k); return b && { transform: `translate(${b.offsetLeft}px,${b.offsetTop}px)`, width: b.offsetWidth + 'px', height: b.offsetHeight + 'px' }; };
 /* Ruft UI.zeig für jedes neue Fenster auf */
@@ -26,7 +28,7 @@ LE.fenster = (d, f, k) => {
 LE.zu = () => { LE.deckt = false; };
 /* Direkt in einen anderen Bereich, 'zu' schließt alles */
 LE.wechsel = k => { const f = document.querySelector('#fenster'), d = f.querySelector('.fen'); if (!LE.hier || !d || LE.sprung || k === LE.hier && d.classList.contains('wurzel')) return false; PB.ton.fx(k === 'zu' ? 'zu' : 'klick'); LE.sprung = k; (d.querySelector('[data-weiter]') || d.querySelector('[data-zu]')).click(); return true; };
-LE.schritt = r => { const K = LE.B.map(q => q[0]); return LE.wechsel(K[(NR[LE.hier] + r + K.length) % K.length]); };
+LE.schritt = r => { const K = LE.B.map(q => q[0]).filter(k => !zuK(k)); return LE.wechsel(K[(Math.max(0, K.indexOf(LE.hier)) + r + K.length) % K.length]); };
 leiste.addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) LE.wechsel(b.dataset.l); });
 addEventListener('resize', () => { if (leiste.isConnected && ort) Object.assign(marke.style, rueck(ort)); LE.deckt = LE.deckt && klein.matches; });
 addEventListener('keydown', e => { if (!LE.hier || !leiste.isConnected || /INPUT|SELECT/.test(e.target.tagName)) return; const r = e.code === 'KeyQ' ? -1 : e.code === 'KeyE' ? 1 : 0; if (r) { e.preventDefault(); e.stopPropagation(); LE.schritt(r); } });

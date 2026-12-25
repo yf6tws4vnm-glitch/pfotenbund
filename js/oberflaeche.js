@@ -11,7 +11,7 @@ const punkt = e => `<i class="epunkt" style="--e:${EL[e]?.f || '#a8988a'}">${Z(e
 /* ---------- Hauptmenü ---------- */
 /* kacheln: [{k, t, z, info, neu}] · klein: ebenso, als Zeile unten. → Schlüssel, 'm:'+id eines Teamtiers oder null */
 /* Lange Wörter nie zerhacken: Die Schrift wird kleiner, bis das längste Wort passt */
-PB.passend = L => { for (const e of L) { e.style.fontSize = ''; if (e.scrollWidth <= e.clientWidth + 1) continue; let g = parseFloat(getComputedStyle(e).fontSize); while (g > 9 && e.scrollWidth > e.clientWidth + 1) e.style.fontSize = (g -= .5) + 'px'; } };
+PB.passend = L => { for (const e of L) { e.style.fontSize = ''; if (e.scrollWidth <= e.clientWidth + 1) continue; let g = parseFloat(getComputedStyle(e).fontSize); while (g > 11 && e.scrollWidth > e.clientWidth + 1) e.style.fontSize = (g -= .5) + 'px'; } };
 /* Du und dein Team, gemeinsam in einem Bild: Wer sitzen kann, sitzt */
 const runde = (s, eng) => {
   const g = new THREE.Group(), L = [[PB.mensch(PB.regeln.sauberAvatar(s.avatar)), 0, -.25, 0]], P = eng ? [[-1.02, .35, .42], [1.02, .35, -.42], [.1, 1.15, .1]] : [[-1.22, .3, .45], [1.22, .3, -.45], [-2.2, -.55, .55]];
