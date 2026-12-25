@@ -16,10 +16,11 @@ const nimm = d => { if (d.a === 'aus') return L.stopp('er'); if (d.a !== 'post' 
 N.auf('schacht', d => { if (!d || typeof d !== 'object') return; if (L && d.l === L.id) nimm(d); else if (KO.P) { frueh.push(d); if (frueh.length > 12) frueh.shift(); } });
 N.auf('verbunden', () => { if (L?.id) for (const k in L.meine) sende({ a: 'post', k, w: L.meine[k] }); });
 const gib = (k, w) => { L.meine[k] = w; sende({ a: 'post', k, w }); };
-/* Wartet auf etwas vom anderen. Ohne Verbindung ist nach 25 Sekunden Schluss */
+/* Wartet auf etwas vom anderen. Reißt die Verbindung ab, wartet es weiter, und man kann mit dem Topf aufhören. Hat der andere neu geladen und läuft oben frei herum, ist Schluss */
 async function hole(da, titel, text, knopf = '') {
-  if (da() || L.aus) return; const P = L, w = UI.warte(titel, text, knopf); let seit = jetzt(); if (knopf) w.p.then(() => { if (!P.aus) { sende({ a: 'aus' }); P.stopp('ich'); } });
-  while (!da() && !P.aus) { await P.schlaf(); if (N.an) seit = jetzt(); else if (jetzt() - seit > 25000 || !N.code) P.stopp('weg'); } w.zu();
+  if (da() || L.aus) return; const P = L; let w = null, ab = false, seit = jetzt(), frei = 0, alt = jetzt();
+  const auf = () => { w?.zu(); const g = w = ab ? UI.warte('Verbindung unterbrochen', `${P.name} ist gerade weg. Ich versuche, euch wieder zu verbinden.`, 'Allein aufhören, Topf nehmen') : UI.warte(titel, text, knopf); if (ab || knopf) g.p.then(() => { if (!P.aus && g === w) { sende({ a: 'aus' }); P.stopp(ab ? 'weg' : 'ich'); } }); }; auf();
+  while (!da() && !P.aus) { await P.schlaf(); const n = jetzt(), dt = Math.min(1000, n - alt); alt = n; if (N.an) { seit = n; if (ab) { ab = false; auf(); } if (KO.P?.frei && n - KO.P.zeit < 700) { if ((frei += dt) > 5000) P.stopp('weg'); } else frei = 0; } else { if (!ab && n - seit > 4000) { ab = true; auf(); } if (n - seit > 300000 || !N.code) P.stopp('weg'); } } w.zu();
 }
 /* Ein eigenes Fenster, das zugeht, sobald der andere aufhört */
 const mit = async p => { if (!L) return p; const e = await Promise.race([p.then(v => ({ v })), L.ende.then(() => null)]); if (e) return e.v; if (UI.offen()) UI.zu(); return null; };

@@ -32,7 +32,7 @@ const ende = pass(`uniform sampler2D a,b,d;uniform vec3 ton,so,stim;uniform floa
     vec2 q=(v-.5)*vec2(min(1.,seite),min(1.,1./seite));c*=1.-stim.z*smoothstep(.28,.82,length(q));
     c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`, { a: W(), b: W(), d: W(), ton: { value: O.ton }, stim: { value: O.stim }, so: { value: O.sonne }, strahl: { value: 0 }, seite: { value: 1 }, blitz: { value: 0 } });
 const leinwand = new T.Mesh(new T.PlaneGeometry(2, 2), ende), buehne = new T.Scene(), auge = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), gr = new T.Vector2(), hilf = new T.Vector3(); leinwand.frustumCulled = false; buehne.add(leinwand);
-let Z = null; const rt = (w, h, s = 0) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: T.HalfFloatType, samples: s, depthBuffer: !!s, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
+let Z = null; const rt = (w, h, s = 0) => new T.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: T.HalfFloatType, samples: s, depthBuffer: !!s, resolveDepthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter });
 function ziele(w, h) { if (Z && Z.w === w && Z.h === h) return; if (Z) for (const k of 'abcde') Z[k].dispose(); Z = { w, h, a: rt(w, h, 4), b: rt(w / 4, h / 4), c: rt(w / 4, h / 4), d: rt(w / 10, h / 10), e: rt(w / 10, h / 10) }; }
 O.kann = R => O.k_ ??= R.extensions.has('EXT_color_buffer_float') || R.extensions.has('EXT_color_buffer_half_float');
 /* Sparmodus ohne Nachbearbeitung: Helligkeit weich begrenzen und Kontrast gleich im Material, der dunkle Rand ist ein Verlauf über dem Bild */

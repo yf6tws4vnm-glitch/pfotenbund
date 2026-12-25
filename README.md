@@ -68,6 +68,8 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/schurken.js`, `js/umsturz.js` | drei Schurkenvereine und die einmaligen Katzen: Daten, Bauten, Ablauf |
 | `js/lehrgang.js` | Einführung, Kampfhinweise, Anleitung |
 | `js/regeln.js` | Kampfregeln ohne Darstellung, Prüfung fremder Daten |
+| `js/takt.js` | Bildrate und Grafikautomatik, nur Regeln (Prüfung: `pruefung/takt.js`) |
+| `js/sicht.js` | Sichtprüfung: zeichnet Pflanzen, Steine und Gras nur dort, wo die Kamera hinschaut |
 | `js/taktik.js` | Taktik im Kampf, nur Regeln: Wechseln und Sammeln, Siegel auf dem großen Schlag, Bundkraft nach Wahl, Kurzer Prozess, Stufenangleich im Koop |
 | `js/reaktion.js`, `js/reakschau.js` | 14 Elementreaktionen: Daten und ihr Schauspiel |
 | `js/leichenschau.js` | Doktor Moder, Sterbebuch, Spurgläser |
@@ -91,7 +93,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/kleidung.js`, `js/schrank.js` | Kleidungsstücke und Garnituren; Kleiderschrank, Wirkung, Schneidereien |
 | `js/welt.js` | Landschaft, Himmel, Pflanzen, Effekte |
 | `js/arenen.js` | Kampfplätze: Böden, Umgebung, Zuschauer und das Schauspiel der Platzregeln |
-| `js/netz.js` | Direktverbindung zweier Geräte (WebRTC) |
+| `js/netz.js` | Direktverbindung zweier Geräte (WebRTC), Rückkehr nach Sperre und Neuladen, Verbindungstest |
 | `js/koop.js` | gemeinsames Spielen, Tausch, Duell, Verschmelzung |
 | `js/geschichte.js`, `js/duester.js` | Geschichte, Zählbuch, Entscheidungen, Enden, düstere Orte |
 | `js/dorf.js`, `js/leben.js` | Lindental mit Tagesablauf, Tiere, Reisende |

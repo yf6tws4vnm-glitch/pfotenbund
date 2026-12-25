@@ -37,7 +37,7 @@ KA.tafeln = W => { const n = weiter(W.id); if (W.tor?.tafel) W.tor.tafel(n && IN
 /* ---------- Ziel: ein Punkt in dieser Region ---------- */
 KA.haupt = () => {
   const S = SP(), W = S.W, s = st(); if (!W || !s) return null; const id = W.id, c = W.c, tor = n => { const t = torZu(W, n); return t && { x: t.x, z: t.z, t: INSELN[n].n, tor: 1 }; }, M = KA.marke; if (M && M.i === id) return { ...M, eigen: 1 }; const lg = PB.lehrgang?.ort(W); if (lg) return lg;
-  if (!s.npc.Nana) return W.nana ? { x: W.nana[0], z: W.nana[1], t: 'Nana Wolke' } : tor('hafen');
+  if (PB.lehrgang.nana(id)) return W.nana ? { x: W.nana[0], z: W.nana[1], t: 'Nana Wolke' } : tor('hafen');
   const z = W.stadt?.zielort?.(); if (z) return z; const m = (W.marken || []).find(m => !m.da || m.da()); if (m) return { x: m.x, z: m.z, t: m.n || 'Auftrag' };
   if (id === 'dorf' && !s.dorf.angel) { const o = W.bewohner?.find(n => n.name === 'Ole'); if (o) { const p = o.f.g.position; return { x: p.x, z: p.z, t: 'Ole' }; } }
   if (c.boss && !besiegt(id)) { const p = S.held.g.position, L = W.splitter.filter(q => q.da).sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); return L.length ? { x: L[0].x, z: L[0].z, t: 'Sternsplitter', saeule: 1 } : { x: c.boss[0], z: c.boss[1], t: ARTEN[c.bossArt].n }; }

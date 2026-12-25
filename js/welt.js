@@ -97,8 +97,8 @@ function inst(s, geo, farbe, L, o = {}) {
   const m = new T.InstancedMesh(geo, PB.toon({ color: farbe, vertexColors: true, wind: o.wind || 0, rim: o.rim ?? .1, ...o.mat }), L.length), D = new T.Object3D(), c = new T.Color();
   L.forEach((q, i) => { D.position.set(q.x, q.y, q.z); D.rotation.set(0, q.r || 0, 0); D.scale.setScalar(q.s || 1); D.updateMatrix(); m.setMatrixAt(i, D.matrix); if (q.f) m.setColorAt(i, c.set(q.f)); });
   m.castShadow = o.schatten !== false; m.receiveShadow = true; m.frustumCulled = false; s.add(m);
-  if (o.kontur) { const k = new T.InstancedMesh(geo, PB.kontur(o.kontur, o.linie || '#2b1d2e', o.wind || 0), L.length); k.instanceMatrix = m.instanceMatrix; k.frustumCulled = false; s.add(k); }
-  return m;
+  let k = null; if (o.kontur) { k = new T.InstancedMesh(geo, PB.kontur(o.kontur, o.linie || '#2b1d2e', o.wind || 0), L.length); k.instanceMatrix = m.instanceMatrix; k.frustumCulled = false; s.add(k); }
+  PB.sicht.menge(m, k); return m;
 }
 PB.inst = inst;
 PB.baeume = (s, L) => {

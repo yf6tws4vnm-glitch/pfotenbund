@@ -56,7 +56,7 @@ PB.teppich = (s, o) => { // o: { karte, bild, S, n, L, gr, spitze, art:'gras'|'b
       transformed=vec3(gw.x+q.x,gh.r+q.y-.03,gw.y+q.z);
       vec3 bo=texture2D(uKB,gk).rgb; ${streu ? 'float fw=fract(gi.z*7.3); vGF=mix(mix(mix(uBl[0],uBl[1],fw),uBl[2],color.g)*color.r,bo*.8,.12*(1.-smoothstep(0.,.12,yy)))*(.86+.28*fract(gi.w*31.))+uBl[3]*color.b*(1.3+.5*sin(uZeit*1.7+gi.z*40.));' : blume ? 'vec3 bf=uBl[int(mod(floor(gi.z*3.99+texture2D(uRausch,gw*.02).r*6.),4.))]; vGF=color.r>.8?bf*1.05:color.r>.3?vec3(1.,.72,.12):bo*.7;' : 'vGF=mix(bo*.7,mix(bo*1.3,uSp,.45+.35*gi.w),yy*yy*.5+yy*.5)*(.9+.2*gi.z); vGF+=uSp*smoothstep(.52,.72,boe)*yy*.28;'}`);
     sh.fragmentShader = 'varying vec3 vGF;\n' + sh.fragmentShader.replace('if(uAuf.w>.01)', 'if(false)').replace('vec4 diffuseColor = vec4( diffuse, opacity );', 'vec4 diffuseColor = vec4( vGF, 1. );'); };
-  m.customProgramCacheKey = () => 'pb-teppich' + (streu ? 2 : blume ? 1 : 0); const M = new T.Mesh(G, m); M.frustumCulled = false; M.receiveShadow = true; M.userData.mitte = u.uMitte.value; M.userData.teppich = o.n; s.add(M); return M;
+  m.customProgramCacheKey = () => 'pb-teppich' + (streu ? 2 : blume ? 1 : 0); const M = new T.Mesh(G, m); M.frustumCulled = false; M.receiveShadow = true; M.userData.mitte = u.uMitte.value; M.userData.teppich = o.n; s.add(M); PB.sicht.teppich(M, d, o.n, o.L, u.uMitte.value); return M;
 };
 
 /* ---------- Wasser, Lava, Eis, Sternennebel ---------- */

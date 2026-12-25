@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.21.0';
-PB.NEU = 'Den Abstieg in Unterlinden gibt es jetzt auch zu zweit und mit Auflagen für mehr Beute. Das Pfotenbuch stellt Aufgaben zu jeder Art. Beim Herzbund zählt, wie stark der Schenkende ist.';
+PB.VERSION = '2.22.0';
+PB.NEU = 'Zu zweit hält die Verbindung mehr aus: Ein Kampf wartet auf den anderen, und nach dem Neuladen geht es zurück in denselben Raum. Neulinge werden gefragt, wo sie anfangen. Das Spiel läuft flüssiger und schont den Akku.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
