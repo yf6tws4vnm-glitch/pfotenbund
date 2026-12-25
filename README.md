@@ -9,6 +9,7 @@ Ein düsteres 3D-Anime-Rollenspiel für den Browser: Monster sammeln, anfreunden
 - **Letzte Glut:** eine Frostpunk-Region um den letzten großen Ofen. Suppe ist aus, Gräber sind auf Vorrat ausgehoben, und Mutter Winter deckt die Kinder zu.
 - **Überfälle:** 21 feindliche Menschen lauern auf den Wegen. Ihre Sichtfläche ist rot, wer sich anschleicht, überrumpelt sie, wer verliert, wird ausgeraubt
 - **Einführung** in zehn Schritten, überspringbar und im Menü unter „Anleitung“ nachlesbar
+- **Alles wird erklärt:** Taucht etwas zum ersten Mal auf, sagt ein kurzer Kasten, worum es geht. In den Fenstern führt ein Fragezeichen zum passenden der 44 Kapitel
 - **Karte mit Zielen:** Regionskarte und Weltkarte, eigenes Ziel setzen, Wegweiser und Lichtsäule, Schnellreise
 - **Hügel, Kuppen und Ausgucke:** gewelltes Gelände in allen sieben Regionen. Auf den Kuppen stehen je zwei Ausgucke. Wer hinaufsteigt, sieht weit und findet danach die Truhen auf der Karte
 - **Bewegtes Licht:** Laterne am Gürtel, Fackeln, leuchtende Monster und Angriffe beleuchten Boden und Figuren, die darin Schatten werfen. Bei starkem Regen blitzt und donnert es
@@ -66,7 +67,8 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/grenzen.js`, `js/karte.js` | Mauern und Tore am Rand, Karten, Ziele, Reisen |
 | `js/feinde.js` | feindliche Menschen auf den Wegen |
 | `js/schurken.js`, `js/umsturz.js` | drei Schurkenvereine und die einmaligen Katzen: Daten, Bauten, Ablauf |
-| `js/lehrgang.js` | Einführung, Kampfhinweise, Anleitung |
+| `js/lehrgang.js` | Einführung und Kampfhinweise |
+| `js/erklaert.js` | Anleitung in Kapiteln, Hinweise beim ersten Mal, Fragezeichen in den Fenstern. Jede neue Mechanik braucht hier ein Kapitel (Prüfung: `pruefung/erklaert.js`) |
 | `js/regeln.js` | Kampfregeln ohne Darstellung, Prüfung fremder Daten |
 | `js/takt.js` | Bildrate und Grafikautomatik, nur Regeln (Prüfung: `pruefung/takt.js`) |
 | `js/sicht.js` | Sichtprüfung: zeichnet Pflanzen, Steine und Gras nur dort, wo die Kamera hinschaut |
@@ -79,6 +81,7 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/haar.js` | Haare: Strähnen, acht Frisuren, Glanz, Schwung beim Laufen |
 | `js/miene.js` | Mienen: Mund folgt dem Text, Augen und Brauen folgen der Stimmung |
 | `js/rueck.js` | Rückblick nach Pausen, Feierabendkarte, „Letzte Runde?“, Entscheidungen zu zweit |
+| `js/ziele.js` | Zieltafel im Menü: was noch offen ist, das Naheliegende zuerst |
 | `js/leiste.js` | Menüleiste: gemeinsamer Rahmen aller Menübereiche, direkter Wechsel, rote Punkte für Neues |
 | `js/spuren.js`, `js/schleichen.js` | Abdrücke, Schrittgeräusche, Laufstaub; Schleichen, Hörweite, Überrumpeln |
 | `js/weite.js` | Wolkendecke, Dunst, Polarlicht, Bodenrelief, Felsen, Streu, Auflage (Schnee, Asche, Moos) |
@@ -103,6 +106,8 @@ Kein Build, keine Abhängigkeiten außer [three.js](https://threejs.org) r186 (M
 | `js/schlacke.js`, `js/schlackenheim.js`, `js/stollen.js`, `js/bergtiere.js` | die Bergbaustadt: Bauten, Bewohner und Geschichte, Schürfen und Anhänger, Tiere von unter Tage |
 | `js/kopfgeld.js` | Steckbriefe, Eigenarten, Totenmarken, Verträge |
 | `js/abstieg.js` | Der Abstieg, nur Regeln: Auflagen, Gegner, Topf, Preise |
+| `js/leihhaus.js` | Leihhaus der toten Tiere, nur Regeln: Regal, Hausregeln, Tausch, Schuldbuch |
+| `js/leihe.js` | Agathe Pfand, ihre Bude im Hafen, Ablauf der drei Kämpfe allein und zu zweit |
 | `js/schacht.js` | Der Abstieg im Spiel: Kalle, Auswahl der Auflage, Ablauf allein und zu zweit |
 | `js/aufgaben.js` | Aufgaben im Pfotenbuch: Zählen im Kampf und in der Welt, Lohn, Anzeige |
 | `js/licht.js` | Lichtkarte: Laternen, Fenster, Feuer und Lava beleuchten die Umgebung; Fackeln |

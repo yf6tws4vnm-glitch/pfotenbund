@@ -11,7 +11,7 @@ const kerben = () => AS.kerben(st()), marke = k => `<span class="auflage">${PB.z
 let L = null, frueh = [];
 const sende = d => { if (L?.id) N.sende('schacht', { l: L.id, ...d }); };
 /* aus: '' läuft · 'ich' oder 'er' hat aufgehört · 'weg' Verbindung verloren */
-const neuesPaar = id => { let schluss; const P = { id, host: N.host, name: KO.P?.name || 'Dein Mitspieler', post: {}, meine: {}, aus: '', wach: [], kampf: null }; P.ende = new Promise(r => { schluss = r; }); P.stopp = w => { if (!P.aus) { P.aus = w; schluss(); } P.weck(); }; P.weck = () => { const W = P.wach; P.wach = []; W.forEach(f => f()); }; P.schlaf = () => Promise.race([new Promise(r => P.wach.push(r)), UI.warte(400)]); return P; };
+const neuesPaar = id => { let schluss; const P = { id, raus: 'Aufhören, Topf nehmen', allein: 'Allein aufhören, Topf nehmen', host: N.host, name: KO.P?.name || 'Dein Mitspieler', post: {}, meine: {}, aus: '', wach: [], kampf: null }; P.ende = new Promise(r => { schluss = r; }); P.stopp = w => { if (!P.aus) { P.aus = w; schluss(); } P.weck(); }; P.weck = () => { const W = P.wach; P.wach = []; W.forEach(f => f()); }; P.schlaf = () => Promise.race([new Promise(r => P.wach.push(r)), UI.warte(400)]); return P; };
 const nimm = d => { if (d.a === 'aus') return L.stopp('er'); if (d.a !== 'post' || typeof d.k !== 'string' || d.k.length > 9) return; if (L.post[d.k] === undefined) L.post[d.k] = d.w; /* Einer hört auf, dann ist für beide Schluss */ if (/^w\d+$/.test(d.k) && d.w === 0) return L.stopp('er'); L.weck(); };
 N.auf('schacht', d => { if (!d || typeof d !== 'object') return; if (L && d.l === L.id) nimm(d); else if (KO.P) { frueh.push(d); if (frueh.length > 12) frueh.shift(); } });
 N.auf('verbunden', () => { if (L?.id) for (const k in L.meine) sende({ a: 'post', k, w: L.meine[k] }); });
@@ -19,13 +19,13 @@ const gib = (k, w) => { L.meine[k] = w; sende({ a: 'post', k, w }); };
 /* Wartet auf etwas vom anderen. Reißt die Verbindung ab, wartet es weiter, und man kann mit dem Topf aufhören. Hat der andere neu geladen und läuft oben frei herum, ist Schluss */
 async function hole(da, titel, text, knopf = '') {
   if (da() || L.aus) return; const P = L; let w = null, ab = false, seit = jetzt(), frei = 0, alt = jetzt();
-  const auf = () => { w?.zu(); const g = w = ab ? UI.warte('Verbindung unterbrochen', `${P.name} ist gerade weg. Ich versuche, euch wieder zu verbinden.`, 'Allein aufhören, Topf nehmen') : UI.warte(titel, text, knopf); if (ab || knopf) g.p.then(() => { if (!P.aus && g === w) { sende({ a: 'aus' }); P.stopp(ab ? 'weg' : 'ich'); } }); }; auf();
+  const auf = () => { w?.zu(); const g = w = ab ? UI.warte('Verbindung unterbrochen', `${P.name} ist gerade weg. Ich versuche, euch wieder zu verbinden.`, P.allein) : UI.warte(titel, text, knopf); if (ab || knopf) g.p.then(() => { if (!P.aus && g === w) { sende({ a: 'aus' }); P.stopp(ab ? 'weg' : 'ich'); } }); }; auf();
   while (!da() && !P.aus) { await P.schlaf(); const n = jetzt(), dt = Math.min(1000, n - alt); alt = n; if (N.an) { seit = n; if (ab) { ab = false; auf(); } if (KO.P?.frei && n - KO.P.zeit < 700) { if ((frei += dt) > 5000) P.stopp('weg'); } else frei = 0; } else { if (!ab && n - seit > 4000) { ab = true; auf(); } if (n - seit > 300000 || !N.code) P.stopp('weg'); } } w.zu();
 }
 /* Ein eigenes Fenster, das zugeht, sobald der andere aufhört */
 const mit = async p => { if (!L) return p; const e = await Promise.race([p.then(v => ({ v })), L.ende.then(() => null)]); if (e) return e.v; if (UI.offen()) UI.zu(); return null; };
 /* Beide stimmen ab → [ich, er] oder null */
-async function stimme(k, p) { const v = await mit(p); if (v === null || !L) return L ? null : [v, v]; gib(k, v); if (/^w/.test(k) && !v) { L.stopp('ich'); return null; } await hole(() => L.post[k] !== undefined, 'Kurz warten', `${L.name} überlegt noch …`, 'Aufhören, Topf nehmen'); return L.aus ? null : [v, L.post[k]]; }
+async function stimme(k, p) { const v = await mit(p); if (v === null || !L) return L ? null : [v, v]; gib(k, v); if (/^w/.test(k) && !v) { L.stopp('ich'); return null; } await hole(() => L.post[k] !== undefined, 'Kurz warten', `${L.name} überlegt noch …`, L.raus); return L.aus ? null : [v, L.post[k]]; }
 
 /* ---------- Auflage wählen ---------- */
 const frageAuflage = (t, A, text) => UI.wahl({ titel: t === 1 ? 'Willst du es schwerer?' : `Abschnitt ${(t - 1) / JE + 1}: Willst du es schwerer?`, breit: true, text: `<p>${text}</p>`, zurueck: 'Ohne Auflage', opt: A.map(k => ({ t: AU[k].n + (u().kerben[k] ? ' ✓' : ''), info: AU[k].i, rechts: marke(k) })) });
@@ -41,10 +41,12 @@ let ansage = ''; SC.ansage = () => ansage || 'Der Abstieg';
 /* Der Gast nimmt solche Kämpfe nur an, wenn er wirklich mit unten ist */
 SC.erwartet = () => !!(L?.id && !L.host && !L.aus && !L.kampf); SC.kampf = p => { if (L) { L.kampf = p; L.weck(); } };
 const gegner = (t, o) => { const G = SP().namen(AS.gegner(t, o.mittel, o.stern, { koop: !!L, auf: o.auf })); for (const m of G) if (m.zug) m.name += ` · ${PB.ZUG[m.zug].n}`; return G; };
+/* Der Gast wartet, bis der Wirt den Kampf eröffnet */
+async function gastkampf(titel, text) { await hole(() => L.kampf, titel, text); const p = L.kampf; if (!p) return null; const e = await p; L.kampf = null; return e; }
 async function kampf(t, T, o) {
   ansage = `Der Abstieg: Tiefe ${t}${o.auf ? ' · ' + AU[o.auf].n : ''}`; const bau = { typ: 'cup', gruppen: T, gegner: L && !L.host ? null : gegner(t, o) };
   if (!L) return SP().kampf({ typ: 'cup', S: AS.auflegen(RG.neuerKampf(bau), o.auf), cup: 1, ansage }); if (L.host) return KO.starte('cup', { ...bau, auf: o.auf, ansage });
-  await hole(() => L.kampf, `Tiefe ${t}`, 'Kalle sucht den Schlüssel. Er hat viele Schlüssel und wenig Finger.'); const p = L.kampf; if (!p) return null; const e = await p; L.kampf = null; return e;
+  return gastkampf(`Tiefe ${t}`, 'Kalle sucht den Schlüssel. Er hat viele Schlüssel und wenig Finger.');
 }
 
 /* ---------- Der Lauf ---------- */
@@ -77,8 +79,8 @@ async function lauf() {
     if (!v || !v[0] || !v[1]) return ende();
   }
 }
-const los = async P => { if (L) return; L = P; if (P) { const F = frueh.filter(d => d.l === P.id); frueh = []; F.forEach(nimm); } try { await lauf(); } catch (x) { console.error('Abstieg', x); } finally { if (P && !P.aus) sende({ a: 'aus' }); L = null; ansage = ''; } };
-SC.zwei = id => los(neuesPaar(id)); SC.an = () => !!L;
+const los = async (P, was = lauf) => { if (L) return; L = P; if (P) { const F = frueh.filter(d => d.l === P.id); frueh = []; F.forEach(nimm); } try { await was(P); } catch (x) { console.error('Abstieg', x); } finally { if (P && !P.aus) sende({ a: 'aus' }); L = null; ansage = ''; } };
+SC.zwei = id => los(neuesPaar(id)); SC.paar = { los: (id, was, o) => los(id ? Object.assign(neuesPaar(id), o) : null, was), gib, hole, mit, gastkampf, sagAn: t => { ansage = t; } }; SC.an = () => !!L;
 
 /* ---------- Kalle ---------- */
 const zeigKerben = () => { const n = kerben(), naechste = Object.keys(AS.KERBE).map(Number).find(k => k > n); return UI.hinweis('Kalles Geländer', `<p>Für jede Auflage, mit der du einen ganzen Abschnitt schaffst, ritzt Kalle eine Kerbe. Allein oder zu zweit, das ist ihm gleich.</p><p class="mitte"><b>${n} von ${AS.KEYS.length} Kerben</b>${naechste ? ` · Bei ${naechste} gibt es etwas` : ''}</p><div class="kerben">${AS.KEYS.map(k => `<div class="${u().kerben[k] ? 'da' : ''}">${PB.zeichen(AU[k].z)}<div><b>${AU[k].n}</b><small>${AU[k].i}</small></div><span>${u().kerben[k] ? '✓' : ''}</span></div>`).join('')}</div>`, 'Zurück'); };

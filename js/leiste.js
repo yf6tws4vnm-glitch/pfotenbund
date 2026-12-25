@@ -3,7 +3,7 @@
 'use strict';
 const PB = window.PB, UI = PB.ui, Z = PB.zeichen, LE = PB.leiste = { hier: null, sprung: null, deckt: false };
 LE.B = [['start', 'Übersicht', 'menue'], ['team', 'Team', 'team'], ['inventar', 'Inventar', 'beutel'], ['karte', 'Karte', 'karte'], ['buch', 'Buch', 'buch']];
-const NR = Object.fromEntries(LE.B.map(([k], i) => [k, i])), GROSS = /hmfen|teamfen|blfen|ivfen|kfenster|lexikon|pufen|schrankfen|aktefen|einstfen/;
+const NR = Object.fromEntries(LE.B.map(([k], i) => [k, i])), GROSS = /hmfen|teamfen|blfen|ivfen|kfenster|lexikon|pufen|schrankfen|aktefen|einstfen|zielfen/;
 /* Schlüssel eines Menüziels → Bereich, zu dem er gehört */
 LE.bereich = k => NR[k] !== undefined ? k : /^m:/.test(k || '') ? 'team' : 'start';
 const leiste = LE.el = UI.el(`<nav id="mleiste" aria-label="Menübereiche"><i class="mz"></i>${LE.B.map(([k, t, z]) => `<button data-l="${k}">${Z(z)}<span>${t}</span></button>`).join('')}<button data-l="zu" class="mzu">${Z('kreuz')}<span>Schließen</span></button></nav>`), knopf = k => leiste.querySelector(`[data-l="${k}"]`), marke = leiste.querySelector('.mz');

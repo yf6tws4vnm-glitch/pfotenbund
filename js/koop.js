@@ -94,7 +94,7 @@ function verbindung(k) {
 const fotos = () => { const o = { ...(KO.P?.fotos || {}) }; for (const m of st().team) if (m.foto) o[m.id] = m.foto; return o; };
 /* → Promise mit dem Ausgang. da: War der Mitspieler bis zum Schluss dabei? */
 const ausgang = (p, k) => p.then(e => e && { ...e, da: !raus.has(k) });
-function starte(typ, { w, gegner, boss, gruppen, ansage, auf }) { const k = PB.neueId(), S = RG.neuerKampf({ typ, gruppen: gruppen || [zwei(st().team), zwei(KO.P.team)], gegner }); if (auf) PB.abstieg.auflegen(S, auf); PB.aufgaben.vorteil(S, [...Object.keys(st().buchvoll), ...(KO.P.buch || [])]); S.ort = SP().platz(); N.sende('kampf', { k, S, n: w ? w.i : -1, i: st().insel, u: ansage ? 1 : 0 }); return ausgang(SP().kampf({ typ, S, ich: 0, ansage, fern: verbindung(k), w, boss, partner: name(), fotos: fotos() }), k); } KO.starte = starte;
+function starte(typ, { w, gegner, boss, gruppen, ansage, auf, leih, haus }) { const k = PB.neueId(), S = RG.neuerKampf({ typ, gruppen: gruppen || [zwei(st().team), zwei(KO.P.team)], gegner, leih, haus }); if (auf) PB.abstieg.auflegen(S, auf); if (!leih) PB.aufgaben.vorteil(S, [...Object.keys(st().buchvoll), ...(KO.P.buch || [])]); S.ort = SP().platz(); N.sende('kampf', { k, S, n: w ? w.i : -1, i: st().insel, u: ansage ? 1 : 0 }); return ausgang(SP().kampf({ typ, S, ich: 0, ansage, fern: verbindung(k), w, boss, partner: name(), fotos: fotos() }), k); } KO.starte = starte;
 /* → true, wenn der gemeinsame Kampf beginnt */
 KO.begegnung = async (typ, o) => {
   if (!KO.zusammen()) return false; if (N.host) { starte(typ === 'schurke' ? 'boss' : typ, o); return true; }
@@ -138,9 +138,10 @@ async function handeln() {
   s.offen = { tid: e.id, mit: KO.P.id, art: 'handel', gib: p.m?.id || null, p: { ...paketNackt(p), m: p.m ? { id: p.m.id } : null }, hin }; RG.paketWaren(s, p, -1); SP().sichere(); N.sende('los', { tid: e.id }); const w = UI.warte('Handschlag …', '', 'Im Hintergrund beenden'); fertigW = w; setTimeout(() => { if (fertigW === w) { w.zu(); fertigW = null; if (st().offen) UI.meld('Das wird abgeschlossen, sobald ihr wieder verbunden seid.', 4500); } }, 12000);
 }
 N.auf('frage', async d => {
-  if (!KO.P || !d || !['duell', 'handel', 'fusion', 'abstieg'].includes(d.art)) return; const id = String(d.id), nein = x => N.sende('antwort', { id, ok: 0, ...x }); if (!SP().frei() || angebot) return nein({ voll: 1 });
+  if (!KO.P || !d || !['duell', 'handel', 'fusion', 'abstieg', 'leihe'].includes(d.art)) return; const id = String(d.id), nein = x => N.sende('antwort', { id, ok: 0, ...x }); if (!SP().frei() || angebot) return nein({ voll: 1 });
   if (d.art === 'duell') { angebot = { id }; const ja = await UI.ja(`${name()} fordert dich heraus!`, 'Freundschaftsduell: Eure Teams kämpfen auf gleicher Stufe. Niemand verliert etwas.', 'Annehmen', 'Lieber nicht'); if (!angebot) return; angebot = null; return ja ? N.sende('antwort', { id, ok: 1 }) : nein(); }
   if (d.art === 'abstieg') { if (!hier()) return nein(); angebot = { id }; const ja = await UI.ja(`${name()} will hinunter`, '<p>Kalle hält die Klappe auf. Zu zweit geht es in den Abstieg: Jeder nimmt die ersten zwei Tiere aus seinem Team mit. Weiter hinunter geht es nur, wenn ihr beide wollt.</p><p>Verliert ihr, behält Kalle den Topf. Euren Tieren passiert nichts.</p>', 'Mitgehen', 'Oben bleiben'); if (!angebot) return; angebot = null; if (!ja) return nein(); N.sende('antwort', { id, ok: 1 }); return PB.schacht.zwei(id); }
+  if (d.art === 'leihe') { if (!hier()) return nein(); angebot = { id }; const ja = await UI.ja(`${name()} steht im Leihhaus`, '<p>Agathe Pfand verleiht tote Tiere. Jeder nimmt zwei, alle sind gleich stark, dann folgen drei Kämpfe nach Hausregeln.</p><p>Eure eigenen Tiere bleiben draußen und dürfen lachen.</p>', 'Mitmachen', 'Lieber nicht'); if (!angebot) return; angebot = null; if (!ja) return nein(); N.sende('antwort', { id, ok: 1 }); return PB.leih.zwei(id); }
   if (d.art === 'handel') {
     const hin = RG.sauberPaket(d.p); if (!hin || RG.paketLeer(hin)) return nein(); const ich = angebot = { id }, p = await packen(`${name()} will handeln`, `<p><b>Das bekommst du</b></p>${paketBild(hin)}<p>Was ist dir das wert? Ein leeres Paket nimmt es als Geschenk an.</p>`, q => RG.paketLeer(q) ? 'Als Geschenk annehmen' : 'Dieses Paket dagegen bieten', true, () => angebot === ich); if (angebot !== ich) return; if (!p) { angebot = null; return nein(); }
     const me = angebot = { id, art: 'handel', p, hin }; N.sende('antwort', { id, ok: 1, p: paketNackt(p) }); me.w = UI.warte('Fast geschafft', `${name()} muss noch einschlagen.`); me.w.p.then(() => { if (angebot === me) { N.sende('ab', { id }); angebot = null; } }); return;
@@ -163,6 +164,7 @@ N.auf('fertig', async d => { const s = st(), o = s?.offen; if (!o || o.tid !== d
 N.auf('stand', d => { if (st() && d && angebot?.id === d.tid && !st().tausche[String(d.tid)]) { angebot.w?.zu(); angebot = null; } if (st() && d) N.sende('fertig', { tid: d.tid, ok: st().tausche[String(d.tid)] ? 1 : 0 }); });
 /* → Kennung des gemeinsamen Abstiegs oder null */
 KO.fragAbstieg = async () => (await frage({ art: 'abstieg' }, 'Der Abstieg', `${name()} schaut erst einmal in das Loch …`))?.id || null;
+KO.fragLeihe = async () => (await frage({ art: 'leihe' }, 'Leihhaus', `${name()} liest noch das Kleingedruckte …`))?.id || null;
 async function duell() {
   const e = await frage({ art: 'duell' }, 'Herausforderung gesendet', `${name()} überlegt …`); if (!e) return; if (N.host) startDuell(); else N.sende('duell', 1);
 }

@@ -1,0 +1,80 @@
+/* Pawbound – Leihhaus der toten Tiere: Agathe Pfand, ihre Bude im Aschenhafen und der Ablauf allein und zu zweit.
+   Die Regeln stehen in leihhaus.js, die Post zwischen den Geräten in schacht.js */
+(() => {
+'use strict';
+const PB = window.PB, UI = PB.ui, RG = PB.regeln, LH = PB.leih, AB = PB.abenteuer, PA = PB.schacht.paar, N = PB.funk, KO = PB.koop, Bau = PB.Bau, { stell } = PB.bh, HA = RG.HAUS, esc = UI.esc, PI = Math.PI, SP = () => PB.spiel, st = () => PB.stand, buch = () => st().leihe, aus = L => PB.aus(L), Z = PB.zeichen, WER = 'Agathe Pfand';
+PB.LEUTE[WER] = { haut: '#d8d0cc', haar: '#4a3a5a', frisur: 'dutt', jacke: '#3a2c4a', akzent: '#c8a04a', hose: '#241c2c', auge: '#9a7ad0', koerper: 'w' };
+const ORT = [-10.6, -9.6, 1.25]; PB.PLAETZE.hafen.push(['leihhaus', ...ORT, 2.9]);
+const AB_STERN = 3, ANDENKEN = ['pfandschein', 'urnenpokal', 'goldkugeln', 'schuldbuch'];
+
+/* ---------- Die Bude: Theke, sechs Fächer mit Augen, drei goldene Kugeln ---------- */
+PB.BAUTEN.leihhaus = (W, x, z, ry) => {
+  const b = new Bau(), h = '#3e3044', d = '#2c2232', p = '#5a4668', g = '#d8a83c', c = Math.cos(ry), s = Math.sin(ry), ort = (a, q) => [x + a * c + q * s, z - a * s + q * c];
+  b.box(d, 4.6, .12, 3, 0, .06, 0).box(h, 4.4, 2.9, .12, 0, 1.5, -1.35).box(h, .12, 2.7, 1.7, -2.15, 1.4, -.55).box(h, .12, 2.7, 1.7, 2.15, 1.4, -.55); for (let i = 0; i < 8; i++) b.box(d, .03, 2.8, .02, -1.95 + i * .557, 1.5, -1.28);
+  /* Dach, schief wie die Buchführung */
+  b.box(p, 5.1, .1, 1.9, 0, 3.06, -.75, .2, 0, .035).box(d, 5.1, .1, 1.3, 0, 2.98, .62, -.16, 0, .035); for (let i = 0; i < 10; i++) b.keg(i % 2 ? p : '#8a6aa8', .25, .4, -2.25 + i * .5, 2.72 + i * .017, 1.22, PI, 0, 0, { n: 4, s: [1, 1, .25] });
+  for (const e of [-1, 1]) b.stab(d, [e * 2.1, 0, 1.15], [e * 2.1, 2.9, 1.15], .08, .07);
+  /* Theke mit Glocke, Buch und Waage */
+  b.box('#4e3a34', 3.5, .95, .55, 0, .5, .62).box('#6e5246', 3.75, .09, .75, 0, 1.02, .62).box('#2a1e24', 3.3, .6, .03, 0, .5, .905).box('#7a1f2c', .5, .07, .36, -.9, 1.1, .62, 0, .2).box('#efe6cc', .46, .02, .32, -.9, 1.145, .62, 0, .2).kug(g, .1, .1, 1.09, .7, { s: [1, .7, 1], n: 12, m: 8 }).kug(g, .025, .1, 1.18, .7, { n: 6, m: 5 }).stab(g, [1.1, 1.06, .6], [1.1, 1.5, .6], .02).stab(g, [.82, 1.44, .6], [1.38, 1.52, .6], .014); for (const [a, y] of [[.82, 1.2], [1.38, 1.28]]) b.zyl(g, .11, .07, .03, a, y, .6, 0, 0, 0, { n: 12 }).stab(g, [a, y, .6], [a, y + .24, .6], .006);
+  /* Regal: sechs Fächer, sechs Paar Augen */
+  for (const y of [1.25, 1.9, 2.55]) b.box('#6e5246', 3.3, .06, .5, 0, y, -1.05); for (const a of [-1.65, -.55, .55, 1.65]) b.box('#6e5246', .06, 1.34, .5, a, 1.9, -1.05);
+  [['#8a6a5a', 0], ['#5a6a7a', 1], ['#6a5a3a', 2], ['#7a7a80', 1], ['#5a3a4a', 0], ['#4a5a48', 2]].forEach(([f, o], i) => { const a = -1.1 + (i % 3) * 1.1, y = i < 3 ? 1.95 : 1.3; b.kug(f, .19, a, y + .14, -1.02, { s: [1.1, .85, 1], n: 12, m: 9 }).kug(f, .14, a, y + .34, -.92, { n: 12, m: 9 }); for (const e of [-1, 1]) { if (o === 0) b.keg(f, .05, .12, a + e * .08, y + .48, -.93, 0, 0, -e * .2, { n: 4 }); if (o === 1) b.kug(f, .05, a + e * .11, y + .45, -.93, { n: 7, m: 6 }); if (o === 2) b.kug(f, .04, a + e * .06, y + .54, -.95, { s: [1, 2.8, .7], n: 7, m: 6 }); b.kug('#c8a0ff', .024, a + e * .052, y + .36, -.795, { licht: 1, n: 7, m: 6 }); } b.stab('#e8dcc0', [a - .05, y + .15, -.83], [a + .05, y + .2, -.83], .006, .006, 4).stab('#e8dcc0', [a - .05, y + .2, -.83], [a + .05, y + .15, -.83], .006, .006, 4).box('#efe6cc', .13, .08, .01, a + .17, y + .06, -.8, 0, 0, .15); });
+  /* Das Zeichen der Zunft: drei goldene Kugeln an einem krummen Arm */
+  b.stab(d, [2.1, 2.7, 1.15], [2.75, 3.1, 1.35], .04).stab(d, [2.45, 3.02, 1.27], [3.05, 3, 1.42], .03); for (const [a, y, q] of [[2.45, 2.62, 1.27], [2.75, 2.45, 1.35], [3.03, 2.62, 1.42]]) b.stab('#1c161c', [a, y + .1, q], [a, 3.02, q], .01).kug(g, .15, a, y, q, { n: 14, m: 10 });
+  b.stab('#1c161c', [0, 2.95, .3], [0, 2.45, .3], .012).kug('#b48cff', .14, 0, 2.35, .3, { licht: 1, n: 10, m: 8, s: [1, 1.25, 1] }); /* Särge für den Nachschub */ b.box('#5a4236', .7, .4, 1.5, -2.75, .22, -.2, 0, .12).box('#6e5246', .74, .06, 1.54, -2.72, .47, -.16, .03, .2, .04).stab('#c4b8b0', [-2.42, .44, .35], [-2.3, .36, .42], .03);
+  stell(W, b, x, z, ry, { kontur: .02 }); PB.lampe?.(W, ...ort(0, .6), 6.5, '#a878ff', .85); const l = PB.schild('Leihhaus', '#c8a0ff', 1.05); { const [a, q] = ort(0, .9); l.position.set(a, W.hoehe(a, q) + 3.95, q); } W.s.add(l); for (const [a, q, r] of [[-1.4, .55, .7], [-.2, .55, .7], [1.2, .55, .7], [-1.5, -.9, .8], [0, -.9, .8], [1.5, -.9, .8], [-2.75, -.2, .75]]) W.kreise.push([...ort(a, q), r]);
+};
+
+/* ---------- Spielstand ---------- */
+const neu0 = AB.neu, ganz0 = AB.ganz; AB.neu = () => ({ ...neu0(), leihe: LH.sauber() }); AB.ganz = (o, s) => { ganz0(o, s); o.leihe = LH.sauber(s.leihe); return o; };
+
+/* ---------- Fenster: Karten antippen, eine Zeile erklärt das zuletzt berührte Tier ---------- */
+const bild = m => `<img src="${UI.portraet(m)}" alt="">`, elem = e => `<i class="lhe" style="--e:${PB.ELEMENTE[e].f}">${Z(e)}</i>`;
+const karte = (m, i, g) => `<button class="kn lhk" data-g="${g}" data-i="${i}" aria-pressed="false">${elem(m.el)}${bild(m)}<b>${esc(m.name)}</b><small>Tempo ${m.tem}</small></button>`;
+const kann = m => `<b>${esc(m.name)}</b> (${esc(PB.artName(m.art))}): KP ${Math.round(m.max.kp * RG.LEIHKP)}, Angriff ${m.ang}, Weisheit ${m.wei}, Abwehr ${m.abw}. Kann ${m.faeh.map(f => esc(PB.FAEH[f].n)).join(', ')}.${m.tod ? ` <i>${esc(m.tod)}</i>` : ''}`;
+const kopf = (G, h) => `<div class="lhkopf"><div class="lhgeg" aria-label="Gegner">${G.map(m => `<span title="${esc(m.name)}">${elem(m.el)}${bild(m)}</span>`).join('')}</div><p><b>${Z(HA[h].z)} ${HA[h].n}</b><br>${HA[h].i}</p></div>`;
+/* knopf(Auswahl) → [Beschriftung, erlaubt] · → Auswahl je Gruppe oder null */
+const fenster = ({ titel, oben, text, gruppen, knopf, zu }) => new Promise(ok => {
+  const W = gruppen.map(() => new Set()), d = UI.zeig(`<h2>${esc(titel)}</h2>${oben}<div class="lhgruppen">${gruppen.map((g, j) => `<div class="lhgr">${g.t ? `<b>${esc(g.t)}</b>` : ''}<div class="lhregal n${g.L.length}">${g.L.map((m, i) => karte(m, i, j)).join('')}</div></div>`).join('')}</div><p class="lhinfo" aria-live="polite">${text}</p><div class="reihe"><button class="kn" data-zu>${esc(zu)}</button><button class="kn rot" data-ok></button></div>`, true, 'leihfen'), info = d.querySelector('.lhinfo'), b = d.querySelector('[data-ok]');
+  const mal = () => { const [t, an] = knopf(W); b.textContent = t; b.disabled = !an; d.querySelectorAll('.lhk').forEach(k => { const an = W[k.dataset.g].has(+k.dataset.i); k.classList.toggle('an', an); k.setAttribute('aria-pressed', an); }); }; mal();
+  d.querySelectorAll('.lhk').forEach(k => { k.onclick = () => { const g = gruppen[k.dataset.g], S = W[k.dataset.g], i = +k.dataset.i; let voll = ''; if (S.has(i)) S.delete(i); else if (S.size < g.n) S.add(i); else if (g.n === 1) { S.clear(); S.add(i); } else voll = `<b>${g.n === 2 ? 'Zwei' : 'Drei'} sind genug.</b> Leg erst eins zurück. `; PB.ton.fx(voll ? 'zu' : 'wahl'); info.innerHTML = voll + kann(g.L[i]); mal(); }; });
+  const ende = v => { PB.ton.fx(v ? 'wahl' : 'zu'); UI.zu(); ok(v); }; b.onclick = () => ende(W.map(S => [...S].sort())); d.querySelector('[data-zu]').onclick = () => ende(null);
+});
+const waehle = async (R, G, h, n) => { const w = await fenster({ titel: LH.RUNDE[0], oben: kopf(G, h), text: `Leih dir ${n === 2 ? 'zwei' : 'drei'} Tiere. Oben stehen die Gegner und die Hausregel. Antippen zeigt, was ein Tier kann.`, gruppen: [{ L: R, n }], knopf: W => [W[0].size === n ? 'Unterschreiben' : `${W[0].size} von ${n}`, W[0].size === n], zu: 'Doch nicht' }); return w && w[0].map(i => R[i]); };
+const zwischen = async (T, G, i, H, saat, neu) => { const w = await fenster({ titel: LH.RUNDE[i], oben: kopf(neu, H[i]), text: 'Du darfst eins deiner Tiere gegen ein geschlagenes tauschen. Danach sind alle wieder heil. Mehr oder weniger.', gruppen: [{ t: 'Deine', L: T, n: 1 }, { t: 'Liegen geblieben', L: G, n: 1 }], knopf: W => W[0].size && W[1].size ? ['Tauschen und weiter', true] : W[0].size || W[1].size ? ['Zum Tausch eins von beiden Seiten', false] : ['Ohne Tausch weiter', true], zu: 'Aufhören' }); return w && (w[0].length ? LH.tausche(T, w[0][0], G[w[1][0]], saat + i) : T); };
+
+/* ---------- Ein Durchgang: drei Kämpfe. Zu zweit führt der Wirt die Kämpfe, jeder wählt und tauscht für sich ---------- */
+async function lauf(P) {
+  const S = SP(), q = buch(), ich = P && !P.host ? 1 : 0, zahl = P ? 2 : 3; let saat = Math.random() * 1e6 | 0, serie = q.serie; PB.rueck.zwei = !!P;
+  const weg = async () => { if (P?.aus === 'er' || P?.aus === 'weg') await UI.hinweis('Einer fehlt', `<p>${esc(P.name)} ist gegangen. Agathe streicht den Vertrag durch. Deine Serie bleibt stehen.</p>`); };
+  if (P) { PA.gib('start', { saat, serie }); await PA.hole(() => P.post.start, 'Leihhaus', `${P.name} sucht noch einen Stift …`, 'Doch nicht'); if (P.aus) return weg(); const d = P.post.start || {}; if (!P.host) saat = Math.round(RG.zahl(d.saat, 0, 1e6, 1)); serie = Math.min(serie, Math.round(RG.zahl(d.serie, 0, 9999, 0))); }
+  const H = LH.haus(saat), G = LH.RUNDE.map((_, i) => S.namen(LH.gegner(saat, i, { koop: !!P, serie }))); let T = await PA.mit(waehle(LH.regal(saat + ich * 7919), G[0], H[0], zahl)); if (!T) return weg();
+  for (let i = 0; i < LH.KAEMPFE; i++) {
+    let gruppen = [T, []]; if (P) { PA.gib('t' + i, T); await PA.hole(() => P.post['t' + i], LH.RUNDE[i], `${P.name} sucht noch aus …`, 'Aufhören'); if (P.aus) return weg(); const er = LH.heil(RG.sauberTeam(P.post['t' + i]).slice(0, zahl)); if (er.length !== zahl) { P.stopp('ich'); return; } gruppen = P.host ? [T, er] : [er, T]; }
+    LH.heil(T); const ansage = `${LH.RUNDE[i]}: ${HA[H[i]].n}`, bau = { gruppen, gegner: G[i], haus: H[i] }; PA.sagAn(ansage); const e = !P ? await S.kampf({ typ: 'cup', S: LH.kampf(bau), cup: 1, ansage }) : P.host ? await KO.starte('cup', { ...bau, leih: 1, ansage }) : await PA.gastkampf(LH.RUNDE[i], 'Agathe holt den Gläubiger herein …');
+    if (!e || P && !e.da) { P?.stopp('weg'); return weg(); }
+    if (!e.gew) { const alt = q.serie; q.serie = 0; S.sichere(); PB.ton.fx('zu'); await UI.rede(WER, [aus(['Aus. Gib her, was noch dranhängt.', 'Verloren. Die Tiere nehmen es dir nicht übel. Die nehmen gar nichts mehr übel.', 'Das war nichts. Ich verrechne es mit deiner Würde.']), alt > 1 ? `Deine Serie war ${alt}. War.` : aus(['Komm wieder. Alle kommen wieder, frag das Regal.', 'Der Eintritt ist frei. Der Austritt manchmal auch.'])]); return; }
+    if (i < LH.KAEMPFE - 1) { const n = await PA.mit(zwischen(T, G[i], i + 1, H, saat, G[i + 1])); if (!n) { if (P?.aus) return weg(); q.serie = 0; S.sichere(); UI.meld('Vertrag zerrissen. Die Serie beginnt von vorn.', 3600); return; } T = n; }
+  }
+  const M = PB.wohnung.MOEBEL, vor = ANDENKEN.filter(k => M[k].da(st())), neu = LH.stempel(q, T, H, !!P), dazu = ANDENKEN.filter(k => !vor.includes(k) && M[k].da(st())), z = LH.zahl(q); S.sichere(); PB.ton.fx('stern');
+  await UI.hinweis('Schulden beglichen', `<div class="lhende">${T.map(m => `<span>${bild(m)}<small>${esc(m.name)}</small></span>`).join('')}</div><p><i>„${aus(['Drei Siege mit toten Tieren. Mein Mann wäre stolz. Er steht da oben, zweites Fach.', 'Bezahlt. Sogar das Regal hat geklatscht. Ein Fach jedenfalls.', 'Sauber. Also, blutig. Aber sauber abgerechnet.'])}“</i></p><p class="mitte">${neu.art.length ? `<b>${neu.art.length === 1 ? 'Ein neuer Stempel' : neu.art.length + ' neue Stempel'}</b> im Schuldbuch` : 'Alle drei standen schon im Schuldbuch'} · ${z.art} von ${z.von} Arten<br>Serie: <b>${q.serie}</b>${neu.best > 1 ? ' · neuer Rekord' : ''}</p>${dazu.map(k => `<p class="mitte"><b>Andenken: ${esc(M[k].n)}</b><br><small>${esc(M[k].info)}</small></p>`).join('')}`); S.ziel(); await PB.rueck.nachKampf();
+}
+const O = { raus: 'Aufhören', allein: 'Allein aufhören' }; LH.zwei = id => PA.los(id, lauf, O); LH.lauf = () => PA.los(null, lauf);
+
+/* ---------- Schuldbuch und Gespräch ---------- */
+LH.buch = () => { const q = buch(), z = LH.zahl(q), M = PB.wohnung.MOEBEL; return UI.hinweis('Schuldbuch', `<p>Wer drei Kämpfe übersteht, bekommt Stempel: einen je Tierart, einen je Hausregel. Sonst nichts. Agathe findet das großzügig.</p><p class="mitte">Durchgänge: <b>${q.n}</b>${q.zwei ? ` (${q.zwei} zu zweit)` : ''} · Serie: <b>${q.serie}</b> · Rekord: <b>${q.best}</b><br>Arten: <b>${z.art}</b> von ${z.von}</p><div class="kerben">${LH.KEYS.map(k => `<div class="${q.haus[k] ? 'da' : ''}">${Z(HA[k].z)}<div><b>${HA[k].n}</b><small>${HA[k].i}</small></div><span>${q.haus[k] ? '✓' : ''}</span></div>`).join('')}</div><p><b>Andenken für deine Wohnung</b></p><div class="kerben">${ANDENKEN.map(k => { const da = M[k].da(st()); return `<div class="${da ? 'da' : ''}">${Z(da ? 'stern' : 'ziel')}<div><b>${esc(M[k].n)}</b><small>${esc(M[k].wie)}</small></div><span>${da ? '✓' : ''}</span></div>`; }).join('')}</div>`, 'Zuklappen'); };
+const ERST = ['Nicht anlehnen. Das Regal lebt noch. Teile davon.', 'Pfand. Agathe Pfand. Ich verleihe tote Tiere. Abgegeben werden sie lebend. Abgeholt werden sie nie.', 'Deine eigenen bleiben draußen. Ihre Stufen, ihre Halsbänder, dein Beutel: hier alles wertlos. Drinnen ist jedes Tier gleich viel wert. Nämlich nichts.', 'Du nimmst drei von sechs. Dann kommen drei Gläubiger, und jeder bringt eine Hausregel mit. Die steht vorher dran. Ich bin ja kein Unmensch.'],
+  SPRUCH = ['Der da oben links? Mein Mann. Er wollte immer in der Nähe bleiben.', 'Rückgabe nur vollständig. Zählen kann ich.', 'Kinder dürfen streicheln. Danach Hände waschen. Danach beten.', 'Neulich wollte einer sein Tier zurück. Ich habe gefragt, welches Stück.', 'Tierfreunde sind mir die liebsten Kunden. Die weinen auf die Theke, das spart Politur.', 'Moder liefert, ich verleihe. Man nennt das Kreislaufwirtschaft.'];
+const offen = () => SP().sterne() >= AB_STERN || buch().n > 0;
+async function agathe() {
+  const S = SP(), q = buch(); if (!offen()) return UI.rede(WER, ['Geschlossen. Trauerfall. Mehrere.', `Komm wieder, wenn ${AB_STERN} Sterne leuchten. Bis dahin ist hoffentlich wieder Platz im Regal.`]); if (!q.kennt) { await UI.rede(WER, ERST); q.kennt = 1; S.sichere(); S.ziel(); }
+  for (;;) {
+    const p = N.an && KO.P, gut = p && KO.P.ver === PB.VERSION, da = p && KO.zusammen(), z = LH.zahl(q), i = await UI.wahl({ titel: 'Leihhaus der toten Tiere', text: `<p><i>„${aus(SPRUCH)}“</i></p><p>Sechs Leihtiere, alle gleich stark. Drei Kämpfe, jeder mit eigener Hausregel. Verlieren kostet nichts, gewinnen bringt Stempel.${q.serie ? ` Deine Serie: <b>${q.serie}</b>.` : ''}</p>`, zurueck: 'Lebend weitergehen', opt: [{ t: p ? 'Allein ausleihen' : 'Tiere ausleihen', rot: !da, info: 'Du wählst drei von sechs' }, ...(p ? [{ t: `Zusammen mit ${KO.P.name}`, rot: da && gut, aus: !da || !gut, info: !gut ? 'Dafür braucht ihr beide dieselbe Spielversion.' : da ? 'Jeder wählt zwei. Eure Stufen spielen keine Rolle.' : `${esc(KO.P.name)} muss auch im Hafen sein und gerade nichts anderes tun.` }] : []), { t: 'Schuldbuch', info: 'Stempel, Hausregeln, Andenken', rechts: `<span class="preis marke">${z.art}/${z.von}</span>` }] });
+    if (i < 0) return; if (i === (p ? 2 : 1)) { await LH.buch(); continue; } if (i === 0) return LH.lauf(); const id = await KO.fragLeihe(); if (id) return LH.zwei(id); return;
+  }
+}
+const nach = (n, f) => { const alt = AB[n]; AB[n] = (...a) => { const r = alt(...a); f(...a); return r; }; };
+nach('baue', (W, id) => { if (id !== 'hafen') return; const [x, z, ry] = ORT, l = SP().mensch(WER, x + .1 * Math.cos(ry) + 2 * Math.sin(ry), z - .1 * Math.sin(ry) + 2 * Math.cos(ry)); l.f.g.rotation.y = ry; l.t = () => offen() ? 'Leihhaus der toten Tiere' : 'Leihhaus (geschlossen)'; l.tu = agathe; });
+/* Zielzeile: einmal, sobald sie öffnet */
+LH.ziel = () => SP().sterne() >= AB_STERN && !buch().kennt ? ['Violettes Licht', 'Westlich vom Schrein hat ein Leihhaus geöffnet. Es riecht nach Fell und Mahnung.'] : null;
+})();

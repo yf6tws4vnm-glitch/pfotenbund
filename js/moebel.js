@@ -82,6 +82,10 @@ Tr('pokal', 'Turnierpokal', 'klein', .26, .26, 'Innen klebt noch etwas vom Vorbe
 Tr('goldpokal', 'Der große Pokal', 'klein', .34, .34, 'Alle Turniere gewonnen. Ronja hat geweint. Kai auch, aber anders.', s => Object.keys(s.cups || {}).length >= PB.CUPS.length, { wie: 'Alle Turniere gewinnen' });
 Tr('grubenlampe', 'Kalles Grubenlampe', 'klein', .24, .24, 'Zeigt immer nach unten.', s => Math.max(s.unten?.tief || 0, s.unten?.tief2 || 0) >= 10, { wie: 'Im Abstieg Tiefe 10 schaffen' });
 Tr('knochenkrone', 'Krone aus der Tiefe', 'klein', .34, .34, 'Passt dir. Das hätte dir zu denken geben sollen.', s => Math.max(s.unten?.tief || 0, s.unten?.tief2 || 0) >= 15, { wie: 'Im Abstieg Tiefe 15 schaffen' });
+Tr('pfandschein', 'Eingelöster Pfandschein', 'wand', .5, .62, 'Der Stempel sagt „bezahlt“. Der Fleck sagt etwas anderes.', s => (s.leihe?.n || 0) > 0, { wie: 'Im Leihhaus drei Kämpfe hintereinander gewinnen' });
+Tr('urnenpokal', 'Urne mit Henkeln', 'klein', .34, .3, 'Halb Pokal, halb Urne. Bitte nicht schütteln.', s => (s.leihe?.best || 0) >= 3, { wie: 'Im Leihhaus drei Durchgänge in Folge schaffen' });
+Tr('goldkugeln', 'Drei goldene Kugeln', 'wand', .7, .7, 'Das Zeichen der Zunft. Agathe hat jetzt eine Lücke über der Tür.', s => Object.keys(s.leihe?.haus || {}).length >= 6, { wie: 'Alle sechs Hausregeln überstehen' });
+Tr('schuldbuch', 'Agathes altes Schuldbuch', 'klein', .32, .26, 'Dreißig Arten, alle abgehakt. Manche Haken sind Krallen.', s => Object.keys(s.leihe?.art || {}).length >= 30, { wie: 'Dreißig Arten im Leihhaus abstempeln' });
 Tr('fischtafel', 'Fang des Lebens', 'wand', .95, .45, 'Acht Fischarten. Dieser hier singt um Mitternacht.', s => Object.keys(s.fische || {}).length >= 8, { wie: 'Acht Fischarten angeln' });
 Tr('losurne', 'Die Losurne', 'klein', .34, .34, 'Acht Zettel, eine Meinung. Sie steht jetzt lieber bei dir.', s => !!s.dorf?.losende, { wie: 'Das Geheimnis der Lose aufdecken' });
 for (const id in WO.MOEBEL) WO.MOEBEL[id].id = id;

@@ -49,8 +49,8 @@ UI.blende = async (an, weiss, ms = 400) => { const b = $('#blende'); b.style.tra
 UI.laden = (p, name) => { const l = $('#laden'); if (p === false) { l.style.display = 'none'; return; } l.style.display = 'flex'; if (name) l.querySelector('b').textContent = name; l.querySelector('i').style.width = Math.round(p * 100) + '%'; };
 
 /* ---------- Fenster ---------- */
-UI.offen = () => $('#fenster').style.display === 'flex';
-const zeig = UI.zeig = (inhalt, breit, k = '') => { const f = $('#fenster'); f.innerHTML = ''; f.className = k; const d = el(`<div class="fen ${breit ? 'breit' : ''}" role="dialog"></div>`); typeof inhalt === 'string' ? d.innerHTML = inhalt : d.append(inhalt); f.append(d); f.style.display = 'flex'; PB.leiste?.fenster(d, f, k); return d; };
+UI.offen = () => $('#fenster').style.display === 'flex' || !!PB.erklaert?.offen;
+const zeig = UI.zeig = (inhalt, breit, k = '') => { const f = $('#fenster'); f.innerHTML = ''; f.className = k; const d = el(`<div class="fen ${breit ? 'breit' : ''}" role="dialog"></div>`); typeof inhalt === 'string' ? d.innerHTML = inhalt : d.append(inhalt); f.append(d); f.style.display = 'flex'; PB.leiste?.fenster(d, f, k); PB.erklaert?.fenster(d); return d; };
 const zu = UI.zu = () => { const f = $('#fenster'); f.style.display = 'none'; f.innerHTML = ''; f.onclick = null; PB.leiste?.zu(); };
 const tastatur = () => !document.body.classList.contains('touch');
 /* Auswahl → Promise(Index) · −1 = zurück */

@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const PB = globalThis.PB ||= {};
-PB.VERSION = '2.26.0';
-PB.NEU = 'Nach einer Pause erzählt dir Kasimir, wo du stehst. Und zu zweit seht ihr, wen der andere erlöst oder angekettet hat.';
+PB.VERSION = '2.27.0';
+PB.NEU = 'Im Aschenhafen öffnet ab drei Sternen das Leihhaus der toten Tiere. Im Menü zeigt „Ziele“, was noch offen ist. Und alles Neue wird beim ersten Mal erklärt: Tippe in den Fenstern auf das Fragezeichen.';
 
 PB.ELEMENTE = {
   Feuer: { f: '#ff7a45', i: '▲' }, Natur: { f: '#6fcf5b', i: '❀' }, Wasser: { f: '#4fb4ff', i: '●' },
